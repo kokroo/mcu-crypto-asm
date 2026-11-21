@@ -910,6 +910,7 @@ pub fn cmac_double(blk: &[u8; 16]) -> [u8; 16] {
 
 /// Streaming CMAC state shared by both key sizes. Only subkey K1 is stored;
 /// K2 = dbl(K1) is derived in `finalize`.
+#[derive(Clone)]
 pub struct CmacState<E> {
     pub aes: E,
     pub state: [u8; 16],
@@ -990,10 +991,14 @@ pub struct AesCmac<E, const KEY_LEN: usize> {
     pub key: [u8; KEY_LEN],
 }
 
-impl<E: AesInit<KEY_LEN>, const KEY_LEN: usize> Clone for AesCmac<E, KEY_LEN> {
+/// A clone carries the absorbed prefix (chaining value, buffered tail, its
+/// length), so it finishes to the same tag as the original. Bluetooth LE
+/// Secure Connections' `f5` clones a CMAC mid-message to derive both MacKey
+/// and LTK from one prefix.
+impl<E: AesInit<KEY_LEN> + Clone, const KEY_LEN: usize> Clone for AesCmac<E, KEY_LEN> {
     fn clone(&self) -> Self {
         Self {
-            inner: CmacState::new(E::new(&self.key)),
+            inner: self.inner.clone(),
             key: self.key,
         }
     }

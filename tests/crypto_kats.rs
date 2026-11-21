@@ -132,6 +132,65 @@ mod embedded {
     }
 
     #[test]
+    fn test_rfc4493_aes128_cmac() {
+        use mcu_crypto_asm::aes::Aes128Cmac;
+        let key = hex_to_arr::<16>("2b7e151628aed2a6abf7158809cf4f3c");
+        let msg = hex_to_arr::<64>(
+            "6bc1bee22e409f96e93d7e117393172aae2d8a571e03ac9c9eb76fac45af8e51\
+             30c81c46a35ce411e5fbc1191a0a52eff69f2445df4f9b17ad2b417be66c3710",
+        );
+        for (len, tag) in [
+            (0, "bb1d6929e95937287fa37d129b756746"),
+            (16, "070a16b46b4d4144f79bdd9dd04a287c"),
+            (40, "dfa66747de9ae63030ca32611497c827"),
+            (64, "51f0bebf7e3b9d92fc49741779363cfe"),
+        ] {
+            let mut m = Aes128Cmac::new(&key);
+            m.update(&msg[..len]);
+            let mut out = [0u8; 16];
+            m.finalize(&mut out);
+            assert_eq!(out, hex_to_arr::<16>(tag), "RFC 4493 AES-CMAC");
+        }
+    }
+
+    /// A clone taken mid-message must finish to the same tag as the original
+    /// (BLE LE Secure Connections `f5` clones its CMAC after the shared prefix).
+    /// Every split point of the 64-byte RFC 4493 message, and of a 65-byte one
+    /// (the f5/f6 input size, one byte past a block boundary).
+    #[test]
+    fn test_aes128_cmac_clone_mid_message() {
+        use mcu_crypto_asm::aes::Aes128Cmac;
+        let key = hex_to_arr::<16>("2b7e151628aed2a6abf7158809cf4f3c");
+        let rfc = hex_to_arr::<64>(
+            "6bc1bee22e409f96e93d7e117393172aae2d8a571e03ac9c9eb76fac45af8e51\
+             30c81c46a35ce411e5fbc1191a0a52eff69f2445df4f9b17ad2b417be66c3710",
+        );
+        let rfc_tag = hex_to_arr::<16>("51f0bebf7e3b9d92fc49741779363cfe");
+        let mut msg65 = [0u8; 65];
+        msg65[..64].copy_from_slice(&rfc);
+        msg65[64] = 0x5a;
+        let mut one_shot = Aes128Cmac::new(&key);
+        one_shot.update(&msg65);
+        let mut tag65 = [0u8; 16];
+        one_shot.finalize(&mut tag65);
+
+        for (msg, want) in [(&rfc[..], rfc_tag), (&msg65[..], tag65)] {
+            for split in 0..=msg.len() {
+                let mut m = Aes128Cmac::new(&key);
+                m.update(&msg[..split]);
+                let mut fork = m.clone();
+                fork.update(&msg[split..]);
+                let mut got = [0u8; 16];
+                fork.finalize(&mut got);
+                assert_eq!(got, want, "clone after {} of {} bytes", split, msg.len());
+                m.update(&msg[split..]);
+                m.finalize(&mut got);
+                assert_eq!(got, want, "original after clone, split {}", split);
+            }
+        }
+    }
+
+    #[test]
     fn test_cavp_aes128_gcm() {
         use mcu_crypto_asm::aes::Aes128Gcm;
         let key = hex_to_arr::<16>("00000000000000000000000000000000");
