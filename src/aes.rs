@@ -897,14 +897,13 @@ impl Aes256Ctr {
 #[inline]
 pub fn cmac_double(blk: &[u8; 16]) -> [u8; 16] {
     let mut out = [0u8; 16];
-    let carry = blk[0] >> 7;
     for i in 0..15 {
         out[i] = (blk[i] << 1) | (blk[i + 1] >> 7);
     }
-    out[15] = blk[15] << 1;
-    if carry != 0 {
-        out[15] ^= 0x87;
-    }
+    // The MSB comes from L = AES_K(0), a key-derived secret: fold Rb in under a
+    // mask rather than a branch on it.
+    let mask = 0u8.wrapping_sub(blk[0] >> 7);
+    out[15] = (blk[15] << 1) ^ (0x87 & core::hint::black_box(mask));
     out
 }
 
