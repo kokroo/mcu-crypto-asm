@@ -190,6 +190,155 @@ mod embedded {
         }
     }
 
+    /// NIST SP 800-38C appendix C.1-C.3 and RFC 3610 packet vector #1.
+    #[test]
+    fn test_sp800_38c_rfc3610_ccm() {
+        use mcu_crypto_asm::aes::Aes128Ccm;
+        fn check(key: &[u8; 16], nonce: &[u8], aad: &[u8], pt: &[u8], ct_tag: &[u8]) {
+            let (ct, tag) = ct_tag.split_at(pt.len());
+            let ccm = Aes128Ccm::new(key);
+            let mut buf = [0u8; 32];
+            let buf = &mut buf[..pt.len()];
+            buf.copy_from_slice(pt);
+            let mut got = [0u8; 16];
+            let got = &mut got[..tag.len()];
+            ccm.encrypt(nonce, aad, buf, got).unwrap();
+            assert_eq!(&buf[..], ct, "CCM ciphertext");
+            assert_eq!(&got[..], tag, "CCM tag");
+            ccm.decrypt(nonce, aad, buf, tag).unwrap();
+            assert_eq!(&buf[..], pt, "CCM decrypt");
+        }
+        let k = hex_to_arr::<16>("404142434445464748494a4b4c4d4e4f");
+        check(
+            &k,
+            &hex_to_arr::<7>("10111213141516"),
+            &hex_to_arr::<8>("0001020304050607"),
+            &hex_to_arr::<4>("20212223"),
+            &hex_to_arr::<8>("7162015b4dac255d"),
+        );
+        check(
+            &k,
+            &hex_to_arr::<8>("1011121314151617"),
+            &hex_to_arr::<16>("000102030405060708090a0b0c0d0e0f"),
+            &hex_to_arr::<16>("202122232425262728292a2b2c2d2e2f"),
+            &hex_to_arr::<22>("d2a1f0e051ea5f62081a7792073d593d1fc64fbfaccd"),
+        );
+        check(
+            &k,
+            &hex_to_arr::<12>("101112131415161718191a1b"),
+            &hex_to_arr::<20>("000102030405060708090a0b0c0d0e0f10111213"),
+            &hex_to_arr::<24>("202122232425262728292a2b2c2d2e2f3031323334353637"),
+            &hex_to_arr::<32>("e3b201a9f5b71a7a9b1ceaeccd97e70b6176aad9a4428aa5484392fbc1b09951"),
+        );
+        check(
+            &hex_to_arr::<16>("c0c1c2c3c4c5c6c7c8c9cacbcccdcecf"),
+            &hex_to_arr::<13>("00000003020100a0a1a2a3a4a5"),
+            &hex_to_arr::<8>("0001020304050607"),
+            &hex_to_arr::<23>("08090a0b0c0d0e0f101112131415161718191a1b1c1d1e"),
+            &hex_to_arr::<31>("588c979a61c663d2f066d0c2c0f989806d5f6b61dac38417e8d12cfdf926e0"),
+        );
+    }
+
+    /// AES-256-CCM with a 13-byte nonce and 4-byte tag: the exact on-air
+    /// construction of a downstream LoRa mesh (its own known answer).
+    #[test]
+    fn test_aes256_ccm_n13_t4_known_answer() {
+        use mcu_crypto_asm::aes::Aes256Ccm;
+        let key =
+            hex_to_arr::<32>("000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f");
+        let nonce = hex_to_arr::<13>("a0a1a2a3a4a5a6a7a8a9aaabac");
+        let mut buf = *b"helius ccm known-answer";
+        let mut tag = [0u8; 4];
+        let ccm = Aes256Ccm::new(&key);
+        ccm.encrypt(&nonce, b"helius-aad", &mut buf, &mut tag)
+            .unwrap();
+        assert_eq!(
+            buf,
+            hex_to_arr::<23>("3bb58e8c713c57699df895569ed778a15603ec41a1d229")
+        );
+        assert_eq!(tag, hex_to_arr::<4>("97924e28"));
+    }
+
+    /// The paired-block CCM must equal the plain sequential construction
+    /// (`ccm_cbc_mac` + `ccm_ctr_crypt` + S0) for every message length across
+    /// a block or two, several AAD lengths, nonce and tag sizes, and both key
+    /// sizes; decryption inverts it and a forged tag zeroes the buffer.
+    #[test]
+    fn test_ccm_paired_blocks_match_sequential() {
+        use mcu_crypto_asm::aes::{
+            ccm_cbc_mac, ccm_ctr_block, ccm_ctr_crypt, Aes128, Aes128Ccm, Aes256, Aes256Ccm,
+            AesEncrypt,
+        };
+        fn reference<E: AesEncrypt>(aes: &E, n: &[u8], aad: &[u8], buf: &mut [u8], tag: &mut [u8]) {
+            let q = 15 - n.len();
+            let mac = ccm_cbc_mac(aes, q, tag.len(), n, aad, buf).unwrap();
+            ccm_ctr_crypt(aes, q, n, 1, buf);
+            let mut s0 = [0u8; 16];
+            aes.encrypt_block(&ccm_ctr_block(q, n, 0), &mut s0);
+            for i in 0..tag.len() {
+                tag[i] = mac[i] ^ s0[i];
+            }
+        }
+        let k: [u8; 32] = core::array::from_fn(|i| (i as u8).wrapping_mul(29).wrapping_add(3));
+        let pt: [u8; 48] = core::array::from_fn(|i| (i as u8).wrapping_mul(37).wrapping_add(11));
+        let aad: [u8; 17] = core::array::from_fn(|i| (i as u8).wrapping_mul(13).wrapping_add(5));
+        let nonce: [u8; 13] = core::array::from_fn(|i| 0xa0 + i as u8);
+        let (a128, a256) = (Aes128::new(k[..16].try_into().unwrap()), Aes256::new(&k));
+        let (c128, c256) = (
+            Aes128Ccm::new(k[..16].try_into().unwrap()),
+            Aes256Ccm::new(&k),
+        );
+        for nl in [7usize, 13] {
+            for tl in [4usize, 16] {
+                for al in [0usize, 1, 15, 16, 17] {
+                    for ml in 0..=pt.len() {
+                        for wide in [false, true] {
+                            let (n, a) = (&nonce[..nl], &aad[..al]);
+                            let mut want = pt;
+                            let mut want_tag = [0u8; 16];
+                            let mut got = pt;
+                            let mut got_tag = [0u8; 16];
+                            if wide {
+                                reference(&a256, n, a, &mut want[..ml], &mut want_tag[..tl]);
+                                c256.encrypt(n, a, &mut got[..ml], &mut got_tag[..tl])
+                                    .unwrap();
+                            } else {
+                                reference(&a128, n, a, &mut want[..ml], &mut want_tag[..tl]);
+                                c128.encrypt(n, a, &mut got[..ml], &mut got_tag[..tl])
+                                    .unwrap();
+                            }
+                            assert_eq!(got, want, "ciphertext n={} t={} a={} m={}", nl, tl, al, ml);
+                            assert_eq!(
+                                got_tag, want_tag,
+                                "tag n={} t={} a={} m={}",
+                                nl, tl, al, ml
+                            );
+
+                            let decrypt = |buf: &mut [u8], tag: &[u8]| {
+                                if wide {
+                                    c256.decrypt(n, a, buf, tag)
+                                } else {
+                                    c128.decrypt(n, a, buf, tag)
+                                }
+                            };
+                            let mut back = got;
+                            decrypt(&mut back[..ml], &got_tag[..tl]).unwrap();
+                            assert_eq!(&back[..ml], &pt[..ml], "decrypt m={}", ml);
+                            let mut forged = got_tag;
+                            forged[tl - 1] ^= 1;
+                            let mut back = got;
+                            assert!(
+                                decrypt(&mut back[..ml], &forged[..tl]).is_err(),
+                                "forged tag"
+                            );
+                            assert!(back[..ml].iter().all(|&b| b == 0), "forged: buffer zeroed");
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     #[test]
     fn test_cavp_aes128_gcm() {
         use mcu_crypto_asm::aes::Aes128Gcm;

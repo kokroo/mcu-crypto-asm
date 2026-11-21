@@ -1113,16 +1113,32 @@ pub fn ccm_cbc_mac<E: AesEncrypt>(
     ccm_check_len(q, msg.len())?;
 
     let mut mac = CcmMac::new(aes);
+    mac.feed_block(&ccm_b0(q, t, nonce, !aad.is_empty(), msg.len()));
+    mac.y = ccm_mac_aad(aes, mac.y, aad)?;
+    mac.feed(msg);
+    mac.feed_padded();
 
-    // B0: flags || nonce || msg length (q bytes, big-endian).
+    Ok(mac.y)
+}
+
+/// B0: flags || nonce || message length (q bytes, big-endian).
+fn ccm_b0(q: usize, t: usize, nonce: &[u8], has_aad: bool, msg_len: usize) -> [u8; 16] {
     let mut b0 = [0u8; 16];
-    b0[0] =
-        (if aad.is_empty() { 0u8 } else { 0x40 }) | ((((t - 2) / 2) as u8) << 3) | (q - 1) as u8;
+    b0[0] = (if has_aad { 0x40u8 } else { 0 }) | ((((t - 2) / 2) as u8) << 3) | (q - 1) as u8;
     b0[1..1 + nonce.len()].copy_from_slice(nonce);
-    let mlen = (msg.len() as u128).to_be_bytes();
+    let mlen = (msg_len as u128).to_be_bytes();
     b0[16 - q..16].copy_from_slice(&mlen[16 - q..16]);
-    mac.feed_block(&b0);
+    b0
+}
 
+/// The CBC-MAC chaining value after the associated data, given `y` = E(B0).
+fn ccm_mac_aad<E: AesEncrypt>(aes: &E, y: [u8; 16], aad: &[u8]) -> Result<[u8; 16], AesError> {
+    let mut mac = CcmMac {
+        aes,
+        y,
+        blk: [0u8; 16],
+        len: 0,
+    };
     if !aad.is_empty() {
         let mut hdr = [0u8; 16];
         let off = if aad.len() < 0xFF00 {
@@ -1142,10 +1158,6 @@ pub fn ccm_cbc_mac<E: AesEncrypt>(
         mac.feed(&aad[n..]);
         mac.feed_padded();
     }
-
-    mac.feed(msg);
-    mac.feed_padded();
-
     Ok(mac.y)
 }
 
@@ -1196,6 +1208,12 @@ impl<E: AesInit<KEY_LEN>, const KEY_LEN: usize> AesCcm<E, KEY_LEN> {
         }
     }
 
+    // The fixsliced cores encrypt two blocks per call, so every CBC-MAC step is
+    // paired with an independent CTR block instead of a throwaway duplicate:
+    // B0's step with the tag mask S0 = E(A0), and each message block's step
+    // with a keystream block. Only the associated data is MACed one block at a
+    // time. Same construction (NIST SP 800-38C), same bytes.
+
     pub fn encrypt(
         &self,
         nonce: &[u8],
@@ -1204,17 +1222,38 @@ impl<E: AesInit<KEY_LEN>, const KEY_LEN: usize> AesCcm<E, KEY_LEN> {
         tag: &mut [u8],
     ) -> Result<(), AesError> {
         let (q, t) = ccm_params(nonce.len(), tag.len())?;
-        let mac = ccm_cbc_mac(&self.aes, q, t, nonce, aad, buf)?;
-        ccm_ctr_crypt(&self.aes, q, nonce, 1, buf);
+        ccm_check_len(q, buf.len())?;
+        let aes = &self.aes;
+        let mut y = [0u8; 16];
         let mut s0 = [0u8; 16];
-        self.aes.encrypt_block(&ccm_ctr_block(q, nonce, 0), &mut s0);
-        for i in 0..t {
-            tag[i] = mac[i] ^ s0[i];
+        aes.encrypt_two_blocks(
+            &ccm_b0(q, t, nonce, !aad.is_empty(), buf.len()),
+            &ccm_ctr_block(q, nonce, 0),
+            &mut y,
+            &mut s0,
+        );
+        y = ccm_mac_aad(aes, y, aad)?;
+        let mut ks = [0u8; 16];
+        for (i, chunk) in buf.chunks_mut(16).enumerate() {
+            // MAC over the zero-padded plaintext; keystream A_{i+1}.
+            let mut x = [0u8; 16];
+            x[..chunk.len()].copy_from_slice(chunk);
+            xor_block(&mut x, &y);
+            aes.encrypt_two_blocks(&x, &ccm_ctr_block(q, nonce, i as u64 + 1), &mut y, &mut ks);
+            for (b, k) in chunk.iter_mut().zip(ks.iter()) {
+                *b ^= k;
+            }
         }
+        for i in 0..t {
+            tag[i] = y[i] ^ s0[i];
+        }
+        wipe(&mut ks);
         wipe(&mut s0);
         Ok(())
     }
 
+    /// On a tag mismatch the buffer is zeroed: unauthenticated plaintext is
+    /// never handed back.
     pub fn decrypt(
         &self,
         nonce: &[u8],
@@ -1223,16 +1262,39 @@ impl<E: AesInit<KEY_LEN>, const KEY_LEN: usize> AesCcm<E, KEY_LEN> {
         tag: &[u8],
     ) -> Result<(), AesError> {
         let (q, t) = ccm_params(nonce.len(), tag.len())?;
-        ccm_ctr_crypt(&self.aes, q, nonce, 1, buf);
-        let mac = ccm_cbc_mac(&self.aes, q, t, nonce, aad, buf)?;
-        let mut s0 = [0u8; 16];
-        self.aes.encrypt_block(&ccm_ctr_block(q, nonce, 0), &mut s0);
+        ccm_check_len(q, buf.len())?;
+        let aes = &self.aes;
+        let nblocks = buf.len().div_ceil(16);
+        // `ks` holds the keystream for the next block to decrypt; after the last
+        // block (or at once, for an empty message) the tag mask S0 instead.
+        let mut y = [0u8; 16];
+        let mut ks = [0u8; 16];
+        aes.encrypt_two_blocks(
+            &ccm_b0(q, t, nonce, !aad.is_empty(), buf.len()),
+            &ccm_ctr_block(q, nonce, if nblocks == 0 { 0 } else { 1 }),
+            &mut y,
+            &mut ks,
+        );
+        y = ccm_mac_aad(aes, y, aad)?;
+        for (i, chunk) in buf.chunks_mut(16).enumerate() {
+            for (b, k) in chunk.iter_mut().zip(ks.iter()) {
+                *b ^= k;
+            }
+            // This block's MAC step, paired with the next keystream block, or
+            // with S0 after the last one.
+            let mut x = [0u8; 16];
+            x[..chunk.len()].copy_from_slice(chunk);
+            xor_block(&mut x, &y);
+            let next = if i + 1 < nblocks { i as u64 + 2 } else { 0 };
+            aes.encrypt_two_blocks(&x, &ccm_ctr_block(q, nonce, next), &mut y, &mut ks);
+        }
         let mut diff = 0u8;
         for i in 0..t {
-            diff |= mac[i] ^ s0[i] ^ tag[i];
+            diff |= y[i] ^ ks[i] ^ tag[i];
         }
-        wipe(&mut s0);
-        if diff != 0 {
+        wipe(&mut ks);
+        if core::hint::black_box(diff) != 0 {
+            wipe(buf);
             return Err(AesError::InvalidSignature);
         }
         Ok(())
