@@ -10,15 +10,20 @@ mod asm {
     global_asm!(include_str!("../asm/cortex_m_keccak.S"), options(raw));
 
     extern "C" {
+        #[link_name = "mca_KeccakP1600_Initialize"]
         pub fn KeccakP1600_Initialize(state: *mut u32);
+        #[link_name = "mca_KeccakP1600_AddBytes"]
         pub fn KeccakP1600_AddBytes(state: *mut u32, data: *const u8, offset: usize, length: usize);
+        #[link_name = "mca_KeccakP1600_ExtractBytes"]
         pub fn KeccakP1600_ExtractBytes(
             state: *const u32,
             data: *mut u8,
             offset: usize,
             length: usize,
         );
+        #[link_name = "mca_KeccakP1600_Permute_12rounds"]
         pub fn KeccakP1600_Permute_12rounds(state: *mut u32);
+        #[link_name = "mca_KeccakP1600_Permute_24rounds"]
         pub fn KeccakP1600_Permute_24rounds(state: *mut u32);
     }
 }

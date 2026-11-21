@@ -15,9 +15,9 @@
 
 @ void poly1305_mul_reduce_umaal(uint32_t h[5], const uint32_t r[5], const uint32_t s[4]);
 @ in: r0 = &h[0], r1 = &r[0], r2 = &s[0]
-	.global poly1305_mul_reduce_umaal
-	.type poly1305_mul_reduce_umaal, %function
-poly1305_mul_reduce_umaal:
+	.global mca_poly1305_mul_reduce_umaal
+	.type mca_poly1305_mul_reduce_umaal, %function
+mca_poly1305_mul_reduce_umaal:
 	push {r4-r11, lr}
 	sub sp, sp, #56
 	str r0, [sp, #48]
@@ -157,4 +157,4 @@ poly1305_mul_reduce_umaal:
 
 	add sp, sp, #56
 	pop {r4-r11, pc}
-	.size poly1305_mul_reduce_umaal, .-poly1305_mul_reduce_umaal
+	.size mca_poly1305_mul_reduce_umaal, .-mca_poly1305_mul_reduce_umaal

@@ -23,17 +23,27 @@ global_asm!(include_str!("../asm/cortex_m_mlkem.S"), options(raw));
 
 #[cfg(all(nistp_asm_cm4, not(feature = "force-portable")))]
 extern "C" {
+    #[link_name = "mca_ntt_fast"]
     fn ntt_fast(poly: *mut i16, zetas: *const i32);
+    #[link_name = "mca_invntt_fast"]
     fn invntt_fast(poly: *mut i16, zetas_inv: *const i32);
+    #[link_name = "mca_asm_barrett_reduce"]
     fn asm_barrett_reduce(poly: *mut i16);
+    #[link_name = "mca_asm_fromplant"]
     fn asm_fromplant(poly: *mut i16);
+    #[link_name = "mca_pointwise_add"]
     fn pointwise_add(r: *mut i16, a: *const i16, b: *const i16);
+    #[link_name = "mca_pointwise_sub"]
     fn pointwise_sub(r: *mut i16, a: *const i16, b: *const i16);
+    #[link_name = "mca_basemul_asm"]
     fn basemul_asm(r: *mut i16, a: *const i16, b: *const i16, zetas: *const i32);
+    #[link_name = "mca_basemul_asm_acc"]
     fn basemul_asm_acc(r: *mut i16, a: *const i16, b: *const i16, zetas: *const i32);
     #[allow(dead_code)]
+    #[link_name = "mca_basemul_asm_opt_16_32"]
     fn basemul_asm_opt_16_32(r_tmp: *mut i32, a: *const i16, b: *const i16, a_prime: *const i16);
     #[allow(dead_code)]
+    #[link_name = "mca_basemul_asm_acc_opt_32_16"]
     fn basemul_asm_acc_opt_32_16(
         r: *mut i16,
         a: *const i16,

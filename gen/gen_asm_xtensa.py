@@ -128,16 +128,17 @@ def emit_mul(n):
     L = []
     e = L.append
     name = f"nistp_mul_mont_{n}"
+    sym = "mca_" + name  # exported symbol: crate-unique prefix
     pl = limbs(MODULI[n], n)
     OUT_SLOT = (n + 2) * 4
 
     e("")
     e(f"# out = a * b * R^-1 mod p,  R = 2^{32*n}.  FIOS, fully unrolled.")
     e(f"# NOTE: the p argument is ignored; the modulus is a compile-time constant.")
-    e(f"	.globl	{name}")
+    e(f"	.globl	{sym}")
     e(f"	.align	4")
-    e(f"	.type	{name}, @function")
-    e(f"{name}:")
+    e(f"	.type	{sym}, @function")
+    e(f"{sym}:")
     if WINDOWED:
         e("	entry	a1, 32			# no stack locals; scratch is an argument")
     else:
@@ -256,7 +257,7 @@ def emit_mul(n):
         e("	l32i	a15, a1, 12")
         e("	addi	a1, a1, 16")
         e("	ret")
-    e(f"	.size	{name}, .-{name}")
+    e(f"	.size	{sym}, .-{sym}")
     return "\n".join(L)
 
 
@@ -265,15 +266,16 @@ def emit_sqr(n):
     L = []
     e = L.append
     name = f"nistp_sqr_mont_{n}"
+    sym = "mca_" + name  # exported symbol: crate-unique prefix
     pl = limbs(MODULI[n], n)
     OUT_SLOT = (2 * n + 4) * 4
 
     e("")
     e(f"# out = a^2 * R^-1 mod p,  R = 2^{32*n}.  Dedicated squaring + Montgomery reduction.")
-    e(f"	.globl	{name}")
+    e(f"	.globl	{sym}")
     e(f"	.align	4")
-    e(f"	.type	{name}, @function")
-    e(f"{name}:")
+    e(f"	.type	{sym}, @function")
+    e(f"{sym}:")
     if WINDOWED:
         e("	entry	a1, 32")
     else:
@@ -452,7 +454,7 @@ def emit_sqr(n):
         e("	l32i	a15, a1, 12")
         e("	addi	a1, a1, 16")
         e("	ret")
-    e(f"	.size	{name}, .-{name}")
+    e(f"	.size	{sym}, .-{sym}")
     return "\n".join(L)
 
 
@@ -461,15 +463,16 @@ def emit_add_mod(n):
     L = []
     e = L.append
     name = f"nistp_add_mod_{n}"
+    sym = "mca_" + name  # exported symbol: crate-unique prefix
     pl = limbs(MODULI[n], n)
     stack_size = 112 if n == 8 else 144
 
     e("")
     e(f"# out = a + b mod p,  N = {n}")
-    e(f"	.globl	{name}")
+    e(f"	.globl	{sym}")
     e(f"	.align	4")
-    e(f"	.type	{name}, @function")
-    e(f"{name}:")
+    e(f"	.type	{sym}, @function")
+    e(f"{sym}:")
     if WINDOWED:
         e(f"	entry	a1, {stack_size}")
         BASE = 32
@@ -563,7 +566,7 @@ def emit_add_mod(n):
         e("	l32i	a15, a1, 12")
         e(f"	addi	a1, a1, {stack_size}")
         e("	ret")
-    e(f"	.size	{name}, .-{name}")
+    e(f"	.size	{sym}, .-{sym}")
     return "\n".join(L)
 
 
@@ -572,15 +575,16 @@ def emit_sub_mod(n):
     L = []
     e = L.append
     name = f"nistp_sub_mod_{n}"
+    sym = "mca_" + name  # exported symbol: crate-unique prefix
     pl = limbs(MODULI[n], n)
     stack_size = 80 if n == 8 else 96
 
     e("")
     e(f"# out = a - b mod p,  N = {n}")
-    e(f"	.globl	{name}")
+    e(f"	.globl	{sym}")
     e(f"	.align	4")
-    e(f"	.type	{name}, @function")
-    e(f"{name}:")
+    e(f"	.type	{sym}, @function")
+    e(f"{sym}:")
     if WINDOWED:
         e(f"	entry	a1, {stack_size}")
         BASE = 32
@@ -663,7 +667,7 @@ def emit_sub_mod(n):
         e("	l32i	a15, a1, 12")
         e(f"	addi	a1, a1, {stack_size}")
         e("	ret")
-    e(f"	.size	{name}, .-{name}")
+    e(f"	.size	{sym}, .-{sym}")
     return "\n".join(L)
 
 
@@ -678,6 +682,8 @@ for n in (8, 12):
 out.append("")
 
 name = "xtensa_lx7_call0.S" if not WINDOWED else "xtensa_lx7.S"
+
+sym = "mca_" + name  # exported symbol: crate-unique prefix
 dst = pathlib.Path(__file__).resolve().parent.parent / "asm" / name
 dst.parent.mkdir(exist_ok=True)
 dst.write_text("\n".join(out))

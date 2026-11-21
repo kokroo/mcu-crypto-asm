@@ -314,10 +314,10 @@ inv_shiftrows_3:
 * Note that the round keys also include the NOTs omitted in the S-box. 
 ******************************************************************************/
 @ void aes128_keyschedule_ffs_lut(u32* rkeys, const u8* key);
-.global aes128_keyschedule_ffs_lut
-.type   aes128_keyschedule_ffs_lut,%function
+.global mca_aes128_keyschedule_ffs_lut
+.type   mca_aes128_keyschedule_ffs_lut,%function
 .align 2
-aes128_keyschedule_ffs_lut:
+mca_aes128_keyschedule_ffs_lut:
     push    {r1-r12,r14}
     ldr.w   r4, [r1]                    // load the encryption key
     ldr     r5, [r1, #4]
@@ -417,10 +417,10 @@ aes128_keyschedule_ffs_lut:
 * Note that the round keys also include the NOTs omitted in the S-box. 
 ******************************************************************************/
 @ void aes256_keyschedule_ffs_lut(u32* rkeys, const u8* key);
-.global aes256_keyschedule_ffs_lut
-.type   aes256_keyschedule_ffs_lut,%function
+.global mca_aes256_keyschedule_ffs_lut
+.type   mca_aes256_keyschedule_ffs_lut,%function
 .align 2
-aes256_keyschedule_ffs_lut:
+mca_aes256_keyschedule_ffs_lut:
     push    {r0-r12,r14}
     ldr.w   r4, [r1]                    // load the encryption key
     ldr     r5, [r1, #4]
@@ -545,10 +545,10 @@ aes256_keyschedule_ffs_lut:
 * Note that the round keys also include the NOTs omitted in the S-box. 
 ******************************************************************************/
 @ void aes128_keyschedule_sfs_lut(u32* rkeys, const u8* key);
-.global aes128_keyschedule_sfs_lut
-.type   aes128_keyschedule_sfs_lut,%function
+.global mca_aes128_keyschedule_sfs_lut
+.type   mca_aes128_keyschedule_sfs_lut,%function
 .align 2
-aes128_keyschedule_sfs_lut:
+mca_aes128_keyschedule_sfs_lut:
     push    {r1-r12,r14}
     ldr.w   r4, [r1]                    // load the encryption key
     ldr     r5, [r1, #4]
@@ -654,10 +654,10 @@ aes128_keyschedule_sfs_lut:
 * Note that the round keys also include the NOTs omitted in the S-box. 
 ******************************************************************************/
 @ void aes256_keyschedule_sfs_lut(u32* rkeys, const u8* key);
-.global aes256_keyschedule_sfs_lut
-.type   aes256_keyschedule_sfs_lut,%function
+.global mca_aes256_keyschedule_sfs_lut
+.type   mca_aes256_keyschedule_sfs_lut,%function
 .align 2
-aes256_keyschedule_sfs_lut:
+mca_aes256_keyschedule_sfs_lut:
     push    {r0-r12,r14}
     ldr.w   r4, [r1]                    // load the encryption key
     ldr     r5, [r1, #4]

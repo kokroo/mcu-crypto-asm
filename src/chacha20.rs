@@ -10,6 +10,7 @@ mod asm {
     global_asm!(include_str!("../asm/cortex_m_chacha20.S"), options(raw));
 
     extern "C" {
+        #[link_name = "mca_chacha20_block_cortex_m"]
         pub fn chacha20_block_cortex_m(out: *mut u32, state: *const u32);
     }
 }

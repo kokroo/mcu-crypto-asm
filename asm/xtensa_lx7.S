@@ -18,10 +18,10 @@
 
 # out = a * b * R^-1 mod p,  R = 2^256.  FIOS, fully unrolled.
 # NOTE: the p argument is ignored; the modulus is a compile-time constant.
-	.globl	nistp_mul_mont_8
+	.globl	mca_nistp_mul_mont_8
 	.align	4
-	.type	nistp_mul_mont_8, @function
-nistp_mul_mont_8:
+	.type	mca_nistp_mul_mont_8, @function
+mca_nistp_mul_mont_8:
 	entry	a1, 32			# no stack locals; scratch is an argument
 	s32i	a2, a6, 40	# park `out` in the scratch buffer
 	movi	a5, -1			# 0xffffffff
@@ -1255,13 +1255,13 @@ nistp_mul_mont_8:
 	xor	a9, a9, a11		# branchless select
 	s32i	a9, a2, 28
 	retw
-	.size	nistp_mul_mont_8, .-nistp_mul_mont_8
+	.size	mca_nistp_mul_mont_8, .-mca_nistp_mul_mont_8
 
 # out = a^2 * R^-1 mod p,  R = 2^256.  Dedicated squaring + Montgomery reduction.
-	.globl	nistp_sqr_mont_8
+	.globl	mca_nistp_sqr_mont_8
 	.align	4
-	.type	nistp_sqr_mont_8, @function
-nistp_sqr_mont_8:
+	.type	mca_nistp_sqr_mont_8, @function
+mca_nistp_sqr_mont_8:
 	entry	a1, 32
 	mov	a6, a5			# scratch buffer pointer in a6
 	s32i	a2, a6, 80	# park `out` in scratch
@@ -2443,13 +2443,13 @@ nistp_sqr_mont_8:
 	xor	a9, a9, a11		# branchless select
 	s32i	a9, a2, 28
 	retw
-	.size	nistp_sqr_mont_8, .-nistp_sqr_mont_8
+	.size	mca_nistp_sqr_mont_8, .-mca_nistp_sqr_mont_8
 
 # out = a + b mod p,  N = 8
-	.globl	nistp_add_mod_8
+	.globl	mca_nistp_add_mod_8
 	.align	4
-	.type	nistp_add_mod_8, @function
-nistp_add_mod_8:
+	.type	mca_nistp_add_mod_8, @function
+mca_nistp_add_mod_8:
 	entry	a1, 112
 	s32i	a2, a1, 96	# park `out`
 	l32i	a10, a3, 0		# a[0]
@@ -2619,13 +2619,13 @@ nistp_add_mod_8:
 	xor	a15, a15, a10
 	s32i	a15, a2, 28
 	retw
-	.size	nistp_add_mod_8, .-nistp_add_mod_8
+	.size	mca_nistp_add_mod_8, .-mca_nistp_add_mod_8
 
 # out = a - b mod p,  N = 8
-	.globl	nistp_sub_mod_8
+	.globl	mca_nistp_sub_mod_8
 	.align	4
-	.type	nistp_sub_mod_8, @function
-nistp_sub_mod_8:
+	.type	mca_nistp_sub_mod_8, @function
+mca_nistp_sub_mod_8:
 	entry	a1, 80
 	s32i	a2, a1, 64	# park `out`
 	l32i	a10, a3, 0		# a[0]
@@ -2750,14 +2750,14 @@ nistp_sub_mod_8:
 	add	a8, a8, a10
 	s32i	a15, a2, 28
 	retw
-	.size	nistp_sub_mod_8, .-nistp_sub_mod_8
+	.size	mca_nistp_sub_mod_8, .-mca_nistp_sub_mod_8
 
 # out = a * b * R^-1 mod p,  R = 2^384.  FIOS, fully unrolled.
 # NOTE: the p argument is ignored; the modulus is a compile-time constant.
-	.globl	nistp_mul_mont_12
+	.globl	mca_nistp_mul_mont_12
 	.align	4
-	.type	nistp_mul_mont_12, @function
-nistp_mul_mont_12:
+	.type	mca_nistp_mul_mont_12, @function
+mca_nistp_mul_mont_12:
 	entry	a1, 32			# no stack locals; scratch is an argument
 	s32i	a2, a6, 56	# park `out` in the scratch buffer
 	movi	a5, -1			# 0xffffffff
@@ -5595,13 +5595,13 @@ nistp_mul_mont_12:
 	xor	a9, a9, a11		# branchless select
 	s32i	a9, a2, 44
 	retw
-	.size	nistp_mul_mont_12, .-nistp_mul_mont_12
+	.size	mca_nistp_mul_mont_12, .-mca_nistp_mul_mont_12
 
 # out = a^2 * R^-1 mod p,  R = 2^384.  Dedicated squaring + Montgomery reduction.
-	.globl	nistp_sqr_mont_12
+	.globl	mca_nistp_sqr_mont_12
 	.align	4
-	.type	nistp_sqr_mont_12, @function
-nistp_sqr_mont_12:
+	.type	mca_nistp_sqr_mont_12, @function
+mca_nistp_sqr_mont_12:
 	entry	a1, 32
 	mov	a6, a5			# scratch buffer pointer in a6
 	s32i	a2, a6, 112	# park `out` in scratch
@@ -8121,13 +8121,13 @@ nistp_sqr_mont_12:
 	xor	a9, a9, a11		# branchless select
 	s32i	a9, a2, 44
 	retw
-	.size	nistp_sqr_mont_12, .-nistp_sqr_mont_12
+	.size	mca_nistp_sqr_mont_12, .-mca_nistp_sqr_mont_12
 
 # out = a + b mod p,  N = 12
-	.globl	nistp_add_mod_12
+	.globl	mca_nistp_add_mod_12
 	.align	4
-	.type	nistp_add_mod_12, @function
-nistp_add_mod_12:
+	.type	mca_nistp_add_mod_12, @function
+mca_nistp_add_mod_12:
 	entry	a1, 144
 	s32i	a2, a1, 128	# park `out`
 	l32i	a10, a3, 0		# a[0]
@@ -8389,13 +8389,13 @@ nistp_add_mod_12:
 	xor	a15, a15, a10
 	s32i	a15, a2, 44
 	retw
-	.size	nistp_add_mod_12, .-nistp_add_mod_12
+	.size	mca_nistp_add_mod_12, .-mca_nistp_add_mod_12
 
 # out = a - b mod p,  N = 12
-	.globl	nistp_sub_mod_12
+	.globl	mca_nistp_sub_mod_12
 	.align	4
-	.type	nistp_sub_mod_12, @function
-nistp_sub_mod_12:
+	.type	mca_nistp_sub_mod_12, @function
+mca_nistp_sub_mod_12:
 	entry	a1, 96
 	s32i	a2, a1, 80	# park `out`
 	l32i	a10, a3, 0		# a[0]
@@ -8593,4 +8593,4 @@ nistp_sub_mod_12:
 	add	a8, a8, a10
 	s32i	a15, a2, 44
 	retw
-	.size	nistp_sub_mod_12, .-nistp_sub_mod_12
+	.size	mca_nistp_sub_mod_12, .-mca_nistp_sub_mod_12

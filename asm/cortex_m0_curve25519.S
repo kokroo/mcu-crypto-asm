@@ -2670,8 +2670,8 @@ const_gf_legendre_minusmq:
  .align 1
  .thumb
  .thumb_func
- .type cswap, %function
-cswap:
+ .type mca_cswap, %function
+mca_cswap:
  ldm r0!, { r3, r4 }
  ldm r1!, { r5, r6 }
  subs r7, r3, r5
@@ -2729,7 +2729,7 @@ cswap:
  stm r0!, { r3, r4 }
  stm r1!, { r5, r6 }
  bx lr
- .size cswap, .-cswap
+ .size mca_cswap, .-mca_cswap
 @ =======================================================================
 @ One step of gf_mul_a24_inner().
 @ r1 pointer to next input word (updated)
@@ -2818,11 +2818,11 @@ const_mul_a24_a24:
 @ This function follows the external ABI and is callable from C code.
 @ =======================================================================
  .align 1
- .global x25519
+ .global mca_x25519
  .thumb
  .thumb_func
- .type x25519, %function
-x25519:
+ .type mca_x25519, %function
+mca_x25519:
  push { r4, r5, r6, r7, lr }
  mov r4, r8
  mov r5, r10
@@ -2922,10 +2922,10 @@ x25519:
  str r0, [sp, #332]
  add r0, sp, #64
  add r1, sp, #128
- bl cswap
+ bl mca_cswap
  add r0, sp, #96
  add r1, sp, #160
- bl cswap
+ bl mca_cswap
  @ A <- 64 + 96
  add r0, sp, #192
  add r1, sp, #64
@@ -3015,10 +3015,10 @@ x25519:
  ldr r2, [sp, #332]
  add r0, sp, #64
  add r1, sp, #128
- bl cswap
+ bl mca_cswap
  add r0, sp, #96
  add r1, sp, #160
- bl cswap
+ bl mca_cswap
  @ Result is 64/96; if 96 == 0 then result is zero. The gf_inv_inner()
  @ function will invert zero into zero, which is correct.
  add r0, sp, #96
@@ -3044,7 +3044,7 @@ x25519:
  mov r10, r5
  mov r11, r6
  pop { r4, r5, r6, r7, pc }
- .size x25519, .-x25519
+ .size mca_x25519, .-mca_x25519
 @ =======================================================================
 @ Public wrappers used only for tests; commented out by default.
 @
@@ -3109,15 +3109,15 @@ x25519:
 	bx	lr
 
 	.align	1
-	.global	curve25519_scalarmult_cm0
+	.global	mca_curve25519_scalarmult_cm0
 	.thumb
 	.thumb_func
-	.type	curve25519_scalarmult_cm0, %function
-curve25519_scalarmult_cm0:
+	.type	mca_curve25519_scalarmult_cm0, %function
+mca_curve25519_scalarmult_cm0:
 	push	{ r4, lr }
 	movs	r4, r1
 	movs	r1, r2
 	movs	r2, r4
-	bl	x25519
+	bl	mca_x25519
 	pop	{ r4, pc }
-	.size	curve25519_scalarmult_cm0, .-curve25519_scalarmult_cm0
+	.size	mca_curve25519_scalarmult_cm0, .-mca_curve25519_scalarmult_cm0

@@ -11,20 +11,25 @@ mod asm {
     global_asm!(include_str!("../asm/cortex_m_bignum.S"), options(raw));
 
     extern "C" {
+        #[link_name = "mca_bignum_to_mont"]
         pub fn bignum_to_mont(
             input_output: *mut u32,
             modulus: *const u32,
             modulus_length_bytes: usize,
             temp: *mut u32,
         );
+        #[link_name = "mca_bignum_modular_inverse"]
         pub fn bignum_modular_inverse(output: *mut u32, input: *const u32);
+        #[link_name = "mca_bignum_mulacc"]
         pub fn bignum_mulacc(
             accumulator: *mut u32,
             a: *const u32,
             b: *const u32,
             operand_length_bytes: usize,
         );
+        #[link_name = "mca_bignum_sqracc"]
         pub fn bignum_sqracc(accumulator: *mut u32, a: *const u32, operand_length_bytes: usize);
+        #[link_name = "mca_bignum_mont_redc"]
         pub fn bignum_mont_redc(
             input: *mut u32,
             modulus_length_bytes: usize,
@@ -33,6 +38,7 @@ mod asm {
             modulus_bitwise_inv: *const u32,
             out: *mut u32,
         );
+        #[link_name = "mca_bignum_submod"]
         pub fn bignum_submod(
             output: *mut u32,
             subtrahend_bitwise_inv: *const u32,

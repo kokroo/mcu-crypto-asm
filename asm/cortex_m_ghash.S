@@ -15,9 +15,9 @@ rem_4bit:
 
 .align 2
 .thumb_func
-.global gcm_ghash_4bit
-.type gcm_ghash_4bit, %function
-gcm_ghash_4bit:
+.global mca_gcm_ghash_4bit
+.type mca_gcm_ghash_4bit, %function
+mca_gcm_ghash_4bit:
 	adr r12,rem_4bit
 	add r3,r2,r3 @ r3 to point at the end
 	stmdb sp!,{r3-r11,lr} @ save r3/end too
@@ -105,13 +105,13 @@ gcm_ghash_4bit:
 	bne .Lghash_outer
 	add sp,sp,#36
 	ldmia sp!,{r4-r11,pc}
-.size gcm_ghash_4bit, .-gcm_ghash_4bit
+.size mca_gcm_ghash_4bit, .-mca_gcm_ghash_4bit
 
 .align 2
 .thumb_func
-.global gcm_gmult_4bit
-.type gcm_gmult_4bit, %function
-gcm_gmult_4bit:
+.global mca_gcm_gmult_4bit
+.type mca_gcm_gmult_4bit, %function
+mca_gcm_gmult_4bit:
 	stmdb sp!,{r4-r11,lr}
 	ldrb r12,[r0,#15]
 	adr	r2, rem_4bit
@@ -180,4 +180,4 @@ gcm_gmult_4bit:
 	rev r7,r7
 	str r7,[r0,#0]
 	ldmia sp!,{r4-r11,pc}
-.size gcm_gmult_4bit, .-gcm_gmult_4bit
+.size mca_gcm_gmult_4bit, .-mca_gcm_gmult_4bit

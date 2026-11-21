@@ -55,9 +55,9 @@ K512:
 
 .align 2
 .thumb_func
-.global sha512_block_data_order
-.type sha512_block_data_order, %function
-sha512_block_data_order:
+.global mca_sha512_block_data_order
+.type mca_sha512_block_data_order, %function
+mca_sha512_block_data_order:
 	add	r2, r1, r2, lsl #7
 	stmdb	sp!, {r4-r12, lr}
 	movw	r14, #:lower16:K512
@@ -404,4 +404,4 @@ sha512_block_data_order:
 
 	add	sp,sp,#8*9		@ destroy frame
 ldmia	sp!, {r4-r12, pc}
-.size	sha512_block_data_order,.-sha512_block_data_order
+.size	mca_sha512_block_data_order,.-mca_sha512_block_data_order

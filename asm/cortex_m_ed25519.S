@@ -13,9 +13,9 @@
 
 
 // INPUT: *r0 = result, *r1 = a, *r2 = b
-	.type ed25519_add, %function
-ed25519_add:
-	.global ed25519_add
+	.type mca_ed25519_add, %function
+mca_ed25519_add:
+	.global mca_ed25519_add
 	push {r0, r4-r11,lr}
 	sub sp, sp, #256
 
@@ -24,33 +24,33 @@ ed25519_add:
 	// copy a from input
 	mov r8, r1
 	mov r9, sp
-	bl copy128
+	bl mca_copy128
 
 	// copy b from input
 	mov r8, r10
 	add r9, sp, #128
-	bl copy128
+	bl mca_copy128
 
-	bl ed25519_add_impl
+	bl mca_ed25519_add_impl
 
 	// copy r to output
 	add r8, sp, #128    // res
 	ldr r9, [sp, #256]  // output
-	bl copy128
+	bl mca_copy128
 
 	add sp, sp, #260
 	pop {r4-r11,pc}
 
-	.size ed25519_add, .-ed25519_add
+	.size mca_ed25519_add, .-mca_ed25519_add
 
 
 
 // INPUT: sp, sp+128
 // OUTPUT: sp+128
 // CLOBBERS: all registers
-	.type ed25519_add_impl, %function
-ed25519_add_impl:
-	.global ed25519_add_impl
+	.type mca_ed25519_add_impl, %function
+mca_ed25519_add_impl:
+	.global mca_ed25519_add_impl
 
 	push {lr}
 	sub sp, sp, #96
@@ -58,21 +58,21 @@ ed25519_add_impl:
 	// A = y1-x1
 	add r8, sp, #132 // y1
 	add r9, sp, #100 // x1
-	bl fe25519_sub
+	bl mca_fe25519_sub
 	add r8, sp, #0 // a
 	stm r8, {r0-r7}
 
 	// B = Y2-X2
 	add r8, sp, #260 // y2
 	add r9, sp, #228 // x2
-	bl fe25519_sub
+	bl mca_fe25519_sub
 	add r8, sp, #32 // b
 	stm r8, {r0-r7}
 
 	// A = A*B
 	add r1, sp, #0 // a
 	add r2, sp, #32 // b
-	bl fe25519_mul
+	bl mca_fe25519_mul
 	add r8, sp, #0 // a
 	stm r8, {r0-r7}
 
@@ -80,21 +80,21 @@ ed25519_add_impl:
 	// B = Y1+X1
 	add r8, sp, #132 // y1
 	add r9, sp, #100 // x1
-	bl fe25519_add
+	bl mca_fe25519_add
 	add r8, sp, #32 // b
 	stm r8, {r0-r7}
 
 	// C = Y2+X2
 	add r8, sp, #260 // y2
 	add r9, sp, #228 // x2
-	bl fe25519_add
+	bl mca_fe25519_add
 	add r8, sp, #64 // c
 	stm r8, {r0-r7}
 
 	// X2 = B*C
 	add r1, sp, #32 // b
 	add r2, sp, #64 // c
-	bl fe25519_mul
+	bl mca_fe25519_mul
 	add r8, sp, #228 // x2
 	stm r8, {r0-r7}
 
@@ -103,28 +103,28 @@ ed25519_add_impl:
     movw r1, #:lower16:ED25519_D2
     movt r1, #:upper16:ED25519_D2
 	add r2, sp, #324 // t2
-	bl fe25519_mul
+	bl mca_fe25519_mul
 	add r8, sp, #260 // y2
 	stm r8, {r0-r7}
 
 	// Y2 = T1*Y2
 	add r1, sp, #260 // y2
 	add r2, sp, #196 // t1
-	bl fe25519_mul
+	bl mca_fe25519_mul
 	add r8, sp, #260 // y2
 	stm r8, {r0-r7}
 
 	// T2 = 2*Z2
 	add r8, sp, #292 // z2
 	add r9, sp, #292 // z2
-	bl fe25519_add
+	bl mca_fe25519_add
 	add r8, sp, #324 // t2
 	stm r8, {r0-r7}
 
     // T2 = Z1*T2
 	add r1, sp, #164 // z1
 	add r2, sp, #324 // t2
-	bl fe25519_mul
+	bl mca_fe25519_mul
 	add r8, sp, #324 // t2
 	stm r8, {r0-r7}
 
@@ -132,28 +132,28 @@ ed25519_add_impl:
     // B = T2-Y2
 	add r8, sp, #324 // t2
 	add r9, sp, #260 // y2
-	bl fe25519_sub
+	bl mca_fe25519_sub
 	add r8, sp, #32 // b
 	stm r8, {r0-r7}
 
     // C = T2+Y2
 	add r8, sp, #324 // t2
 	add r9, sp, #260 // y2
-	bl fe25519_add
+	bl mca_fe25519_add
 	add r8, sp, #64 // c
 	stm r8, {r0-r7}
 
     // T2 = X2-A
 	add r8, sp, #228 // x2
 	add r9, sp, #0 // a
-	bl fe25519_sub
+	bl mca_fe25519_sub
 	add r8, sp, #324 // t2
 	stm r8, {r0-r7}
 
     // A = X2+A
 	add r8, sp, #228 // x2
 	add r9, sp, #0 // a
-	bl fe25519_add
+	bl mca_fe25519_add
 	add r8, sp, #0 // a
 	stm r8, {r0-r7}
 
@@ -161,42 +161,42 @@ ed25519_add_impl:
     // X2 = T2*B
 	add r1, sp, #324 // t2
 	add r2, sp, #32 // b
-	bl fe25519_mul
+	bl mca_fe25519_mul
 	add r8, sp, #228 // x2
 	stm r8, {r0-r7}
 
     // Y2 = C*A
 	add r1, sp, #64 // c
 	add r2, sp, #0 // a
-	bl fe25519_mul
+	bl mca_fe25519_mul
 	add r8, sp, #260 // y2
 	stm r8, {r0-r7}
 
     // Z2 = B*C
 	add r1, sp, #32 // b
 	add r2, sp, #64 // c
-	bl fe25519_mul
+	bl mca_fe25519_mul
 	add r8, sp, #292 // z2
 	stm r8, {r0-r7}
 
     // T2 = T2*A
 	add r1, sp, #324 // t2
 	add r2, sp, #0 // a
-	bl fe25519_mul
+	bl mca_fe25519_mul
 	add r8, sp, #324 // t2
 	stm r8, {r0-r7}
 
 	add sp, sp, #96
 	pop {pc}
 
-	.size ed25519_add_impl, .-ed25519_add_impl
+	.size mca_ed25519_add_impl, .-mca_ed25519_add_impl
 	.ltorg
 
 
 // in: *r0 = result, *r1 = scalar, *r2 = point
-	.type ed25519_scalarmult, %function
-ed25519_scalarmult:
-	.global ed25519_scalarmult
+	.type mca_ed25519_scalarmult, %function
+mca_ed25519_scalarmult:
+	.global mca_ed25519_scalarmult
 	push {r0, r1, r4-r11,lr}
 	sub sp, sp, #264
 	// stack: px, py, pz, pt,  qx,  qy,  qz,  qt, bitpos, lastbit, result_ptr,  scalar_ptr, r4-r11, lr
@@ -205,7 +205,7 @@ ed25519_scalarmult:
 	// copy q from input
 	mov r8, r2
 	add r9, sp, #128
-	bl copy128
+	bl mca_copy128
 
 	// initialize p=0
 	mov r0, #0
@@ -245,10 +245,10 @@ ed25519_scalarmult:
 	mov r0,sp
 	add r1,sp,#128
 	mov r2,#8
-	bl cswap
+	bl mca_cswap
 
 	// q = q+p
-	bl ed25519_add_impl 
+	bl mca_ed25519_add_impl 
 
 	//////////////////////////////////////////////
 	// BEGIN POINT DOUBLE. p = p+p
@@ -259,87 +259,87 @@ ed25519_scalarmult:
 
 	add r8, sp, #96 // x
 	add r9, sp, #128 // y
-	bl fe25519_add
-	bl fe25519_sqr
+	bl mca_fe25519_add
+	bl mca_fe25519_sqr
 	add r8, sp, #192 // t
 	stm r8, {r0-r7}
 
 	add r8, sp, #128 // y
 	ldm r8, {r0-r7}
-	bl fe25519_sqr
+	bl mca_fe25519_sqr
 	add r8, sp, #32 // b
 	stm r8, {r0-r7}
 
 	add r8, sp, #96 // x
 	ldm r8, {r0-r7}
-	bl fe25519_sqr
+	bl mca_fe25519_sqr
 	add r9, sp, #0 // a
 	stm r9, {r0-r7}
 
 	add r8, sp, #192 // t
 	//add r9, sp, #0 // a
-	bl fe25519_sub
+	bl mca_fe25519_sub
 	add r8, sp, #192 // t
 	stm r8, {r0-r7}
 
 	//add r8, sp, #192 // t
 	add r9, sp, #32 // b
-	bl fe25519_sub
+	bl mca_fe25519_sub
 	add r8, sp, #192 // t
 	stm r8, {r0-r7}
 
 	add r8, sp, #32 // b
 	add r9, sp, #0 // a
-	bl fe25519_sub
+	bl mca_fe25519_sub
 	add r8, sp, #64 // c
 	stm r8, {r0-r7}
 
 	add r8, sp, #32 // b
 	add r9, sp, #0 // a
-	bl fe25519_add
-	bl fe25519_neg
+	bl mca_fe25519_add
+	bl mca_fe25519_neg
 	add r8, sp, #0 // a
 	stm r8, {r0-r7}
 
 	add r8, sp, #160 // z
 	ldm r8, {r0-r7}
-	bl fe25519_sqr
+	bl mca_fe25519_sqr
 	add r8, sp, #32 // b
 	stm r8, {r0-r7}
 
 	//add r8, sp, #32 // b
 	mov r9, r8 // b
-	bl fe25519_add
+	bl mca_fe25519_add
 	add r9, sp, #32 // b
 	stm r9, {r0-r7}
 
 	add r8, sp, #64 // c
 	//add r9, sp, #32 // b
-	bl fe25519_sub
+	bl mca_fe25519_sub
 	add r8, sp, #32 // b
 	stm r8, {r0-r7}
 
 	add r1, sp, #192 // t
 	add r2, sp, #32 // b
-	bl fe25519_mul
+	bl mca_fe25519_mul
 	add r8, sp, #96 // x
 	stm r8, {r0-r7}
 
 	add r1, sp, #64 // c
 	add r2, sp, #0 // a
-	bl fe25519_mul
+	bl mca_fe25519_mul
 	add r8, sp, #128 // y
 	stm r8, {r0-r7}
 
 	add r1, sp, #32 // b
 	add r2, sp, #64 // c
-	bl fe25519_mul
+	bl mca_fe25519_mul
 	add r8, sp, #160 // z
 	stm r8, {r0-r7}
 
 	add r1, sp, #0 // a
 	add r2, sp, #192 // t
-	bl fe25519_mul
+	bl mca_fe25519_mul
 	add r8, sp, #192 // t
 	stm r8, {r0-r7}
 
@@ -355,23 +355,23 @@ ed25519_scalarmult:
 	mov r0,sp
 	add r1,sp,#128
 	mov r2,#8
-	bl cswap
+	bl mca_cswap
 
 	// copy p to output
 	mov r8, sp
 	ldr r9, [sp, #264]  // output
-	bl copy128
+	bl mca_copy128
 
 	// done!
 	add sp, sp, #272
 	pop {r4-r11,pc}
-	.size ed25519_scalarmult, .-ed25519_scalarmult
+	.size mca_ed25519_scalarmult, .-mca_ed25519_scalarmult
 
 
 // in: *r8 = dst, *r9 = src
-	.type copy128, %function
-copy128:
-	.global copy128
+	.type mca_copy128, %function
+mca_copy128:
+	.global mca_copy128
 	ldm r8!, {r0-r7}
 	stm r9!, {r0-r7}
 	ldm r8!, {r0-r7}
@@ -381,12 +381,12 @@ copy128:
 	ldm r8!, {r0-r7}
 	stm r9!, {r0-r7}
 	bx lr
-	.size copy128, .-copy128
+	.size mca_copy128, .-mca_copy128
 
 // in: *r0 = result, *r1 = point
-	.type ed25519_compress, %function
-ed25519_compress:
-	.global ed25519_compress
+	.type mca_ed25519_compress, %function
+mca_ed25519_compress:
+	.global mca_ed25519_compress
 
 	push {r0, r1, r4-r11, lr}
 	sub sp, sp, #36
@@ -394,14 +394,14 @@ ed25519_compress:
 	// Calc z ^ -1
 	ldr r1, [sp, #40] // point
 	add r1, r1, #64 // z
-	bl fe25519_inv
+	bl mca_fe25519_inv
 	stm sp, {r0-r7} // z^-1
 	
 	// Calc x
 	ldr r1, [sp, #40] // point.x
 	mov r2, sp        // z^-1
-	bl fe25519_mul
-	bl fe25519_reduce
+	bl mca_fe25519_mul
+	bl mca_fe25519_reduce
 
 	// Calc x's parity
 	lsl r0, r0, #31
@@ -411,8 +411,8 @@ ed25519_compress:
 	ldr r1, [sp, #40] // point
 	add r1, r1, #32   // y
 	mov r2, sp        // z^-1
-	bl fe25519_mul
-	bl fe25519_reduce
+	bl mca_fe25519_mul
+	bl mca_fe25519_reduce
 
 	// Set parity bit
 	ldr r8, [sp, #32]  // parity
@@ -420,23 +420,23 @@ ed25519_compress:
 
 	// Write it out
 	ldr r8, [sp, #36]  // output
-	bl storem
+	bl mca_storem
 
 	add sp, sp, #44
 	pop {r4-r11, pc}
 
-	.size ed25519_compress, .-ed25519_compress
+	.size mca_ed25519_compress, .-mca_ed25519_compress
 
 
 // in: *r0 = output (may be unaligned)
 // in: *r1 = input (aligned)
 // out: r0 = success
-	.type ed25519_decompress, %function
-ed25519_decompress:
-	.global ed25519_decompress
+	.type mca_ed25519_decompress, %function
+mca_ed25519_decompress:
+	.global mca_ed25519_decompress
 	push {r0, r4-r11, lr}
 
-	bl loadm
+	bl mca_loadm
 	lsr r8, r7, 31 // Topmost y bit is the parity bit
 	push {r8}
 	bic r7, #0x80000000 // remove it
@@ -444,15 +444,15 @@ ed25519_decompress:
 	add r8, r8, #32
 	stm r8, {r0-r7}  // Store Y
 
-	bl fe25519_sqr
+	bl mca_fe25519_sqr
 	push {r0-r7}
 	// stack: y^2
 
 	mov r8, sp
     movw r9, #:lower16:FE25519_ONE
     movt r9, #:upper16:FE25519_ONE
-	bl fe25519_sub
-	bl fe25519_reduce
+	bl mca_fe25519_sub
+	bl mca_fe25519_reduce
 	push {r0-r7}
 	// u = y^2 - 1
 	// stack: u y^2
@@ -460,7 +460,7 @@ ed25519_decompress:
 	add r1, sp, #32
     movw r2, #:lower16:ED25519_D
     movt r2, #:upper16:ED25519_D
-	bl fe25519_mul
+	bl mca_fe25519_mul
 	add r8, sp, #32
 	stm r8, {r0-r7}
 	// stack: u d*y^2
@@ -468,83 +468,83 @@ ed25519_decompress:
 	add r8, sp, #32
     movw r9, #:lower16:FE25519_ONE
     movt r9, #:upper16:FE25519_ONE
-	bl fe25519_add
+	bl mca_fe25519_add
 	add r8, sp, #32
 	stm r8, {r0-r7}
 	// u = d*y2 + 1
 	// stack: u v
 	
-	bl fe25519_sqr
+	bl mca_fe25519_sqr
 	push {r0-r7}
 	// stack: v2 u v
 
 	mov r1, sp
 	add r2, sp, #64
-	bl fe25519_mul
+	bl mca_fe25519_mul
 	stm sp, {r0-r7}
 	// stack: v3 u v
 
-	bl fe25519_sqr
+	bl mca_fe25519_sqr
 	push {r0-r7}
 	// stack: v6 v3 u v
 
 	mov r1, sp
 	add r2, sp, #96
-	bl fe25519_mul
+	bl mca_fe25519_mul
 	stm sp, {r0-r7}
 	// stack: v7 v3 u v
 
 	mov r1, sp
 	add r2, sp, #64
-	bl fe25519_mul
+	bl mca_fe25519_mul
 	stm sp, {r0-r7}
 	// stack: uv7 v3 u v
 
 	mov r1, sp
-	bl fe25519_pow2523
+	bl mca_fe25519_pow2523
 	stm sp, {r0-r7}
 	// stack: uv7^((P-5)//8) v3 u v
 
 	mov r1, sp
 	add r2, sp, #64
-	bl fe25519_mul
+	bl mca_fe25519_mul
 	stm sp, {r0-r7}
 	// stack: u*uv7^((P-5)//8) v3 u v
 
 	mov r1, sp
 	add r2, sp, #32
-	bl fe25519_mul
+	bl mca_fe25519_mul
 	add r8, sp, #32
 	stm r8, {r0-r7}
 	// x = u*v3*uv7^((P-5)//8)
 	// stack: _ x u v
 
-	bl fe25519_sqr
+	bl mca_fe25519_sqr
 	stm sp, {r0-r7}
 	// stack: x2 x u v
 
 	mov r1, sp
 	add r2, sp, #96
-	bl fe25519_mul
-	bl fe25519_reduce
+	bl mca_fe25519_mul
+	bl mca_fe25519_reduce
 	stm sp, {r0-r7}
 	// stack: vx2 x u v
 
 	add r8, sp, #64
-	bl fe25519_eq
+	bl mca_fe25519_eq
 	beq found
 
 	ldm sp, {r0-r7}
-	bl fe25519_neg
-	bl fe25519_reduce
+	bl mca_fe25519_neg
+	bl mca_fe25519_reduce
 	add r8, sp, #64
-	bl fe25519_eq
+	bl mca_fe25519_eq
 	bne fail
 
 	add r1, sp, #32
 	movw r2, #:lower16:FE25519_SQRTM1
 	movt r2, #:upper16:FE25519_SQRTM1
-	bl fe25519_mul
+	bl mca_fe25519_mul
 	b found2
 	
 found:
@@ -557,14 +557,14 @@ found2:
 	and r9, r0, #1
 	cmp r9, r8
 	beq done
-	bl fe25519_neg
+	bl mca_fe25519_neg
 done:
 	ldr r8, [sp]
 	stm r8, {r0-r7}  // Store X
 	
 	mov r1, r8
 	add r2, r1, #32
-	bl fe25519_mul
+	bl mca_fe25519_mul
 	ldr r8, [sp]
 	add r8, r8, #96
 	stm r8, {r0-r7}  // Store T=X*Y
@@ -590,14 +590,14 @@ fail:
 	add sp, sp, #136
 	pop {r4-r11, pc}
 
-	.size ed25519_decompress, .-ed25519_decompress
+	.size mca_ed25519_decompress, .-mca_ed25519_decompress
 	.ltorg
 
 
 // in: *r0 = point
-	.type ed25519_neg, %function
-ed25519_neg:
-	.global ed25519_neg
+	.type mca_ed25519_neg, %function
+mca_ed25519_neg:
+	.global mca_ed25519_neg
 
 	push {r4-r11, lr}
 
@@ -605,18 +605,18 @@ ed25519_neg:
 
 	// negate x
 	ldm r10, {r0-r7}
-	bl fe25519_neg
+	bl mca_fe25519_neg
 	stm r10, {r0-r7}
 
 	// negate t
 	add r10, r10, #96
 	ldm r10, {r0-r7}
-	bl fe25519_neg
+	bl mca_fe25519_neg
 	stm r10, {r0-r7}
 
 	pop {r4-r11, pc}
 
-	.size ed25519_neg, .-ed25519_neg
+	.size mca_ed25519_neg, .-mca_ed25519_neg
 
 
 .align 4

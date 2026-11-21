@@ -18,10 +18,10 @@
 
 # out = a * b * R^-1 mod p,  R = 2^256.  FIOS, fully unrolled.
 # NOTE: the p argument is ignored; the modulus is a compile-time constant.
-	.globl	nistp_mul_mont_8
+	.globl	mca_nistp_mul_mont_8
 	.align	4
-	.type	nistp_mul_mont_8, @function
-nistp_mul_mont_8:
+	.type	mca_nistp_mul_mont_8, @function
+mca_nistp_mul_mont_8:
 	addi	a1, a1, -16		# call0: preserve a12-a15
 	s32i	a12, a1, 0
 	s32i	a13, a1, 4
@@ -1264,13 +1264,13 @@ nistp_mul_mont_8:
 	l32i	a15, a1, 12
 	addi	a1, a1, 16
 	ret
-	.size	nistp_mul_mont_8, .-nistp_mul_mont_8
+	.size	mca_nistp_mul_mont_8, .-mca_nistp_mul_mont_8
 
 # out = a^2 * R^-1 mod p,  R = 2^256.  Dedicated squaring + Montgomery reduction.
-	.globl	nistp_sqr_mont_8
+	.globl	mca_nistp_sqr_mont_8
 	.align	4
-	.type	nistp_sqr_mont_8, @function
-nistp_sqr_mont_8:
+	.type	mca_nistp_sqr_mont_8, @function
+mca_nistp_sqr_mont_8:
 	addi	a1, a1, -16
 	s32i	a12, a1, 0
 	s32i	a13, a1, 4
@@ -2461,13 +2461,13 @@ nistp_sqr_mont_8:
 	l32i	a15, a1, 12
 	addi	a1, a1, 16
 	ret
-	.size	nistp_sqr_mont_8, .-nistp_sqr_mont_8
+	.size	mca_nistp_sqr_mont_8, .-mca_nistp_sqr_mont_8
 
 # out = a + b mod p,  N = 8
-	.globl	nistp_add_mod_8
+	.globl	mca_nistp_add_mod_8
 	.align	4
-	.type	nistp_add_mod_8, @function
-nistp_add_mod_8:
+	.type	mca_nistp_add_mod_8, @function
+mca_nistp_add_mod_8:
 	addi	a1, a1, -112
 	s32i	a12, a1, 0
 	s32i	a13, a1, 4
@@ -2646,13 +2646,13 @@ nistp_add_mod_8:
 	l32i	a15, a1, 12
 	addi	a1, a1, 112
 	ret
-	.size	nistp_add_mod_8, .-nistp_add_mod_8
+	.size	mca_nistp_add_mod_8, .-mca_nistp_add_mod_8
 
 # out = a - b mod p,  N = 8
-	.globl	nistp_sub_mod_8
+	.globl	mca_nistp_sub_mod_8
 	.align	4
-	.type	nistp_sub_mod_8, @function
-nistp_sub_mod_8:
+	.type	mca_nistp_sub_mod_8, @function
+mca_nistp_sub_mod_8:
 	addi	a1, a1, -80
 	s32i	a12, a1, 0
 	s32i	a13, a1, 4
@@ -2786,14 +2786,14 @@ nistp_sub_mod_8:
 	l32i	a15, a1, 12
 	addi	a1, a1, 80
 	ret
-	.size	nistp_sub_mod_8, .-nistp_sub_mod_8
+	.size	mca_nistp_sub_mod_8, .-mca_nistp_sub_mod_8
 
 # out = a * b * R^-1 mod p,  R = 2^384.  FIOS, fully unrolled.
 # NOTE: the p argument is ignored; the modulus is a compile-time constant.
-	.globl	nistp_mul_mont_12
+	.globl	mca_nistp_mul_mont_12
 	.align	4
-	.type	nistp_mul_mont_12, @function
-nistp_mul_mont_12:
+	.type	mca_nistp_mul_mont_12, @function
+mca_nistp_mul_mont_12:
 	addi	a1, a1, -16		# call0: preserve a12-a15
 	s32i	a12, a1, 0
 	s32i	a13, a1, 4
@@ -5640,13 +5640,13 @@ nistp_mul_mont_12:
 	l32i	a15, a1, 12
 	addi	a1, a1, 16
 	ret
-	.size	nistp_mul_mont_12, .-nistp_mul_mont_12
+	.size	mca_nistp_mul_mont_12, .-mca_nistp_mul_mont_12
 
 # out = a^2 * R^-1 mod p,  R = 2^384.  Dedicated squaring + Montgomery reduction.
-	.globl	nistp_sqr_mont_12
+	.globl	mca_nistp_sqr_mont_12
 	.align	4
-	.type	nistp_sqr_mont_12, @function
-nistp_sqr_mont_12:
+	.type	mca_nistp_sqr_mont_12, @function
+mca_nistp_sqr_mont_12:
 	addi	a1, a1, -16
 	s32i	a12, a1, 0
 	s32i	a13, a1, 4
@@ -8175,13 +8175,13 @@ nistp_sqr_mont_12:
 	l32i	a15, a1, 12
 	addi	a1, a1, 16
 	ret
-	.size	nistp_sqr_mont_12, .-nistp_sqr_mont_12
+	.size	mca_nistp_sqr_mont_12, .-mca_nistp_sqr_mont_12
 
 # out = a + b mod p,  N = 12
-	.globl	nistp_add_mod_12
+	.globl	mca_nistp_add_mod_12
 	.align	4
-	.type	nistp_add_mod_12, @function
-nistp_add_mod_12:
+	.type	mca_nistp_add_mod_12, @function
+mca_nistp_add_mod_12:
 	addi	a1, a1, -144
 	s32i	a12, a1, 0
 	s32i	a13, a1, 4
@@ -8452,13 +8452,13 @@ nistp_add_mod_12:
 	l32i	a15, a1, 12
 	addi	a1, a1, 144
 	ret
-	.size	nistp_add_mod_12, .-nistp_add_mod_12
+	.size	mca_nistp_add_mod_12, .-mca_nistp_add_mod_12
 
 # out = a - b mod p,  N = 12
-	.globl	nistp_sub_mod_12
+	.globl	mca_nistp_sub_mod_12
 	.align	4
-	.type	nistp_sub_mod_12, @function
-nistp_sub_mod_12:
+	.type	mca_nistp_sub_mod_12, @function
+mca_nistp_sub_mod_12:
 	addi	a1, a1, -96
 	s32i	a12, a1, 0
 	s32i	a13, a1, 4
@@ -8665,4 +8665,4 @@ nistp_sub_mod_12:
 	l32i	a15, a1, 12
 	addi	a1, a1, 96
 	ret
-	.size	nistp_sub_mod_12, .-nistp_sub_mod_12
+	.size	mca_nistp_sub_mod_12, .-mca_nistp_sub_mod_12

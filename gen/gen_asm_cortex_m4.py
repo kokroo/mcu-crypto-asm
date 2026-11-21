@@ -85,6 +85,7 @@ def emit_mul(n, is_sqr=False):
     L = []
     e = L.append
     name = f"nistp_sqr_mont_{n}" if is_sqr else f"nistp_mul_mont_{n}"
+    sym = "mca_" + name  # exported symbol: crate-unique prefix
     pl = limbs(MODULI[n], n)
     creg, csetup = const_regs(pl)
 
@@ -105,11 +106,11 @@ def emit_mul(n, is_sqr=False):
         e(f"@ void {name}(uint32_t out[{n}], const uint32_t a[{n}],")
         e(f"@                const uint32_t b[{n}], const uint32_t p[{n}]);")
         e(f"@ out = a * b * R^-1 mod p,  R = 2^{32*n}.  FIOS with VFP registers.")
-    e(f"	.globl	{name}")
+    e(f"	.globl	{sym}")
     e(f"	.p2align 2")
     e(f"	.thumb_func")
-    e(f"	.type	{name}, %function")
-    e(f"{name}:")
+    e(f"	.type	{sym}, %function")
+    e(f"{sym}:")
     e(f"	push	{{r4-r11, lr}}")
     e(f"	sub	sp, sp, #4")
     e(f"	vpush	{d_callee}")
@@ -212,7 +213,7 @@ def emit_mul(n, is_sqr=False):
     e(f"	vpop	{d_callee}")
     e(f"	add	sp, sp, #4")
     e(f"	pop	{{r4-r11, pc}}")
-    e(f"	.size	{name}, .-{name}")
+    e(f"	.size	{sym}, .-{sym}")
     return "\n".join(L)
 
 
@@ -221,6 +222,7 @@ def emit_add_mod(n):
     L = []
     e = L.append
     name = f"nistp_add_mod_{n}"
+    sym = "mca_" + name  # exported symbol: crate-unique prefix
     pl = limbs(MODULI[n], n)
     creg, csetup = const_regs(pl)
 
@@ -228,11 +230,11 @@ def emit_add_mod(n):
     e(f"@ void {name}(uint32_t out[{n}], const uint32_t a[{n}],")
     e(f"@                const uint32_t b[{n}], const uint32_t p[{n}]);")
     e(f"@ out = a + b mod p.")
-    e(f"	.globl	{name}")
+    e(f"	.globl	{sym}")
     e(f"	.p2align 2")
     e(f"	.thumb_func")
-    e(f"	.type	{name}, %function")
-    e(f"{name}:")
+    e(f"	.type	{sym}, %function")
+    e(f"{sym}:")
     e(f"	push	{{r4-r11, lr}}")
     e(f"	mov	r11, #0			@ permanent zero")
     for line in csetup:
@@ -278,7 +280,7 @@ def emit_add_mod(n):
         e(f"	strd	r4, r5, [r0, #{j*4}]")
 
     e(f"	pop	{{r4-r11, pc}}")
-    e(f"	.size	{name}, .-{name}")
+    e(f"	.size	{sym}, .-{sym}")
     return "\n".join(L)
 
 
@@ -287,6 +289,7 @@ def emit_sub_mod(n):
     L = []
     e = L.append
     name = f"nistp_sub_mod_{n}"
+    sym = "mca_" + name  # exported symbol: crate-unique prefix
     pl = limbs(MODULI[n], n)
     creg, csetup = const_regs(pl)
 
@@ -294,11 +297,11 @@ def emit_sub_mod(n):
     e(f"@ void {name}(uint32_t out[{n}], const uint32_t a[{n}],")
     e(f"@                const uint32_t b[{n}], const uint32_t p[{n}]);")
     e(f"@ out = a - b mod p.")
-    e(f"	.globl	{name}")
+    e(f"	.globl	{sym}")
     e(f"	.p2align 2")
     e(f"	.thumb_func")
-    e(f"	.type	{name}, %function")
-    e(f"{name}:")
+    e(f"	.type	{sym}, %function")
+    e(f"{sym}:")
     e(f"	push	{{r4-r11, lr}}")
     e(f"	mov	r11, #0			@ permanent zero")
     for line in csetup:
@@ -331,7 +334,7 @@ def emit_sub_mod(n):
         e(f"	strd	r4, r5, [r0, #{j*4}]")
 
     e(f"	pop	{{r4-r11, pc}}")
-    e(f"	.size	{name}, .-{name}")
+    e(f"	.size	{sym}, .-{sym}")
     return "\n".join(L)
 
 
@@ -350,6 +353,7 @@ def emit_mul_12(is_sqr=False):
     L = []
     e = L.append
     name = "nistp_sqr_mont_12" if is_sqr else "nistp_mul_mont_12"
+    sym = "mca_" + name  # exported symbol: crate-unique prefix
 
     e("")
     if is_sqr:
@@ -359,11 +363,11 @@ def emit_mul_12(is_sqr=False):
         e("@ void nistp_mul_mont_12(uint32_t out[12], const uint32_t a[12],")
         e("@                         const uint32_t b[12], const uint32_t p[12]);")
         e("@ Circular-buffer Montgomery multiplication for NIST P-384 on Cortex-M4.")
-    e(f"	.globl	{name}")
+    e(f"	.globl	{sym}")
     e("	.p2align 2")
     e("	.thumb_func")
-    e(f"	.type	{name}, %function")
-    e(f"{name}:")
+    e(f"	.type	{sym}, %function")
+    e(f"{sym}:")
     e("	push	{r4-r11, lr}")
     e("	sub	sp, sp, #4			@ align sp to 8 bytes for vpush")
     e("	vpush	{d8-d11}")
@@ -599,7 +603,7 @@ def emit_mul_12(is_sqr=False):
     e("	vpop	{d8-d11}")
     e("	add	sp, sp, #4")
     e("	pop	{r4-r11, pc}")
-    e(f"	.size	{name}, .-{name}")
+    e(f"	.size	{sym}, .-{sym}")
 
     return "\n".join(L)
 

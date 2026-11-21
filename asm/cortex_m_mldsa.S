@@ -218,10 +218,10 @@ smlad r0,r0,r0,r0
 //void pqcrystals_dilithium_ntt(int32_t p[N]);
 .text
 .thumb_func
-.global pqcrystals_dilithium_ntt
-.type pqcrystals_dilithium_ntt,%function
+.global mca_pqcrystals_dilithium_ntt
+.type mca_pqcrystals_dilithium_ntt,%function
 .align 2
-pqcrystals_dilithium_ntt:
+mca_pqcrystals_dilithium_ntt:
   //bind aliases
   ptr_p     .req R0
   ptr_zeta  .req R1
@@ -381,10 +381,10 @@ pqcrystals_dilithium_ntt:
 //void pqcrystals_dilithium_invntt_tomont(int32_t p[N]);
 .text
 .thumb_func
-.global pqcrystals_dilithium_invntt_tomont
-.type pqcrystals_dilithium_invntt_tomont,%function
+.global mca_pqcrystals_dilithium_invntt_tomont
+.type mca_pqcrystals_dilithium_invntt_tomont,%function
 .align 2
-pqcrystals_dilithium_invntt_tomont:
+mca_pqcrystals_dilithium_invntt_tomont:
   //bind aliases
   ptr_p     .req R0
   ptr_zeta  .req R1
@@ -626,10 +626,10 @@ zetas_new332inv:
 // void asm_pointwise_montgomery(int32_t c[N], const int32_t a[N], const int32_t b[N]);
 .text
 .thumb_func
-.global pqcrystals_dilithium_asm_pointwise_montgomery
-.type pqcrystals_dilithium_asm_pointwise_montgomery,%function
+.global mca_pqcrystals_dilithium_asm_pointwise_montgomery
+.type mca_pqcrystals_dilithium_asm_pointwise_montgomery,%function
 .align 2
-pqcrystals_dilithium_asm_pointwise_montgomery:
+mca_pqcrystals_dilithium_asm_pointwise_montgomery:
     push.w {r4-r11, r14}
     c_ptr .req r0
     a_ptr .req r1
@@ -692,15 +692,15 @@ pqcrystals_dilithium_asm_pointwise_montgomery:
     .unreq tmp0
     .unreq ctr
     .unreq res
-.size pqcrystals_dilithium_asm_pointwise_montgomery, .-pqcrystals_dilithium_asm_pointwise_montgomery
+.size mca_pqcrystals_dilithium_asm_pointwise_montgomery, .-mca_pqcrystals_dilithium_asm_pointwise_montgomery
 
 // void asm_pointwise_acc_montgomery(int32_t c[N], const int32_t a[N], const int32_t b[N]);
 .text
 .thumb_func
-.global pqcrystals_dilithium_asm_pointwise_acc_montgomery
-.type pqcrystals_dilithium_asm_pointwise_acc_montgomery,%function
+.global mca_pqcrystals_dilithium_asm_pointwise_acc_montgomery
+.type mca_pqcrystals_dilithium_asm_pointwise_acc_montgomery,%function
 .align 2
-pqcrystals_dilithium_asm_pointwise_acc_montgomery:
+mca_pqcrystals_dilithium_asm_pointwise_acc_montgomery:
     push.w {r4-r11, r14}
     c_ptr .req r0
     a_ptr .req r1
@@ -772,7 +772,7 @@ pqcrystals_dilithium_asm_pointwise_acc_montgomery:
     .unreq tmp0
     .unreq ctr
     .unreq res
-.size pqcrystals_dilithium_asm_pointwise_acc_montgomery, .-pqcrystals_dilithium_asm_pointwise_acc_montgomery
+.size mca_pqcrystals_dilithium_asm_pointwise_acc_montgomery, .-mca_pqcrystals_dilithium_asm_pointwise_acc_montgomery
 .syntax unified
 .thumb
 .macro redq a, tmp, q
@@ -784,10 +784,10 @@ pqcrystals_dilithium_asm_pointwise_acc_montgomery:
 // void asm_reduce32(int32_t a[N]);
 .text
 .thumb_func
-.global pqcrystals_dilithium_asm_reduce32
-.type pqcrystals_dilithium_asm_reduce32, %function
+.global mca_pqcrystals_dilithium_asm_reduce32
+.type mca_pqcrystals_dilithium_asm_reduce32, %function
 .align 2
-pqcrystals_dilithium_asm_reduce32:
+mca_pqcrystals_dilithium_asm_reduce32:
     push {r4-r10}
 
     movw r12,#:lower16:8380417
@@ -825,7 +825,7 @@ pqcrystals_dilithium_asm_reduce32:
 
     pop {r4-r10}
     bx lr
-.size pqcrystals_dilithium_asm_reduce32, .-pqcrystals_dilithium_asm_reduce32
+.size mca_pqcrystals_dilithium_asm_reduce32, .-mca_pqcrystals_dilithium_asm_reduce32
 
 .macro barrett_32 a, Qbar, Q, tmp
     smmulr \tmp, \a, \Qbar
@@ -846,10 +846,10 @@ pqcrystals_dilithium_asm_reduce32:
 // void asm_reduce32(int32_t a[N]);
 .text
 .thumb_func
-.global pqcrystals_dilithium_small_asm_reduce32_central
-.type pqcrystals_dilithium_small_asm_reduce32_central, %function
+.global mca_pqcrystals_dilithium_small_asm_reduce32_central
+.type mca_pqcrystals_dilithium_small_asm_reduce32_central, %function
 .align 2
-pqcrystals_dilithium_small_asm_reduce32_central:
+mca_pqcrystals_dilithium_small_asm_reduce32_central:
     push {r4-r12, lr}
 
 
@@ -891,7 +891,7 @@ pqcrystals_dilithium_small_asm_reduce32_central:
 
     pop {r4-r12, pc}
 
-.size pqcrystals_dilithium_small_asm_reduce32_central, .-pqcrystals_dilithium_small_asm_reduce32_central
+.size mca_pqcrystals_dilithium_small_asm_reduce32_central, .-mca_pqcrystals_dilithium_small_asm_reduce32_central
 
 .macro caddq a, tmp, q
     and     \tmp, \q, \a, asr #31
@@ -906,10 +906,10 @@ pqcrystals_dilithium_small_asm_reduce32_central:
 // void asm_caddq(int32_t a[N]);
 .text
 .thumb_func
-.global pqcrystals_dilithium_asm_caddq
-.type pqcrystals_dilithium_asm_caddq, %function
+.global mca_pqcrystals_dilithium_asm_caddq
+.type mca_pqcrystals_dilithium_asm_caddq, %function
 .align 2
-pqcrystals_dilithium_asm_caddq:
+mca_pqcrystals_dilithium_asm_caddq:
     push {r4-r10}
 
     movw r12,#:lower16:8380417
@@ -948,15 +948,15 @@ pqcrystals_dilithium_asm_caddq:
 
     pop {r4-r10}
     bx lr
-.size pqcrystals_dilithium_asm_caddq, .-pqcrystals_dilithium_asm_caddq
+.size mca_pqcrystals_dilithium_asm_caddq, .-mca_pqcrystals_dilithium_asm_caddq
 
 // asm_rej_uniform(int32_t *a,unsigned int len,const unsigned char *buf, unsigned int buflen);
 .text
 .thumb_func
-.global pqcrystals_dilithium_asm_rej_uniform
-.type pqcrystals_dilithium_asm_rej_uniform, %function
+.global mca_pqcrystals_dilithium_asm_rej_uniform
+.type mca_pqcrystals_dilithium_asm_rej_uniform, %function
 .align 2
-pqcrystals_dilithium_asm_rej_uniform:
+mca_pqcrystals_dilithium_asm_rej_uniform:
     push.w {r4-r6}
     push.w {r1}
     // Store Q-1 in r12.
@@ -989,15 +989,15 @@ end:
     sub.w r0, r5, r0, lsr #2
     pop.w {r4-r6}
     bx lr
-.size pqcrystals_dilithium_asm_rej_uniform, .-pqcrystals_dilithium_asm_rej_uniform
+.size mca_pqcrystals_dilithium_asm_rej_uniform, .-mca_pqcrystals_dilithium_asm_rej_uniform
 
 
 .text
 .thumb_func
-.global pqcrystals_dilithium_poly_add
-.type pqcrystals_dilithium_poly_add, %function
+.global mca_pqcrystals_dilithium_poly_add
+.type mca_pqcrystals_dilithium_poly_add, %function
 .align 2
-pqcrystals_dilithium_poly_add:
+mca_pqcrystals_dilithium_poly_add:
     push {r4-r11, lr}
     movw r12, #64
 1:
@@ -1014,10 +1014,10 @@ pqcrystals_dilithium_poly_add:
 
 .text
 .thumb_func
-.global pqcrystals_dilithium_poly_sub
-.type pqcrystals_dilithium_poly_sub, %function
+.global mca_pqcrystals_dilithium_poly_sub
+.type mca_pqcrystals_dilithium_poly_sub, %function
 .align 2
-pqcrystals_dilithium_poly_sub:
+mca_pqcrystals_dilithium_poly_sub:
     push {r4-r11, lr}
     movw r12, #64
 1:

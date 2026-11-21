@@ -79,15 +79,15 @@ static void puthex_(uint32_t v) {
 
 /* The assembly under test. Windowed ABI, scratch supplied by the caller. */
 extern void nistp_mul_mont_8(uint32_t *out, const uint32_t *a, const uint32_t *b,
-                             const uint32_t *p, uint32_t *scratch);
+                             const uint32_t *p, uint32_t *scratch) __asm__("mca_nistp_mul_mont_8");
 extern void nistp_mul_mont_12(uint32_t *out, const uint32_t *a, const uint32_t *b,
-                              const uint32_t *p, uint32_t *scratch);
-extern void nistp_add_mod_8(uint32_t *out, const uint32_t *a, const uint32_t *b, const uint32_t *p);
-extern void nistp_sub_mod_8(uint32_t *out, const uint32_t *a, const uint32_t *b, const uint32_t *p);
-extern void nistp_add_mod_12(uint32_t *out, const uint32_t *a, const uint32_t *b, const uint32_t *p);
-extern void nistp_sub_mod_12(uint32_t *out, const uint32_t *a, const uint32_t *b, const uint32_t *p);
-extern void nistp_sqr_mont_8(uint32_t *out, const uint32_t *a, const uint32_t *p, uint32_t *scratch);
-extern void nistp_sqr_mont_12(uint32_t *out, const uint32_t *a, const uint32_t *p, uint32_t *scratch);
+                              const uint32_t *p, uint32_t *scratch) __asm__("mca_nistp_mul_mont_12");
+extern void nistp_add_mod_8(uint32_t *out, const uint32_t *a, const uint32_t *b, const uint32_t *p) __asm__("mca_nistp_add_mod_8");
+extern void nistp_sub_mod_8(uint32_t *out, const uint32_t *a, const uint32_t *b, const uint32_t *p) __asm__("mca_nistp_sub_mod_8");
+extern void nistp_add_mod_12(uint32_t *out, const uint32_t *a, const uint32_t *b, const uint32_t *p) __asm__("mca_nistp_add_mod_12");
+extern void nistp_sub_mod_12(uint32_t *out, const uint32_t *a, const uint32_t *b, const uint32_t *p) __asm__("mca_nistp_sub_mod_12");
+extern void nistp_sqr_mont_8(uint32_t *out, const uint32_t *a, const uint32_t *p, uint32_t *scratch) __asm__("mca_nistp_sqr_mont_8");
+extern void nistp_sqr_mont_12(uint32_t *out, const uint32_t *a, const uint32_t *p, uint32_t *scratch) __asm__("mca_nistp_sqr_mont_12");
 
 typedef void (*mulfn)(uint32_t *, const uint32_t *, const uint32_t *,
                       const uint32_t *, uint32_t *);

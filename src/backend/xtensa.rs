@@ -17,6 +17,7 @@
 // does not implement `SALTU`. `build.rs` assembles `asm/xtensa_lx7.S` with the
 // esp GNU toolchain and links it as a static library instead.
 extern "C" {
+    #[link_name = "mca_nistp_mul_mont_8"]
     fn nistp_mul_mont_8(
         out: *mut u32,
         a: *const u32,
@@ -24,6 +25,7 @@ extern "C" {
         p: *const u32,
         scratch: *mut u32,
     );
+    #[link_name = "mca_nistp_mul_mont_12"]
     fn nistp_mul_mont_12(
         out: *mut u32,
         a: *const u32,
@@ -31,11 +33,17 @@ extern "C" {
         p: *const u32,
         scratch: *mut u32,
     );
+    #[link_name = "mca_nistp_sqr_mont_8"]
     fn nistp_sqr_mont_8(out: *mut u32, a: *const u32, p: *const u32, scratch: *mut u32);
+    #[link_name = "mca_nistp_sqr_mont_12"]
     fn nistp_sqr_mont_12(out: *mut u32, a: *const u32, p: *const u32, scratch: *mut u32);
+    #[link_name = "mca_nistp_add_mod_8"]
     fn nistp_add_mod_8(out: *mut u32, a: *const u32, b: *const u32, p: *const u32);
+    #[link_name = "mca_nistp_sub_mod_8"]
     fn nistp_sub_mod_8(out: *mut u32, a: *const u32, b: *const u32, p: *const u32);
+    #[link_name = "mca_nistp_add_mod_12"]
     fn nistp_add_mod_12(out: *mut u32, a: *const u32, b: *const u32, p: *const u32);
+    #[link_name = "mca_nistp_sub_mod_12"]
     fn nistp_sub_mod_12(out: *mut u32, a: *const u32, b: *const u32, p: *const u32);
 }
 

@@ -18,11 +18,11 @@
 @ void nistp_mul_mont_8(uint32_t out[8], const uint32_t a[8],
 @                const uint32_t b[8], const uint32_t p[8]);
 @ out = a * b * R^-1 mod p,  R = 2^256.  FIOS with VFP registers.
-	.globl	nistp_mul_mont_8
+	.globl	mca_nistp_mul_mont_8
 	.p2align 2
 	.thumb_func
-	.type	nistp_mul_mont_8, %function
-nistp_mul_mont_8:
+	.type	mca_nistp_mul_mont_8, %function
+mca_nistp_mul_mont_8:
 	push	{r4-r11, lr}
 	sub	sp, sp, #4
 	vpush	{d8}
@@ -408,15 +408,15 @@ nistp_mul_mont_8:
 	vpop	{d8}
 	add	sp, sp, #4
 	pop	{r4-r11, pc}
-	.size	nistp_mul_mont_8, .-nistp_mul_mont_8
+	.size	mca_nistp_mul_mont_8, .-mca_nistp_mul_mont_8
 
 @ void nistp_sqr_mont_8(uint32_t out[8], const uint32_t a[8], const uint32_t p[8]);
 @ out = a^2 * R^-1 mod p,  R = 2^256.  FIOS squaring with VFP registers.
-	.globl	nistp_sqr_mont_8
+	.globl	mca_nistp_sqr_mont_8
 	.p2align 2
 	.thumb_func
-	.type	nistp_sqr_mont_8, %function
-nistp_sqr_mont_8:
+	.type	mca_nistp_sqr_mont_8, %function
+mca_nistp_sqr_mont_8:
 	push	{r4-r11, lr}
 	sub	sp, sp, #4
 	vpush	{d8}
@@ -802,16 +802,16 @@ nistp_sqr_mont_8:
 	vpop	{d8}
 	add	sp, sp, #4
 	pop	{r4-r11, pc}
-	.size	nistp_sqr_mont_8, .-nistp_sqr_mont_8
+	.size	mca_nistp_sqr_mont_8, .-mca_nistp_sqr_mont_8
 
 @ void nistp_add_mod_8(uint32_t out[8], const uint32_t a[8],
 @                const uint32_t b[8], const uint32_t p[8]);
 @ out = a + b mod p.
-	.globl	nistp_add_mod_8
+	.globl	mca_nistp_add_mod_8
 	.p2align 2
 	.thumb_func
-	.type	nistp_add_mod_8, %function
-nistp_add_mod_8:
+	.type	mca_nistp_add_mod_8, %function
+mca_nistp_add_mod_8:
 	push	{r4-r11, lr}
 	mov	r11, #0			@ permanent zero
 	mov	r12, #1
@@ -871,16 +871,16 @@ nistp_add_mod_8:
 	sbcs	r5, r5, lr
 	strd	r4, r5, [r0, #24]
 	pop	{r4-r11, pc}
-	.size	nistp_add_mod_8, .-nistp_add_mod_8
+	.size	mca_nistp_add_mod_8, .-mca_nistp_add_mod_8
 
 @ void nistp_sub_mod_8(uint32_t out[8], const uint32_t a[8],
 @                const uint32_t b[8], const uint32_t p[8]);
 @ out = a - b mod p.
-	.globl	nistp_sub_mod_8
+	.globl	mca_nistp_sub_mod_8
 	.p2align 2
 	.thumb_func
-	.type	nistp_sub_mod_8, %function
-nistp_sub_mod_8:
+	.type	mca_nistp_sub_mod_8, %function
+mca_nistp_sub_mod_8:
 	push	{r4-r11, lr}
 	mov	r11, #0			@ permanent zero
 	mov	r12, #1
@@ -925,16 +925,16 @@ nistp_sub_mod_8:
 	adcs	r5, r5, lr
 	strd	r4, r5, [r0, #24]
 	pop	{r4-r11, pc}
-	.size	nistp_sub_mod_8, .-nistp_sub_mod_8
+	.size	mca_nistp_sub_mod_8, .-mca_nistp_sub_mod_8
 
 @ void nistp_mul_mont_12(uint32_t out[12], const uint32_t a[12],
 @                         const uint32_t b[12], const uint32_t p[12]);
 @ Circular-buffer Montgomery multiplication for NIST P-384 on Cortex-M4.
-	.globl	nistp_mul_mont_12
+	.globl	mca_nistp_mul_mont_12
 	.p2align 2
 	.thumb_func
-	.type	nistp_mul_mont_12, %function
-nistp_mul_mont_12:
+	.type	mca_nistp_mul_mont_12, %function
+mca_nistp_mul_mont_12:
 	push	{r4-r11, lr}
 	sub	sp, sp, #4			@ align sp to 8 bytes for vpush
 	vpush	{d8-d11}
@@ -1618,15 +1618,15 @@ nistp_mul_mont_12:
 	vpop	{d8-d11}
 	add	sp, sp, #4
 	pop	{r4-r11, pc}
-	.size	nistp_mul_mont_12, .-nistp_mul_mont_12
+	.size	mca_nistp_mul_mont_12, .-mca_nistp_mul_mont_12
 
 @ void nistp_sqr_mont_12(uint32_t out[12], const uint32_t a[12], const uint32_t p[12]);
 @ Circular-buffer Montgomery squaring for NIST P-384 on Cortex-M4.
-	.globl	nistp_sqr_mont_12
+	.globl	mca_nistp_sqr_mont_12
 	.p2align 2
 	.thumb_func
-	.type	nistp_sqr_mont_12, %function
-nistp_sqr_mont_12:
+	.type	mca_nistp_sqr_mont_12, %function
+mca_nistp_sqr_mont_12:
 	push	{r4-r11, lr}
 	sub	sp, sp, #4			@ align sp to 8 bytes for vpush
 	vpush	{d8-d11}
@@ -2310,16 +2310,16 @@ nistp_sqr_mont_12:
 	vpop	{d8-d11}
 	add	sp, sp, #4
 	pop	{r4-r11, pc}
-	.size	nistp_sqr_mont_12, .-nistp_sqr_mont_12
+	.size	mca_nistp_sqr_mont_12, .-mca_nistp_sqr_mont_12
 
 @ void nistp_add_mod_12(uint32_t out[12], const uint32_t a[12],
 @                const uint32_t b[12], const uint32_t p[12]);
 @ out = a + b mod p.
-	.globl	nistp_add_mod_12
+	.globl	mca_nistp_add_mod_12
 	.p2align 2
 	.thumb_func
-	.type	nistp_add_mod_12, %function
-nistp_add_mod_12:
+	.type	mca_nistp_add_mod_12, %function
+mca_nistp_add_mod_12:
 	push	{r4-r11, lr}
 	mov	r11, #0			@ permanent zero
 	mvn	r12, #1			@ 0xfffffffe
@@ -2403,16 +2403,16 @@ nistp_add_mod_12:
 	sbcs	r5, r5, lr
 	strd	r4, r5, [r0, #40]
 	pop	{r4-r11, pc}
-	.size	nistp_add_mod_12, .-nistp_add_mod_12
+	.size	mca_nistp_add_mod_12, .-mca_nistp_add_mod_12
 
 @ void nistp_sub_mod_12(uint32_t out[12], const uint32_t a[12],
 @                const uint32_t b[12], const uint32_t p[12]);
 @ out = a - b mod p.
-	.globl	nistp_sub_mod_12
+	.globl	mca_nistp_sub_mod_12
 	.p2align 2
 	.thumb_func
-	.type	nistp_sub_mod_12, %function
-nistp_sub_mod_12:
+	.type	mca_nistp_sub_mod_12, %function
+mca_nistp_sub_mod_12:
 	push	{r4-r11, lr}
 	mov	r11, #0			@ permanent zero
 	mvn	r12, #1			@ 0xfffffffe
@@ -2475,15 +2475,15 @@ nistp_sub_mod_12:
 	adcs	r5, r5, lr
 	strd	r4, r5, [r0, #40]
 	pop	{r4-r11, pc}
-	.size	nistp_sub_mod_12, .-nistp_sub_mod_12
+	.size	mca_nistp_sub_mod_12, .-mca_nistp_sub_mod_12
 
 @ void nistp_div2_12(uint32_t out[12], const uint32_t a[12]);
 @ out = a / 2 mod p_384. Constant time. In-place safe (out == a is allowed).
-	.globl	nistp_div2_12
+	.globl	mca_nistp_div2_12
 	.p2align 2
 	.thumb_func
-	.type	nistp_div2_12, %function
-nistp_div2_12:
+	.type	mca_nistp_div2_12, %function
+mca_nistp_div2_12:
 	push	{r4, r5, lr}
 	vldm	r1, {d0-d5}		@ load all 12 words of `a` into s0..s11
 	vmov	r3, s0			@ r3 = a[0]
@@ -2554,5 +2554,5 @@ nistp_div2_12:
 	strd	r4, r5, [r0, #0]
 
 	pop	{r4, r5, pc}
-	.size	nistp_div2_12, .-nistp_div2_12
+	.size	mca_nistp_div2_12, .-mca_nistp_div2_12
 

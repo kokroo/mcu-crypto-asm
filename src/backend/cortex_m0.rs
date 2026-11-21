@@ -10,20 +10,29 @@ global_asm!(include_str!("../../asm/cortex_m0_p256.S"), options(raw));
 
 #[allow(dead_code)]
 extern "C" {
+    #[link_name = "mca_emill_cm0_p256_mul_mont"]
     pub(crate) fn emill_cm0_p256_mul_mont(out: *mut u32, a: *const u32, b: *const u32);
+    #[link_name = "mca_emill_cm0_p256_sqr_mont"]
     pub(crate) fn emill_cm0_p256_sqr_mont(out: *mut u32, a: *const u32);
+    #[link_name = "mca_emill_cm0_p256_add_mod"]
     pub(crate) fn emill_cm0_p256_add_mod(out: *mut u32, a: *const u32, b: *const u32);
+    #[link_name = "mca_emill_cm0_p256_sub_mod"]
     pub(crate) fn emill_cm0_p256_sub_mod(out: *mut u32, a: *const u32, b: *const u32);
+    #[link_name = "mca_emill_cm0_p256_from_mont"]
     pub(crate) fn emill_cm0_p256_from_mont(out: *mut u32, a: *const u32);
+    #[link_name = "mca_emill_cm0_p256_to_mont"]
     pub(crate) fn emill_cm0_p256_to_mont(out: *mut u32, a: *const u32);
 
+    #[link_name = "mca_P256_pointmult"]
     pub fn P256_pointmult(
         result_point: *mut u8,
         point: *const u8,
         scalar: *const u8,
         include_y_in_result: bool,
     ) -> bool;
+    #[link_name = "mca_P256_ecdh_keygen"]
     pub fn P256_ecdh_keygen(result_my_public_point: *mut u8, private_key: *const u8) -> bool;
+    #[link_name = "mca_P256_ecdh_shared_secret"]
     pub fn P256_ecdh_shared_secret(
         result_point_x: *mut u8,
         others_public_point: *const u8,

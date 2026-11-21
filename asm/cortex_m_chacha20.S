@@ -14,9 +14,9 @@
 
 @ void chacha20_block_cortex_m(uint32_t out[16], const uint32_t state[16]);
 @ in: r0 = &out[0], r1 = &state[0]
-	.global chacha20_block_cortex_m
-	.type chacha20_block_cortex_m, %function
-chacha20_block_cortex_m:
+	.global mca_chacha20_block_cortex_m
+	.type mca_chacha20_block_cortex_m, %function
+mca_chacha20_block_cortex_m:
 	push {r4-r11, lr}
 	push {r0, r1}        @ preserve base out and state pointers
 
@@ -230,4 +230,4 @@ chacha20_block_cortex_m:
 	stm r0!, {r8-r11}
 
 	pop {r4-r11, pc}
-	.size chacha20_block_cortex_m, .-chacha20_block_cortex_m
+	.size mca_chacha20_block_cortex_m, .-mca_chacha20_block_cortex_m

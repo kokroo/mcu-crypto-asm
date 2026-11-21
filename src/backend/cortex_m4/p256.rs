@@ -26,36 +26,62 @@ pub struct XYInteger {
 }
 
 extern "C" {
+    #[link_name = "mca_emill_p256_mul_mont"]
     pub fn emill_p256_mul_mont(out: *mut u32, a: *const u32, b: *const u32);
+    #[link_name = "mca_emill_p256_sqr_mont"]
     pub fn emill_p256_sqr_mont(out: *mut u32, a: *const u32);
+    #[link_name = "mca_emill_p256_add_mod"]
     pub fn emill_p256_add_mod(out: *mut u32, a: *const u32, b: *const u32);
+    #[link_name = "mca_emill_p256_sub_mod"]
     pub fn emill_p256_sub_mod(out: *mut u32, a: *const u32, b: *const u32);
+    #[link_name = "mca_emill_p256_modinv_p"]
     pub fn emill_p256_modinv_p(out: *mut u32, in_: *const u32);
 
+    #[link_name = "mca_P256_to_montgomery"]
     pub fn P256_to_montgomery(out: *mut u32, in_: *const u32);
+    #[link_name = "mca_P256_from_montgomery"]
     pub fn P256_from_montgomery(out: *mut u32, in_: *const u32);
+    #[link_name = "mca_P256_check_range_p"]
     pub fn P256_check_range_p(a: *const u32) -> u32;
+    #[link_name = "mca_P256_check_range_n"]
     pub fn P256_check_range_n(a: *const u32) -> u32;
 
+    #[link_name = "mca_P256_reduce_mod_n_32bytes"]
     pub fn P256_reduce_mod_n_32bytes(res: *mut u32, a: *const u32);
+    #[link_name = "mca_P256_add_mod_n"]
     pub fn P256_add_mod_n(res: *mut u32, a: *const u32, b: *const u32);
+    #[link_name = "mca_P256_mul_mod_n"]
     pub fn P256_mul_mod_n(res: *mut u32, a: *const u32, b: *const u32);
+    #[link_name = "mca_P256_mod_n_inv_vartime"]
     pub fn P256_mod_n_inv_vartime(res: *mut u32, a: *const u32);
 
+    #[link_name = "mca_P256_divsteps2_31"]
     pub fn P256_divsteps2_31(delta: i32, f: u32, g: u32, matrix: *mut u32) -> i32;
+    #[link_name = "mca_P256_matrix_mul_fg_9"]
     pub fn P256_matrix_mul_fg_9(a: u32, b: u32, fg: *const FGInteger, res: *mut FGInteger);
+    #[link_name = "mca_P256_matrix_mul_mod_n"]
     pub fn P256_matrix_mul_mod_n(a: u32, b: u32, xy: *const XYInteger, res: *mut XYInteger);
 
+    #[link_name = "mca_P256_order"]
     pub static P256_order: [u32; 9];
 
+    #[link_name = "mca_P256_point_is_on_curve"]
     pub fn P256_point_is_on_curve(x_mont: *const u32, y_mont: *const u32) -> u32;
+    #[link_name = "mca_P256_decompress_point"]
     pub fn P256_decompress_point(y: *mut u32, x: *const u32, y_parity: u32) -> u32;
+    #[link_name = "mca_P256_jacobian_to_affine"]
     pub fn P256_jacobian_to_affine(out_x: *mut u32, out_y: *mut u32, in_j: *const u32);
+    #[link_name = "mca_P256_double_j"]
     pub fn P256_double_j(out: *mut u32, in_: *const u32);
+    #[link_name = "mca_P256_add_sub_j"]
     pub fn P256_add_sub_j(p1: *mut u32, p2: *const u32, is_sub: u32, p2_is_affine: u32);
+    #[link_name = "mca_P256_verify_last_step"]
     pub fn P256_verify_last_step(r: *const u32, j: *const u32) -> u32;
+    #[link_name = "mca_P256_select_point"]
     pub fn P256_select_point(output: *mut u32, table: *const u32, num_coordinates: u32, index: u32);
+    #[link_name = "mca_P256_negate_mod_p_if"]
     pub fn P256_negate_mod_p_if(out: *mut u32, in_: *const u32, should_negate: u32);
+    #[link_name = "mca_P256_negate_mod_n_if"]
     pub fn P256_negate_mod_n_if(out: *mut u32, in_: *const u32, should_negate: u32);
 }
 

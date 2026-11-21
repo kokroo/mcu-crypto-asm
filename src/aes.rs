@@ -15,7 +15,9 @@ mod asm {
     );
 
     extern "C" {
+        #[link_name = "mca_aes128_keyschedule_ffs_lut"]
         pub fn aes128_keyschedule_ffs_lut(rkeys: *mut u32, key: *const u8);
+        #[link_name = "mca_aes128_encrypt_ffs"]
         pub fn aes128_encrypt_ffs(
             ctext0: *mut u8,
             ctext1: *mut u8,
@@ -23,7 +25,9 @@ mod asm {
             ptext1: *const u8,
             rkeys: *const u32,
         );
+        #[link_name = "mca_aes256_keyschedule_ffs_lut"]
         pub fn aes256_keyschedule_ffs_lut(rkeys: *mut u32, key: *const u8);
+        #[link_name = "mca_aes256_encrypt_ffs"]
         pub fn aes256_encrypt_ffs(
             ctext0: *mut u8,
             ctext1: *mut u8,

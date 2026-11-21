@@ -16,7 +16,9 @@ global_asm!(include_str!("../asm/cortex_m_ghash.S"), options(raw));
 
 #[cfg(all(cortex_m_thumb2, not(feature = "force-portable")))]
 extern "C" {
+    #[link_name = "mca_gcm_ghash_4bit"]
     fn gcm_ghash_4bit(state: *mut u8, htable: *const [u32; 4], inp: *const u8, len: usize);
+    #[link_name = "mca_gcm_gmult_4bit"]
     fn gcm_gmult_4bit(state: *mut u8, htable: *const [u32; 4]);
 }
 

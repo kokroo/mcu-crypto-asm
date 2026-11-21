@@ -23,14 +23,23 @@ global_asm!(include_str!("../../asm/cortex_m4.S"), options(raw));
 global_asm!(include_str!("../../asm/cortex_m4_p256.S"), options(raw));
 
 extern "C" {
+    #[link_name = "mca_emill_p256_mul_mont"]
     pub(crate) fn emill_p256_mul_mont(out: *mut u32, a: *const u32, b: *const u32);
+    #[link_name = "mca_emill_p256_sqr_mont"]
     pub(crate) fn emill_p256_sqr_mont(out: *mut u32, a: *const u32);
+    #[link_name = "mca_emill_p256_add_mod"]
     pub(crate) fn emill_p256_add_mod(out: *mut u32, a: *const u32, b: *const u32);
+    #[link_name = "mca_emill_p256_sub_mod"]
     pub(crate) fn emill_p256_sub_mod(out: *mut u32, a: *const u32, b: *const u32);
+    #[link_name = "mca_nistp_mul_mont_12"]
     pub(crate) fn nistp_mul_mont_12(out: *mut u32, a: *const u32, b: *const u32, p: *const u32);
+    #[link_name = "mca_nistp_sqr_mont_12"]
     pub(crate) fn nistp_sqr_mont_12(out: *mut u32, a: *const u32, p: *const u32);
+    #[link_name = "mca_nistp_add_mod_12"]
     pub(crate) fn nistp_add_mod_12(out: *mut u32, a: *const u32, b: *const u32, p: *const u32);
+    #[link_name = "mca_nistp_sub_mod_12"]
     pub(crate) fn nistp_sub_mod_12(out: *mut u32, a: *const u32, b: *const u32, p: *const u32);
+    #[link_name = "mca_nistp_div2_12"]
     pub(crate) fn nistp_div2_12(out: *mut u32, a: *const u32);
 }
 

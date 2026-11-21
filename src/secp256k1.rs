@@ -15,12 +15,14 @@
 #[cfg(nistp_asm_cm4)]
 mod asm {
     extern "C" {
+        #[link_name = "mca_bignum_mulacc"]
         pub fn bignum_mulacc(
             accumulator: *mut u32,
             a: *const u32,
             b: *const u32,
             operand_length_bytes: usize,
         );
+        #[link_name = "mca_bignum_sqracc"]
         pub fn bignum_sqracc(accumulator: *mut u32, a: *const u32, operand_length_bytes: usize);
     }
 }

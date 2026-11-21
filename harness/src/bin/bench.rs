@@ -34,9 +34,13 @@ use fiat_crypto::p384_32::{
 // on Cortex-M4 — the thing to actually beat.
 #[cfg(emill)]
 extern "C" {
+    #[link_name = "mca_emill_p256_mulmod"]
     fn emill_p256_mulmod(out: *mut u32, a: *const u32, b: *const u32);
+    #[link_name = "mca_emill_p256_sqrmod"]
     fn emill_p256_sqrmod(out: *mut u32, a: *const u32);
+    #[link_name = "mca_emill_p256_addmod"]
     fn emill_p256_addmod(out: *mut u32, a: *const u32, b: *const u32);
+    #[link_name = "mca_emill_p256_submod"]
     fn emill_p256_submod(out: *mut u32, a: *const u32, b: *const u32);
 }
 

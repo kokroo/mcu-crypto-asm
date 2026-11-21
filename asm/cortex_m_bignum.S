@@ -64,7 +64,7 @@ mulacc_inner2:
 
 
 
-.global bignum_mulacc ; .thumb_func ; .type bignum_mulacc, %function ;bignum_mulacc: ; .cfi_startproc
+.global mca_bignum_mulacc ; .thumb_func ; .type mca_bignum_mulacc, %function ;mca_bignum_mulacc: ; .cfi_startproc
     add r12,r1,r3
     push {r3-r12,lr}
     .cfi_def_cfa_offset 44
@@ -105,10 +105,10 @@ mulacc_inner2:
     stm r5!,{r7-r10}
 
     pop {r2-r12,pc}
-.cfi_endproc ; .size bignum_mulacc, .-bignum_mulacc
+.cfi_endproc ; .size mca_bignum_mulacc, .-mca_bignum_mulacc
 
 
-.global bignum_sqracc ; .thumb_func ; .type bignum_sqracc, %function ;bignum_sqracc: ; .cfi_startproc
+.global mca_bignum_sqracc ; .thumb_func ; .type mca_bignum_sqracc, %function ;mca_bignum_sqracc: ; .cfi_startproc
     movs r3,#0
     push {r2-r11,lr}
     .cfi_def_cfa_offset 44
@@ -189,8 +189,8 @@ mulacc_inner2:
     mov r6,r11
     stm r5!,{r6-r10}
     pop {r1,r2,r4-r11,pc}
-.cfi_endproc ; .size bignum_sqracc, .-bignum_sqracc
-.global bignum_mont_redc ; .thumb_func ; .type bignum_mont_redc, %function ;bignum_mont_redc: ; .cfi_startproc
+.cfi_endproc ; .size mca_bignum_sqracc, .-mca_bignum_sqracc
+.global mca_bignum_mont_redc ; .thumb_func ; .type mca_bignum_mont_redc, %function ;mca_bignum_mont_redc: ; .cfi_startproc
     push {r1-r11,lr}
     .cfi_def_cfa_offset 48
     .cfi_offset r4,-36
@@ -286,8 +286,8 @@ mulacc_inner2:
     add sp,sp,#20
     .cfi_def_cfa_offset 36
     pop {r4-r11,pc}
-.cfi_endproc ; .size bignum_mont_redc, .-bignum_mont_redc
-.global bignum_to_mont ; .thumb_func ; .type bignum_to_mont, %function ;bignum_to_mont: ; .cfi_startproc
+.cfi_endproc ; .size mca_bignum_mont_redc, .-mca_bignum_mont_redc
+.global mca_bignum_to_mont ; .thumb_func ; .type mca_bignum_to_mont, %function ;mca_bignum_to_mont: ; .cfi_startproc
     push {r0,r2-r11,lr}
     .cfi_def_cfa_offset 48
     .cfi_offset r4,-36
@@ -639,11 +639,11 @@ mulacc_inner2:
     add sp,sp,#48
     .cfi_def_cfa_offset 36
     pop {r4-r11,pc}
-.cfi_endproc ; .size bignum_to_mont, .-bignum_to_mont
+.cfi_endproc ; .size mca_bignum_to_mont, .-mca_bignum_to_mont
 
 
 
-.global bignum_modular_inverse ; .thumb_func ; .type bignum_modular_inverse, %function ;bignum_modular_inverse: ; .cfi_startproc
+.global mca_bignum_modular_inverse ; .thumb_func ; .type mca_bignum_modular_inverse, %function ;mca_bignum_modular_inverse: ; .cfi_startproc
     push {r4-r11,lr}
     .cfi_def_cfa_offset 36
     .cfi_offset r4,-36
@@ -696,13 +696,13 @@ mulacc_inner2:
     mla r6,r5,r7,r6
     stm r0!,{r1,r6}
     pop {r4-r11,pc}
-.cfi_endproc ; .size bignum_modular_inverse, .-bignum_modular_inverse
+.cfi_endproc ; .size mca_bignum_modular_inverse, .-mca_bignum_modular_inverse
 
 
 
 
 
-.global bignum_submod ; .thumb_func ; .type bignum_submod, %function ;bignum_submod: ; .cfi_startproc
+.global mca_bignum_submod ; .thumb_func ; .type mca_bignum_submod, %function ;mca_bignum_submod: ; .cfi_startproc
     push {r4-r11,lr}
     .cfi_def_cfa_offset 36
     .cfi_offset r4,-36
@@ -722,5 +722,5 @@ mulacc_inner2:
     mov lr,r0
     mov r7,r3
     b .L_reduce_once
-.cfi_endproc ; .size bignum_submod, .-bignum_submod
+.cfi_endproc ; .size mca_bignum_submod, .-mca_bignum_submod
     .section .note.GNU-stack,"",%progbits

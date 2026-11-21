@@ -473,14 +473,14 @@ P256_mul128:
 	
 	.if use_mul_for_sqr == 1
 .thumb_func
-P256_sqrmod :
+mca_P256_sqrmod :
 	mov r2,r1
 	// fallthrough
 	.endif
 
 // *r0 = out, *r1 = a, *r2 = b
-	.type P256_mulmod, %function
-P256_mulmod:
+	.type mca_P256_mulmod, %function
+mca_P256_mulmod:
 	push {r0,lr}
 	//frame push {lr}
 	//frame address sp,8
@@ -834,7 +834,7 @@ reduce2 :
 	
 	pop {pc}
 	
-	.size P256_mulmod, .-P256_mulmod
+	.size mca_P256_mulmod, .-mca_P256_mulmod
 
 
 	.if use_mul_for_sqr == 0
@@ -1275,8 +1275,8 @@ P256_sqr128:
  // sqr 256 Refined Karatsuba
  // pInput in r1
  // pResult in r0
-	.type P256_sqrmod, %function
-P256_sqrmod:
+	.type mca_P256_sqrmod, %function
+mca_P256_sqrmod:
 	push {r0,lr}
 	//frame push {lr}
 	//frame address sp,8
@@ -1421,12 +1421,12 @@ P256_sqrmod:
 	add sp,#4
 	//frame address sp,72
 	b reduce
-	.size P256_sqrmod, .-P256_sqrmod
+	.size mca_P256_sqrmod, .-mca_P256_sqrmod
 	.endif
 
 // *r0 = output, *r1 = a, *r2 = b
-	.type P256_addmod, %function
-P256_addmod:
+	.type mca_P256_addmod, %function
+mca_P256_addmod:
 	push {r0,lr}
 	//frame push {lr}
 	//frame address sp,8
@@ -1483,11 +1483,11 @@ P256_addmod:
 	
 	b reduce2
 	
-	.size P256_addmod, .-P256_addmod
+	.size mca_P256_addmod, .-mca_P256_addmod
 	
 // *r0 = output, *r1 = a, *r2 = b
-	.type P256_submod, %function
-P256_submod:
+	.type mca_P256_submod, %function
+mca_P256_submod:
 	push {r0,lr}
 	//frame push {lr}
 	//frame address sp,8
@@ -1518,7 +1518,7 @@ P256_submod:
 	mov r4,r10
 	b reduce2
 	
-	.size P256_submod, .-P256_submod
+	.size mca_P256_submod, .-mca_P256_submod
 
 // in: *r0 = output (8 words)
 // out: r0 is preserved
@@ -1538,14 +1538,14 @@ P256_load_1:
 
 // in: *r1
 // out: *r0
-	.type P256_to_montgomery, %function
-P256_to_montgomery:
+	.type mca_P256_to_montgomery, %function
+mca_P256_to_montgomery:
 	push {r4-r7,lr}
 	//frame push {r4-r7,lr}
 	adr r2,P256_R2_mod_p
-	bl P256_mulmod
+	bl mca_P256_mulmod
 	pop {r4-r7,pc}
-	.size P256_to_montgomery, .-P256_to_montgomery
+	.size mca_P256_to_montgomery, .-mca_P256_to_montgomery
 
 	.align 2
 	// (2^256)^2 mod p
@@ -1561,8 +1561,8 @@ P256_R2_mod_p:
 
 // in: *r1
 // out: *r0
-	.type P256_from_montgomery, %function
-P256_from_montgomery:
+	.type mca_P256_from_montgomery, %function
+mca_P256_from_montgomery:
 	push {r4-r7,lr}
 	//frame push {r4-r7,lr}
 	movs r2,#0
@@ -1577,19 +1577,19 @@ P256_from_montgomery:
 	push {r2-r3}
 	//frame address sp,52
 	mov r2,sp
-	bl P256_mulmod
+	bl mca_P256_mulmod
 	add sp,#32
 	//frame address sp,20
 	pop {r4-r7,pc}
-	.size P256_from_montgomery, .-P256_from_montgomery
+	.size mca_P256_from_montgomery, .-mca_P256_from_montgomery
 
 // Elliptic curve operations on the NIST curve P256
 
 // Checks if a point is on curve
 // in: *r0 = x,y(,scratch) in Montgomery form
 // out: r0 = 1 if on curve, otherwise 0
-	.type P256_point_is_on_curve, %function
-P256_point_is_on_curve:
+	.type mca_P256_point_is_on_curve, %function
+mca_P256_point_is_on_curve:
 	.if use_interpreter == 1
 	push {r0,lr}
 	//frame push {lr}
@@ -1620,20 +1620,20 @@ P256_point_is_on_curve:
 	sub sp,#32
 	//frame address sp,56
 	mov r0,sp
-	bl P256_sqrmod
+	bl mca_P256_sqrmod
 	
 	// x^2
 	ldr r1,[sp,#32]
 	sub sp,#32
 	//frame address sp,88
 	mov r0,sp
-	bl P256_sqrmod
+	bl mca_P256_sqrmod
 	
 	// x^3
 	mov r0,sp
 	ldr r1,[sp,#64]
 	mov r2,sp
-	bl P256_mulmod
+	bl mca_P256_mulmod
 	
 	// x^3 - 3x
 	movs r0,#3
@@ -1643,7 +1643,7 @@ P256_point_is_on_curve:
 	add r0,sp,#4
 	add r1,sp,#4
 	ldr r2,[sp,#68]
-	bl P256_submod
+	bl mca_P256_submod
 	pop {r0}
 	//frame address sp,88
 	subs r0,#1
@@ -1653,7 +1653,7 @@ P256_point_is_on_curve:
 	mov r0,sp
 	add r1,sp,#32
 	mov r2,sp
-	bl P256_submod
+	bl mca_P256_submod
 	
 	// compare with b
 	mov r0,sp
@@ -1670,7 +1670,7 @@ P256_point_is_on_curve:
 	pop {r4-r7,pc}
 	.endif
 	
-	.size P256_point_is_on_curve, .-P256_point_is_on_curve
+	.size mca_P256_point_is_on_curve, .-mca_P256_point_is_on_curve
 
 	.align 2
 P256_b_mont:
@@ -1845,8 +1845,8 @@ P256_select:
 
 // Doubles the point in Jacobian form (integers are in Montgomery form)
 // *r0 = out, *r1 = in
-	.type P256_double_j, %function
-P256_double_j:
+	.type mca_P256_double_j, %function
+mca_P256_double_j:
 	.if use_interpreter == 1
 	adr r2,P256_double_j_prog
 	b P256_interpreter
@@ -1862,7 +1862,7 @@ P256_double_j:
 	//frame address sp,60
 	mov r0,sp
 	adds r1,#64
-	bl P256_sqrmod
+	bl mca_P256_sqrmod
 	
 	// Z2 = Y1 * Z1
 	ldr r0,[sp,#32]
@@ -1871,7 +1871,7 @@ P256_double_j:
 	adds r1,#32
 	movs r2,#32
 	adds r2,r1
-	bl P256_mulmod
+	bl mca_P256_mulmod
 	
 	// t2 = X1 + t1
 	ldr r1,[sp,#36]
@@ -1879,19 +1879,19 @@ P256_double_j:
 	sub sp,#32
 	//frame address sp,92
 	mov r0,sp
-	bl P256_addmod
+	bl mca_P256_addmod
 	
 	// t1 = X1 - t1
 	ldr r1,[sp,#68]
 	add r2,sp,#32
 	mov r0,r2
-	bl P256_submod
+	bl mca_P256_submod
 	
 	// t1 = t1 * t2
 	add r1,sp,#32
 	mov r2,sp
 	mov r0,r1
-	bl P256_mulmod
+	bl mca_P256_mulmod
 	
 	// t2 = t1 / 2
 	add sp,#32
@@ -1952,19 +1952,19 @@ P256_double_j:
 	add r1,sp,#32
 	mov r2,sp
 	mov r0,r1
-	bl P256_addmod
+	bl mca_P256_addmod
 	
 	// t2 = t1^2
 	mov r0,sp
 	add r1,sp,#32
-	bl P256_sqrmod
+	bl mca_P256_sqrmod
 	
 	// Y2 = Y1^2
 	ldr r0,[sp,#64]
 	ldr r1,[sp,#68]
 	adds r0,#32
 	adds r1,#32
-	bl P256_sqrmod
+	bl mca_P256_sqrmod
 	
 	// t3 = Y2^2
 	ldr r1,[sp,#64]
@@ -1972,54 +1972,54 @@ P256_double_j:
 	sub sp,#32
 	//frame address sp,124
 	mov r0,sp
-	bl P256_sqrmod
+	bl mca_P256_sqrmod
 	
 	// Y2 = X1 * Y2
 	ldr r0,[sp,#96]
 	ldr r1,[sp,#100]
 	adds r0,#32
 	mov r2,r0
-	bl P256_mulmod
+	bl mca_P256_mulmod
 	
 	// X2 = 2 * Y2
 	ldr r0,[sp,#96]
 	mov r1,r0
 	adds r1,#32
 	mov r2,r1
-	bl P256_addmod
+	bl mca_P256_addmod
 	
 	// X2 = t2 - X2
 	ldr r0,[sp,#96]
 	add r1,sp,#32
 	mov r2,r0
-	bl P256_submod
+	bl mca_P256_submod
 	
 	// t2 = Y2 - X2
 	ldr r2,[sp,#96]
 	mov r1,r2
 	adds r1,#32
 	add r0,sp,#32
-	bl P256_submod
+	bl mca_P256_submod
 	
 	// t1 = t1 * t2
 	add r0,sp,#64
 	add r1,sp,#64
 	add r2,sp,#32
-	bl P256_mulmod
+	bl mca_P256_mulmod
 	
 	// Y2 = t1 - t3
 	ldr r0,[sp,#96]
 	adds r0,#32
 	add r1,sp,#64
 	mov r2,sp
-	bl P256_submod
+	bl mca_P256_submod
 	
 	add sp,#104
 	//frame address sp,20
 	
 	pop {r4-r7,pc}
 	.endif
-	.size P256_double_j, .-P256_double_j
+	.size mca_P256_double_j, .-mca_P256_double_j
 
 
 // Adds or subtracts points in Jacobian form (integers are in Montgomery form)
@@ -2052,27 +2052,27 @@ P256_add_j:
 	//frame address sp,60
 	mov r0,sp
 	adds r1,#64
-	bl P256_sqrmod
+	bl mca_P256_sqrmod
 	
 	// U2 = X2*Z1Z1
 	ldr r1,[sp,#32]
 	mov r2,sp
 	mov r0,r1
-	bl P256_mulmod
+	bl mca_P256_mulmod
 	
 	// t1 = Z1*Z1Z1
 	ldr r1,[sp,#36]
 	adds r1,#64
 	mov r2,sp
 	mov r0,sp
-	bl P256_mulmod
+	bl mca_P256_mulmod
 	
 	// S2 = Y2*t1
 	ldr r1,[sp,#32]
 	adds r1,#32
 	mov r2,sp
 	mov r0,r1
-	bl P256_mulmod
+	bl mca_P256_mulmod
 	
 	// Z2Z2 = Z2^2
 	sub sp,#32
@@ -2080,47 +2080,47 @@ P256_add_j:
 	mov r0,sp
 	ldr r1,[sp,#64]
 	adds r1,#64
-	bl P256_sqrmod
+	bl mca_P256_sqrmod
 	
 	// U1 = X1*Z2Z2
 	ldr r1,[sp,#68]
 	mov r2,sp
 	add r0,sp,#32
-	bl P256_mulmod
+	bl mca_P256_mulmod
 	
 	// t2 = Z2*Z2Z2
 	ldr r1,[sp,#64]
 	adds r1,#64
 	mov r2,sp
 	mov r0,sp
-	bl P256_mulmod
+	bl mca_P256_mulmod
 	
 	// S1 = Y1*t2
 	ldr r1,[sp,#68]
 	adds r1,#32
 	mov r2,sp
 	mov r0,sp
-	bl P256_mulmod
+	bl mca_P256_mulmod
 	
 	// H = U2-U1
 	ldr r1,[sp,#64]
 	add r2,sp,#32
 	mov r0,r1
-	bl P256_submod
+	bl mca_P256_submod
 	
 	// HH = H^2
 	ldr r1,[sp,#64]
 	sub sp,#32
 	//frame address sp,124
 	mov r0,sp
-	bl P256_sqrmod
+	bl mca_P256_sqrmod
 	
 	// Z3 = Z2*H
 	ldr r2,[sp,#96]
 	mov r1,r2
 	adds r1,#64
 	mov r0,r1
-	bl P256_mulmod
+	bl mca_P256_mulmod
 	
 	// Z3 = Z1*Z3
 	ldr r1,[sp,#100]
@@ -2128,76 +2128,76 @@ P256_add_j:
 	ldr r2,[sp,#96]
 	adds r2,#64
 	mov r0,r2
-	bl P256_mulmod
+	bl mca_P256_mulmod
 	
 	// HHH = H*HH
 	ldr r1,[sp,#96]
 	mov r2,sp
 	mov r0,r1
-	bl P256_mulmod
+	bl mca_P256_mulmod
 	
 	// r = S2-S1
 	ldr r1,[sp,#96]
 	adds r1,#32
 	add r2,sp,#32
 	mov r0,r1
-	bl P256_submod
+	bl mca_P256_submod
 	
 	// V = U1*HH
 	add r1,sp,#64
 	mov r2,sp
 	mov r0,r1
-	bl P256_mulmod
+	bl mca_P256_mulmod
 	
 	// t3 = r^2
 	ldr r1,[sp,#96]
 	adds r1,#32
 	mov r0,sp
-	bl P256_sqrmod
+	bl mca_P256_sqrmod
 	
 	// t2 = S1*HHH
 	add r1,sp,#32
 	ldr r2,[sp,#96]
 	add r0,sp,#32
-	bl P256_mulmod
+	bl mca_P256_mulmod
 	
 	// X3 = t3-HHH
 	mov r1,sp
 	ldr r2,[sp,#96]
 	mov r0,r2
-	bl P256_submod
+	bl mca_P256_submod
 	
 	// t3 = 2*V
 	add r1,sp,#64
 	add r2,sp,#64
 	mov r0,sp
-	bl P256_addmod
+	bl mca_P256_addmod
 	
 	// X3 = X3-t3
 	ldr r1,[sp,#96]
 	mov r2,sp
 	mov r0,r1
-	bl P256_submod
+	bl mca_P256_submod
 	
 	// t3 = V-X3
 	add r1,sp,#64
 	ldr r2,[sp,#96]
 	mov r0,sp
-	bl P256_submod
+	bl mca_P256_submod
 	
 	// t3 = r*t3
 	ldr r1,[sp,#96]
 	adds r1,#32
 	mov r2,sp
 	mov r0,sp
-	bl P256_mulmod
+	bl mca_P256_mulmod
 	
 	// Y3 = t3-t2
 	mov r1,sp
 	add r2,sp,#32
 	ldr r0,[sp,#96]
 	adds r0,#32
-	bl P256_submod
+	bl mca_P256_submod
 	
 	add sp,#104
 	//frame address sp,20
@@ -2381,10 +2381,10 @@ P256_interpreter:
 
 	.align 2
 P256_functions:
-	.word P256_mulmod  //1
-	.word P256_sqrmod  //2
-	.word P256_addmod  //3
-	.word P256_submod  //4
+	.word mca_P256_mulmod  //1
+	.word mca_P256_sqrmod  //2
+	.word mca_P256_addmod  //3
+	.word mca_P256_submod  //4
 	.word P256_div2mod //5
 
 	.endif
@@ -2401,7 +2401,7 @@ P256_modinv:
 	mov r0,sp
 	bl P256_load_1
 	mov r1,r0
-	bl P256_to_montgomery
+	bl mca_P256_to_montgomery
 	adr r0,P256_p
 	ldm r0,{r0-r7}
 	subs r0,#2
@@ -2413,7 +2413,7 @@ P256_modinv:
 	str r0,[sp,#64]
 	add r0,sp,#32
 	add r1,sp,#32
-	bl P256_sqrmod
+	bl mca_P256_sqrmod
 	ldr r0,[sp,#64]
 	lsrs r1,r0,#3
 	add r1,r1,sp
@@ -2427,7 +2427,7 @@ P256_modinv:
 	add r0,sp,#32
 	add r1,sp,#32
 	add r2,sp,#68
-	bl P256_mulmod
+	bl mca_P256_mulmod
 1:
 	ldr r0,[sp,#64]
 	subs r0,#1
@@ -2457,7 +2457,7 @@ P256_sqrmod_many_and_mulmod:
 	//frame address sp,16
 	ldr r0,[sp,#4]
 	mov r1,r0
-	bl P256_sqrmod
+	bl mca_P256_sqrmod
 	pop {r1}
 	//frame address sp,12
 	subs r1,#1
@@ -2466,7 +2466,7 @@ P256_sqrmod_many_and_mulmod:
 	pop {r0,r1}
 	//frame address sp,4
 	mov r2,r0
-	bl P256_mulmod
+	bl mca_P256_mulmod
 	pop {pc}
 	.size P256_sqrmod_many_and_mulmod, .-P256_sqrmod_many_and_mulmod
 
@@ -2497,10 +2497,10 @@ P256_modinv:
 	
 	ldr r0,[sp,#64]
 	mov r1,r0
-	bl P256_sqrmod
+	bl mca_P256_sqrmod
 	ldr r0,[sp,#64]
 	mov r1,r0
-	bl P256_sqrmod
+	bl mca_P256_sqrmod
 	ldr r0,[sp,#64]
 	ldm r0,{r0-r7}
 	push {r0-r7}
@@ -2510,7 +2510,7 @@ P256_modinv:
 	ldr r0,[sp,#96]
 	mov r1,sp
 	add r2,sp,#32
-	bl P256_mulmod
+	bl mca_P256_mulmod
 	add r0,sp,#32
 	ldr r1,[sp,#96]
 	bl P256_copy32
@@ -2589,8 +2589,8 @@ P256_invtbl:
 
 
 // *r0 = output affine montgomery/input jacobian montgomery
-	.type P256_jacobian_to_affine, %function
-P256_jacobian_to_affine:
+	.type mca_P256_jacobian_to_affine, %function
+mca_P256_jacobian_to_affine:
 	push {r0,r4-r7,lr}
 	//frame push {r4-r7,lr}
 	//frame address sp,24
@@ -2612,29 +2612,29 @@ P256_jacobian_to_affine:
 	sub sp,#32
 	//frame address sp,88
 	mov r0,sp
-	bl P256_sqrmod
+	bl mca_P256_sqrmod
 	
 	add r1,sp,#32
 	mov r2,sp
 	mov r0,r1
-	bl P256_mulmod
+	bl mca_P256_mulmod
 	
 	mov r1,sp
 	ldr r0,[sp,#64]
 	mov r2,r0
-	bl P256_mulmod
+	bl mca_P256_mulmod
 	
 	add r1,sp,#32
 	ldr r0,[sp,#64]
 	adds r0,#32
 	mov r2,r0
-	bl P256_mulmod
+	bl mca_P256_mulmod
 	
 	add sp,#68
 	//frame address sp,20
 	
 	pop {r4-r7,pc}
-	.size P256_jacobian_to_affine, .-P256_jacobian_to_affine
+	.size mca_P256_jacobian_to_affine, .-mca_P256_jacobian_to_affine
 
 // performs r0 := abs(r0)
 	.type P256_abs_int, %function
@@ -2650,9 +2650,9 @@ P256_abs_int:
 
 // in: *r0 = output, *r1 = point, *r2 = scalar, r3 = include y in result (1/0)
 // out: r0 = 1 on success, 0 if invalid point or scalar
-	.type P256_pointmult, %function
-P256_pointmult:
-	.global P256_pointmult
+	.type mca_P256_pointmult, %function
+mca_P256_pointmult:
+	.global mca_P256_pointmult
 	push {r4-r7,lr}
 	//frame push {r4-r7,lr}
 	mov r4,r8
@@ -2687,7 +2687,7 @@ P256_pointmult:
 1:
 	// fail if not (scalar < n)
 	add r0,sp,#32
-	adr r1,P256_order
+	adr r1,mca_P256_order
 	bl P256_greater_or_equal_than
 	subs r0,#1
 	beq 0b
@@ -2700,7 +2700,7 @@ P256_pointmult:
 	ands r2,r3
 	eors r2,r3
 	add r6,r2 // save original parity of scalar
-	adr r3,P256_order
+	adr r3,mca_P256_order
 	bl P256_negate_mod_m_if
 	
 	// stack layout (initially offset 768):
@@ -2776,14 +2776,14 @@ P256_pointmult:
 	
 	mov r0,sp
 	mov r1,sp
-	bl P256_to_montgomery
+	bl mca_P256_to_montgomery
 	add r0,sp,#32
 	add r1,sp,#32
-	bl P256_to_montgomery
+	bl mca_P256_to_montgomery
 	
 	// check that the basepoint lies on the curve
 	mov r0,sp
-	bl P256_point_is_on_curve
+	bl mca_P256_point_is_on_curve
 	cmp r0,#0
 	beq 3b
 	
@@ -2791,12 +2791,12 @@ P256_pointmult:
 	add r0,sp,#64
 	bl P256_load_1
 	mov r1,r0
-	bl P256_to_montgomery
+	bl mca_P256_to_montgomery
 	
 	// temporarily calculate 2P
 	add r0,sp,#7*96
 	mov r1,sp
-	bl P256_double_j
+	bl mca_P256_double_j
 	
 	// calculate rest of the table (3P, 5P, ..., 15P)
 	add r4,sp,#96
@@ -2834,7 +2834,7 @@ P256_pointmult:
 7:
 	add r0,sp,#768
 	mov r1,r0
-	bl P256_double_j
+	bl mca_P256_double_j
 	subs r4,#1
 	bne 7b
 	
@@ -2858,7 +2858,7 @@ P256_pointmult:
 	// see note below
 	add r0,sp,#672
 	add r1,sp,#768
-	bl P256_double_j
+	bl mca_P256_double_j
 8:
 	add r0,sp,#768
 	add r1,sp,#928
@@ -2889,14 +2889,14 @@ P256_pointmult:
 	//frame address sp,140
 	
 	mov r0,sp
-	bl P256_jacobian_to_affine
+	bl mca_P256_jacobian_to_affine
 	
 	mov r0,sp
 	mov r1,sp
-	bl P256_from_montgomery
+	bl mca_P256_from_montgomery
 	add r0,sp,#32
 	add r1,sp,#32
-	bl P256_from_montgomery
+	bl mca_P256_from_montgomery
 	
 	add r0,sp,#32
 	add r1,sp,#32
@@ -2923,27 +2923,27 @@ P256_pointmult:
 	mov r10,r6
 	mov r11,r7
 	pop {r4-r7,pc}
-	.size P256_pointmult, .-P256_pointmult
+	.size mca_P256_pointmult, .-mca_P256_pointmult
 
 // in: *r0 = output, *r1 = private key scalar
 // out: r0 = 1 on success, 0 if scalar is out of range
-	.type P256_ecdh_keygen, %function
-P256_ecdh_keygen:
-	.global P256_ecdh_keygen
+	.type mca_P256_ecdh_keygen, %function
+mca_P256_ecdh_keygen:
+	.global mca_P256_ecdh_keygen
 	mov r2,r1
 	adr r1,P256_basepoint
 	movs r3,#1
-	b P256_pointmult
-	.size P256_ecdh_keygen, .-P256_ecdh_keygen
+	b mca_P256_pointmult
+	.size mca_P256_ecdh_keygen, .-mca_P256_ecdh_keygen
 
 // in: *r0 = output, *r1 = other's public point, *r2 = private key scalar
 // out: r0 = 1 on success, 0 if invalid public point or private key scalar
-	.type P256_ecdh_shared_secret, %function
-P256_ecdh_shared_secret:
-	.global P256_ecdh_shared_secret
+	.type mca_P256_ecdh_shared_secret, %function
+mca_P256_ecdh_shared_secret:
+	.global mca_P256_ecdh_shared_secret
 	movs r3,#0
-	b P256_pointmult
-	.size P256_ecdh_shared_secret, .-P256_ecdh_shared_secret
+	b mca_P256_pointmult
+	.size mca_P256_ecdh_shared_secret, .-mca_P256_ecdh_shared_secret
 
 	.align 2
 P256_p:
@@ -2956,7 +2956,7 @@ P256_p:
 	.word 1
 	.word 0xffffffff
 
-P256_order:
+mca_P256_order:
 	.word 0xFC632551
 	.word 0xF3B9CAC2
 	.word 0xA7179E84
@@ -2991,116 +2991,116 @@ P256_basepoint:
 .thumb
 .text
 
-.global emill_cm0_p256_mul_mont
-.type emill_cm0_p256_mul_mont, %function
+.global mca_emill_cm0_p256_mul_mont
+.type mca_emill_cm0_p256_mul_mont, %function
 .thumb_func
-emill_cm0_p256_mul_mont:
+mca_emill_cm0_p256_mul_mont:
     push {r4-r7, lr}
     mov r4, r8
     mov r5, r9
     mov r6, r10
     mov r7, r11
     push {r4-r7}
-    bl P256_mulmod
+    bl mca_P256_mulmod
     pop {r4-r7}
     mov r8, r4
     mov r9, r5
     mov r10, r6
     mov r11, r7
     pop {r4-r7, pc}
-.size emill_cm0_p256_mul_mont, .-emill_cm0_p256_mul_mont
+.size mca_emill_cm0_p256_mul_mont, .-mca_emill_cm0_p256_mul_mont
 
-.global emill_cm0_p256_sqr_mont
-.type emill_cm0_p256_sqr_mont, %function
+.global mca_emill_cm0_p256_sqr_mont
+.type mca_emill_cm0_p256_sqr_mont, %function
 .thumb_func
-emill_cm0_p256_sqr_mont:
+mca_emill_cm0_p256_sqr_mont:
     push {r4-r7, lr}
     mov r4, r8
     mov r5, r9
     mov r6, r10
     mov r7, r11
     push {r4-r7}
-    bl P256_sqrmod
+    bl mca_P256_sqrmod
     pop {r4-r7}
     mov r8, r4
     mov r9, r5
     mov r10, r6
     mov r11, r7
     pop {r4-r7, pc}
-.size emill_cm0_p256_sqr_mont, .-emill_cm0_p256_sqr_mont
+.size mca_emill_cm0_p256_sqr_mont, .-mca_emill_cm0_p256_sqr_mont
 
-.global emill_cm0_p256_add_mod
-.type emill_cm0_p256_add_mod, %function
+.global mca_emill_cm0_p256_add_mod
+.type mca_emill_cm0_p256_add_mod, %function
 .thumb_func
-emill_cm0_p256_add_mod:
+mca_emill_cm0_p256_add_mod:
     push {r4-r7, lr}
     mov r4, r8
     mov r5, r9
     mov r6, r10
     mov r7, r11
     push {r4-r7}
-    bl P256_addmod
+    bl mca_P256_addmod
     pop {r4-r7}
     mov r8, r4
     mov r9, r5
     mov r10, r6
     mov r11, r7
     pop {r4-r7, pc}
-.size emill_cm0_p256_add_mod, .-emill_cm0_p256_add_mod
+.size mca_emill_cm0_p256_add_mod, .-mca_emill_cm0_p256_add_mod
 
-.global emill_cm0_p256_sub_mod
-.type emill_cm0_p256_sub_mod, %function
+.global mca_emill_cm0_p256_sub_mod
+.type mca_emill_cm0_p256_sub_mod, %function
 .thumb_func
-emill_cm0_p256_sub_mod:
+mca_emill_cm0_p256_sub_mod:
     push {r4-r7, lr}
     mov r4, r8
     mov r5, r9
     mov r6, r10
     mov r7, r11
     push {r4-r7}
-    bl P256_submod
+    bl mca_P256_submod
     pop {r4-r7}
     mov r8, r4
     mov r9, r5
     mov r10, r6
     mov r11, r7
     pop {r4-r7, pc}
-.size emill_cm0_p256_sub_mod, .-emill_cm0_p256_sub_mod
+.size mca_emill_cm0_p256_sub_mod, .-mca_emill_cm0_p256_sub_mod
 
-.global emill_cm0_p256_from_mont
-.type emill_cm0_p256_from_mont, %function
+.global mca_emill_cm0_p256_from_mont
+.type mca_emill_cm0_p256_from_mont, %function
 .thumb_func
-emill_cm0_p256_from_mont:
+mca_emill_cm0_p256_from_mont:
     push {r4-r7, lr}
     mov r4, r8
     mov r5, r9
     mov r6, r10
     mov r7, r11
     push {r4-r7}
-    bl P256_from_montgomery
+    bl mca_P256_from_montgomery
     pop {r4-r7}
     mov r8, r4
     mov r9, r5
     mov r10, r6
     mov r11, r7
     pop {r4-r7, pc}
-.size emill_cm0_p256_from_mont, .-emill_cm0_p256_from_mont
+.size mca_emill_cm0_p256_from_mont, .-mca_emill_cm0_p256_from_mont
 
-.global emill_cm0_p256_to_mont
-.type emill_cm0_p256_to_mont, %function
+.global mca_emill_cm0_p256_to_mont
+.type mca_emill_cm0_p256_to_mont, %function
 .thumb_func
-emill_cm0_p256_to_mont:
+mca_emill_cm0_p256_to_mont:
     push {r4-r7, lr}
     mov r4, r8
     mov r5, r9
     mov r6, r10
     mov r7, r11
     push {r4-r7}
-    bl P256_to_montgomery
+    bl mca_P256_to_montgomery
     pop {r4-r7}
     mov r8, r4
     mov r9, r5
     mov r10, r6
     mov r11, r7
     pop {r4-r7, pc}
-.size emill_cm0_p256_to_mont, .-emill_cm0_p256_to_mont
+.size mca_emill_cm0_p256_to_mont, .-mca_emill_cm0_p256_to_mont

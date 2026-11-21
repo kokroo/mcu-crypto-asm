@@ -11,9 +11,9 @@
  .thumb
  .text
  .align 2
- .type P256_select_point, %function
-P256_select_point:
- .global P256_select_point
+ .type mca_P256_select_point, %function
+mca_P256_select_point:
+ .global mca_P256_select_point
  push {r0,r2,r3,r4-r11,lr}
  subs r2,#1
  lsls r2,#5
@@ -64,7 +64,7 @@ P256_select_point:
  bne 0b
  add sp,#12
  pop {r4-r11,pc}
- .size P256_select_point, .-P256_select_point
+ .size mca_P256_select_point, .-mca_P256_select_point
  .type mul288x288, %function
 mul288x288:
  push {r4-r11,lr}
@@ -290,13 +290,13 @@ setzero:
  adcs r6,r6,r12, lsr #31
  adcs r7,r7,r12
  .endm
- .type P256_mulmod, %function
-	.global P256_mulmod
-P256_mulmod:
+ .type mca_P256_mulmod, %function
+	.global mca_P256_mulmod
+mca_P256_mulmod:
  push {lr}
  p256_mulmod_core 0
  pop {pc}
- .size P256_mulmod, .-P256_mulmod
+ .size mca_P256_mulmod, .-mca_P256_mulmod
  .macro p256_sqrmod_core is_shim=0
  umull r9,r10,r0,r0
  umull r11,r12,r0,r1
@@ -463,16 +463,16 @@ P256_mulmod:
  adcs r6,r10,r7, lsr #31
  adcs r7,r8,r7
  .endm
- .type P256_sqrmod, %function
-	.global P256_sqrmod
-P256_sqrmod:
+ .type mca_P256_sqrmod, %function
+	.global mca_P256_sqrmod
+mca_P256_sqrmod:
  push {lr}
  p256_sqrmod_core 0
  pop {pc}
- .size P256_sqrmod, .-P256_sqrmod
- .type P256_submod, %function
-	.global P256_submod
-P256_submod:
+ .size mca_P256_sqrmod, .-mca_P256_sqrmod
+ .type mca_P256_submod, %function
+	.global mca_P256_submod
+mca_P256_submod:
  ldm r1,{r3-r10}
  ldm r2!,{r0,r1,r11,r12}
  subs r3,r0
@@ -494,10 +494,10 @@ P256_submod:
  adcs r6,r9,r11, lsr #31
  adcs r7,r10,r11
  bx lr
- .size P256_submod, .-P256_submod
- .type P256_addmod, %function
-	.global P256_addmod
-P256_addmod:
+ .size mca_P256_submod, .-mca_P256_submod
+ .type mca_P256_addmod, %function
+	.global mca_P256_addmod
+mca_P256_addmod:
  ldm r2,{r2-r9}
  ldm r1!,{r0,r10,r11,r12}
  adds r2,r0
@@ -529,7 +529,7 @@ P256_addmod:
  adcs r6,r8,r10, lsr #31
  adcs r7,r9,r10
  bx lr
- .size P256_addmod, .-P256_addmod
+ .size mca_P256_addmod, .-mca_P256_addmod
  .type P256_sqrmod_many, %function
 P256_sqrmod_many:
  push {lr}
@@ -549,7 +549,7 @@ P256_sqrmod_many_and_mulmod:
  push {r0-r7}
  mov r1,sp
  ldr r2,[sp,#32]
- bl P256_mulmod
+ bl mca_P256_mulmod
  add sp,#36
  pop {pc}
  .size P256_sqrmod_many_and_mulmod, .-P256_sqrmod_many_and_mulmod
@@ -560,12 +560,12 @@ P256_modinv_sqrt:
  mov r9,sp
  bl P256_sqrmod_many_and_mulmod
  push {r0-r7}
- bl P256_sqrmod
- bl P256_sqrmod
+ bl mca_P256_sqrmod
+ bl mca_P256_sqrmod
  push {r0-r7}
  mov r1,sp
  add r2,sp,#32
- bl P256_mulmod
+ bl mca_P256_mulmod
  add r8,sp,#32
  stm r8,{r0-r7}
  mov r8,#8-4
@@ -607,7 +607,7 @@ P256_modinv_sqrt:
  stm sp,{r0-r7}
  mov r1,sp
  add r2,sp,#5*32
- bl P256_mulmod
+ bl mca_P256_mulmod
  b 1f
 0:
  mov r8,#160-64
@@ -619,9 +619,9 @@ P256_modinv_sqrt:
  add sp,#6*32+4
  pop {pc}
  .size P256_modinv_sqrt, .-P256_modinv_sqrt
- .type P256_times2, %function
-	.global P256_times2
-P256_times2:
+ .type mca_P256_times2, %function
+	.global mca_P256_times2
+mca_P256_times2:
  adds r0,r0
  adcs r1,r1,r1
  adcs r2,r2,r2
@@ -650,7 +650,7 @@ P256_times2:
  adcs r6,r6,r8, lsr #31
  adcs r7,r7,r8
  bx lr
- .size P256_times2, .-P256_times2
+ .size mca_P256_times2, .-mca_P256_times2
  .align 2
 R2_mod_p:
  .word 3
@@ -661,19 +661,19 @@ R2_mod_p:
  .word 0xffffffff
  .word 0xfffffffd
  .word 4
- .type P256_to_montgomery, %function
-P256_to_montgomery:
- .global P256_to_montgomery
+ .type mca_P256_to_montgomery, %function
+mca_P256_to_montgomery:
+ .global mca_P256_to_montgomery
  push {r0,r4-r11,lr}
  adr r2,R2_mod_p
- bl P256_mulmod
+ bl mca_P256_mulmod
  pop {r8}
  stm r8,{r0-r7}
  pop {r4-r11,pc}
- .size P256_to_montgomery, .-P256_to_montgomery
- .type P256_from_montgomery, %function
-P256_from_montgomery:
- .global P256_from_montgomery
+ .size mca_P256_to_montgomery, .-mca_P256_to_montgomery
+ .type mca_P256_from_montgomery, %function
+mca_P256_from_montgomery:
+ .global mca_P256_from_montgomery
  push {r0,r4-r11,lr}
  movs r2,#0
  movs r3,#0
@@ -683,15 +683,15 @@ P256_from_montgomery:
  movs r2,#1
  push {r2-r3}
  mov r2,sp
- bl P256_mulmod
+ bl mca_P256_mulmod
  add sp,#32
  pop {r8}
  stm r8,{r0-r7}
  pop {r4-r11,pc}
- .size P256_from_montgomery, .-P256_from_montgomery
- .type P256_check_range_p, %function
-P256_check_range_p:
- .global P256_check_range_p
+ .size mca_P256_from_montgomery, .-mca_P256_from_montgomery
+ .type mca_P256_check_range_p, %function
+mca_P256_check_range_p:
+ .global mca_P256_check_range_p
  push {r4-r8,lr}
  ldm r0,{r1-r8}
  movs r0,#0xffffffff
@@ -706,7 +706,7 @@ P256_check_range_p:
  sbcs r0,r0,r0
  lsrs r0,#31
  pop {r4-r8,pc}
- .size P256_check_range_p, .-P256_check_range_p
+ .size mca_P256_check_range_p, .-mca_P256_check_range_p
  .align 2
 P256_order_mu:
  .word 0xeedf9bfe
@@ -721,7 +721,7 @@ P256_order_mu:
  .type P256_reduce_mod_n_once, %function
 P256_reduce_mod_n_once:
  push {lr}
- adr r10,P256_order
+ adr r10,mca_P256_order
  ldm r10,{r10,r11,r12,lr}
  subs r0,r10
  sbcs r1,r1,r11
@@ -759,7 +759,7 @@ P256_reduce_mod_n_64bytes:
  bl mul288x288
  mov r0,sp
  add r1,sp,#72
- adr r2,P256_order
+ adr r2,mca_P256_order
  bl mul288x288
  ldm r10,{r0-r8}
  pop {r9-r12}
@@ -780,9 +780,9 @@ P256_reduce_mod_n_64bytes:
  stm r9,{r0-r7}
  pop {r4-r11,pc}
  .size P256_reduce_mod_n_64bytes, .-P256_reduce_mod_n_64bytes
- .type P256_reduce_mod_n_32bytes, %function
-P256_reduce_mod_n_32bytes:
- .global P256_reduce_mod_n_32bytes
+ .type mca_P256_reduce_mod_n_32bytes, %function
+mca_P256_reduce_mod_n_32bytes:
+ .global mca_P256_reduce_mod_n_32bytes
  push {r0,r4-r11,lr}
  ldm r1,{r0-r7}
  mov r8,#0
@@ -790,10 +790,10 @@ P256_reduce_mod_n_32bytes:
  pop {r8}
  stm r8,{r0-r7}
  pop {r4-r11,pc}
- .size P256_reduce_mod_n_32bytes, .-P256_reduce_mod_n_32bytes
- .type P256_add_mod_n, %function
-P256_add_mod_n:
- .global P256_add_mod_n
+ .size mca_P256_reduce_mod_n_32bytes, .-mca_P256_reduce_mod_n_32bytes
+ .type mca_P256_add_mod_n, %function
+mca_P256_add_mod_n:
+ .global mca_P256_add_mod_n
  push {r0,r4-r11,lr}
  mov r12,r1
  ldm r2,{r4-r11}
@@ -814,10 +814,10 @@ P256_add_mod_n:
  pop {r8}
  stm r8,{r0-r7}
  pop {r4-r11,pc}
- .size P256_add_mod_n, .-P256_add_mod_n
- .type P256_mul_mod_n, %function
-P256_mul_mod_n:
- .global P256_mul_mod_n
+ .size mca_P256_add_mod_n, .-mca_P256_add_mod_n
+ .type mca_P256_mul_mod_n, %function
+mca_P256_mul_mod_n:
+ .global mca_P256_mul_mod_n
  movs r3,#0
  push {r3-r10,lr}
  mov r4,r0
@@ -837,10 +837,10 @@ P256_mul_mod_n:
  bl P256_reduce_mod_n_64bytes
  add sp,#144
  pop {r4-r10,pc}
- .size P256_mul_mod_n, .-P256_mul_mod_n
- .type P256_divsteps2_31, %function
-P256_divsteps2_31:
- .global P256_divsteps2_31
+ .size mca_P256_mul_mod_n, .-mca_P256_mul_mod_n
+ .type mca_P256_divsteps2_31, %function
+mca_P256_divsteps2_31:
+ .global mca_P256_divsteps2_31
  push {r3,r4-r8,lr}
  movs r4,#1
  movs r5,#0
@@ -881,10 +881,10 @@ P256_divsteps2_31:
  pop {r3}
  stm r3!,{r4-r7}
  pop {r4-r8,pc}
- .size P256_divsteps2_31, .-P256_divsteps2_31
- .type P256_matrix_mul_fg_9, %function
-P256_matrix_mul_fg_9:
- .global P256_matrix_mul_fg_9
+ .size mca_P256_divsteps2_31, .-mca_P256_divsteps2_31
+ .type mca_P256_matrix_mul_fg_9, %function
+mca_P256_matrix_mul_fg_9:
+ .global mca_P256_matrix_mul_fg_9
  push {r4-r11,lr}
  and r4,r0,r0,lsl #1
  asrs r4,r4,#31
@@ -962,11 +962,11 @@ P256_matrix_mul_fg_9:
  stm r1!,{r2,r10,r11}
  stm r1!,{r3,r5,r6,r7,r12,lr}
  pop {r4-r11,pc}
- .size P256_matrix_mul_fg_9, .-P256_matrix_mul_fg_9
+ .size mca_P256_matrix_mul_fg_9, .-mca_P256_matrix_mul_fg_9
  .align 2
- .type P256_matrix_mul_mod_n, %function
-P256_matrix_mul_mod_n:
- .global P256_matrix_mul_mod_n
+ .type mca_P256_matrix_mul_mod_n, %function
+mca_P256_matrix_mul_mod_n:
+ .global mca_P256_matrix_mul_mod_n
  push {r4-r11,lr}
  and r4,r0,r0,lsl #1
  asrs r4,r4,#31
@@ -1085,13 +1085,13 @@ P256_matrix_mul_mod_n:
  stm r6!,{r1,r2,r3,r4,r5,r11,r12}
  pop {r4-r11,pc}
  .ltorg
- .size P256_matrix_mul_mod_n, .-P256_matrix_mul_mod_n
+ .size mca_P256_matrix_mul_mod_n, .-mca_P256_matrix_mul_mod_n
 
 // *r0=u
 // *r1=x1
  .type mod_inv_vartime_inner_n, %function
 mod_inv_vartime_inner_n:
- adr r11,P256_order
+ adr r11,mca_P256_order
  ldm r0,{r2-r9}
  cmp r2,#1
  bne 1f
@@ -1157,9 +1157,9 @@ mod_inv_vartime_inner_n:
 
 // *r0 = result
 // *r1 = input
- .type P256_mod_n_inv_vartime, %function
-P256_mod_n_inv_vartime:
- .global P256_mod_n_inv_vartime
+ .type mca_P256_mod_n_inv_vartime, %function
+mca_P256_mod_n_inv_vartime:
+ .global mca_P256_mod_n_inv_vartime
  push {r0,r4-r11,lr}
  sub sp,#128
  mov r0,sp
@@ -1177,7 +1177,7 @@ P256_mod_n_inv_vartime:
  stm r0,{r1-r8}
  add r0,sp,#96
  stm r0,{r2-r9}
- adr r2,P256_order
+ adr r2,mca_P256_order
  ldm r2,{r2-r9}
  add r0,sp,#64
  stm r0,{r2-r9}
@@ -1231,7 +1231,7 @@ P256_mod_n_inv_vartime:
  sbcs r9,r9,lr
 
  sbcs r10,r10,r10
- adr r11,P256_order
+ adr r11,mca_P256_order
  ldm r11,{r2,r11,r12,lr}
  and r2,r10
  and r11,r10
@@ -1271,13 +1271,13 @@ P256_mod_n_inv_vartime:
  stm r8,{r0-r7}
  pop {r4-r11,pc}
 
- .size P256_mod_n_inv_vartime, .-P256_mod_n_inv_vartime
+ .size mca_P256_mod_n_inv_vartime, .-mca_P256_mod_n_inv_vartime
 
  .align 2
 P256_order_local:
- .type P256_order, %object
-P256_order:
- .global P256_order
+ .type mca_P256_order, %object
+mca_P256_order:
+ .global mca_P256_order
  .word 0xFC632551
  .word 0xF3B9CAC2
  .word 0xA7179E84
@@ -1287,10 +1287,10 @@ P256_order:
  .word 0
  .word 0xFFFFFFFF
  .word 0
- .size P256_order, .-P256_order
- .type P256_check_range_n, %function
-P256_check_range_n:
- .global P256_check_range_n
+ .size mca_P256_order, .-mca_P256_order
+ .type mca_P256_check_range_n, %function
+mca_P256_check_range_n:
+ .global mca_P256_check_range_n
  push {r4-r11,lr}
  ldm r0,{r1-r8}
  orrs r0,r1,r2
@@ -1301,7 +1301,7 @@ P256_check_range_n:
  orrs r0,r7
  orrs r0,r8
  beq 0f
- adr r0,P256_order
+ adr r0,mca_P256_order
  ldm r0!,{r9-r12}
  subs r1,r9
  sbcs r2,r2,r10
@@ -1316,7 +1316,7 @@ P256_check_range_n:
  lsrs r0,#31
 0:
  pop {r4-r11,pc}
- .size P256_check_range_n, .-P256_check_range_n
+ .size mca_P256_check_range_n, .-mca_P256_check_range_n
  .align 2
 b_mont:
  .word 0x29c4bddf
@@ -1336,28 +1336,28 @@ three_mont:
  .word 0xffffffff
  .word 0xfffffffc
  .word 0x2
- .type P256_point_is_on_curve, %function
-P256_point_is_on_curve:
- .global P256_point_is_on_curve
+ .type mca_P256_point_is_on_curve, %function
+mca_P256_point_is_on_curve:
+ .global mca_P256_point_is_on_curve
  push {r0,r4-r11,lr}
  ldm r1,{r0-r7}
- bl P256_sqrmod
+ bl mca_P256_sqrmod
  push {r0-r7}
  ldr r0,[sp,#32]
  ldm r0,{r0-r7}
- bl P256_sqrmod
+ bl mca_P256_sqrmod
  push {r0-r7}
  mov r1,sp
  adr r2,three_mont
- bl P256_submod
+ bl mca_P256_submod
  stm sp,{r0-r7}
  ldr r1,[sp,#64]
  mov r2,sp
- bl P256_mulmod
+ bl mca_P256_mulmod
  stm sp,{r0-r7}
  add r1,sp,#32
  mov r2,sp
- bl P256_submod
+ bl mca_P256_submod
  adr r8,b_mont
  ldm r8!,{r9-r12}
  eors r0,r9
@@ -1376,7 +1376,7 @@ P256_point_is_on_curve:
  moveq r0,#1
  add sp,#68
  pop {r4-r11,pc}
- .size P256_point_is_on_curve, .-P256_point_is_on_curve
+ .size mca_P256_point_is_on_curve, .-mca_P256_point_is_on_curve
  .align 2
 P256_p:
  .word 0xffffffff
@@ -1387,33 +1387,33 @@ P256_p:
  .word 0
  .word 1
  .word 0xffffffff
- .type P256_decompress_point, %function
-P256_decompress_point:
- .global P256_decompress_point
+ .type mca_P256_decompress_point, %function
+mca_P256_decompress_point:
+ .global mca_P256_decompress_point
  push {r0,r2,r4-r11,lr}
  sub sp,#32
  mov r0,sp
- bl P256_to_montgomery
+ bl mca_P256_to_montgomery
  ldm sp,{r0-r7}
- bl P256_sqrmod
+ bl mca_P256_sqrmod
  push {r0-r7}
  mov r1,sp
  adr r2,three_mont
- bl P256_submod
+ bl mca_P256_submod
  stm sp,{r0-r7}
  add r1,sp,#32
  mov r2,sp
- bl P256_mulmod
+ bl mca_P256_mulmod
  stm sp,{r0-r7}
  mov r1,sp
  adr r2,b_mont
- bl P256_addmod
+ bl mca_P256_addmod
  stm sp,{r0-r7}
  mov r8,#1
  bl P256_modinv_sqrt
  add r8,sp,#32
  stm r8,{r0-r7}
- bl P256_sqrmod
+ bl mca_P256_sqrmod
  pop {r8-r11}
  eors r8,r0
  ittt eq
@@ -1431,7 +1431,7 @@ P256_decompress_point:
  bne 1f
  mov r0,sp
  mov r1,sp
- bl P256_from_montgomery
+ bl mca_P256_from_montgomery
  ldr r3,[sp]
  ldrd r0,r1,[sp,#32]
  and r2,r3,#1
@@ -1443,64 +1443,64 @@ P256_decompress_point:
 1:
  add sp,#32+8
  pop {r4-r11,pc}
- .size P256_decompress_point, .-P256_decompress_point
- .type P256_jacobian_to_affine, %function
-P256_jacobian_to_affine:
- .global P256_jacobian_to_affine
+ .size mca_P256_decompress_point, .-mca_P256_decompress_point
+ .type mca_P256_jacobian_to_affine, %function
+mca_P256_jacobian_to_affine:
+ .global mca_P256_jacobian_to_affine
  push {r0,r1,r2,r4-r11,lr}
  adds r2,#64
  ldm r2,{r0-r7}
  mov r8,#0
  bl P256_modinv_sqrt
  push {r0-r7}
- bl P256_sqrmod
+ bl mca_P256_sqrmod
  push {r0-r7}
  add r1,sp,#32
  mov r2,sp
- bl P256_mulmod
+ bl mca_P256_mulmod
  add r8,sp,#32
  stm r8,{r0-r7}
  mov r1,sp
  ldr r2,[sp,#72]
- bl P256_mulmod
+ bl mca_P256_mulmod
  ldr r8,[sp,#64]
  stm r8,{r0-r7}
  ldr r2,[sp,#72]
  add r1,sp,#32
  adds r2,r2,#32
- bl P256_mulmod
+ bl mca_P256_mulmod
  ldr r8,[sp,#68]
  stm r8,{r0-r7}
  add sp,#76
  pop {r4-r11,pc}
- .size P256_jacobian_to_affine, .-P256_jacobian_to_affine
- .type P256_double_j, %function
-P256_double_j:
- .global P256_double_j
+ .size mca_P256_jacobian_to_affine, .-mca_P256_jacobian_to_affine
+ .type mca_P256_double_j, %function
+mca_P256_double_j:
+ .global mca_P256_double_j
  push {r0,r1,r4-r11,lr}
  adds r1,#64
  ldm r1,{r0-r7}
- bl P256_sqrmod
+ bl mca_P256_sqrmod
  push {r0-r7}
  ldr r1,[sp,#36]
  adds r1,#32
  add r2,r1,#32
- bl P256_mulmod
+ bl mca_P256_mulmod
  ldr r8,[sp,#32]
  add r8,#64
  stm r8,{r0-r7}
  ldr r1,[sp,#36]
  mov r2,sp
- bl P256_addmod
+ bl mca_P256_addmod
  push {r0-r7}
  ldr r1,[sp,#68]
  add r2,sp,#32
- bl P256_submod
+ bl mca_P256_submod
  add r8,sp,#32
  stm r8,{r0-r7}
  add r1,sp,#32
  mov r2,sp
- bl P256_mulmod
+ bl mca_P256_mulmod
  add r8,sp,#32
  stm r8,{r0-r7}
  lsl r8,r0,#31
@@ -1523,53 +1523,53 @@ P256_double_j:
  stm sp,{r0-r7}
  add r1,sp,#32
  mov r2,sp
- bl P256_addmod
+ bl mca_P256_addmod
  add r8,sp,#32
  stm r8,{r0-r7}
- bl P256_sqrmod
+ bl mca_P256_sqrmod
  stm sp,{r0-r7}
  ldr r0,[sp,#68]
  adds r0,#32
  ldm r0,{r0-r7}
- bl P256_sqrmod
+ bl mca_P256_sqrmod
  ldr r8,[sp,#64]
  add r8,#32
  stm r8,{r0-r7}
- bl P256_sqrmod
+ bl mca_P256_sqrmod
  push {r0-r7}
  ldrd r0,r1,[sp,#96]
  add r2,r0,#32
- bl P256_mulmod
+ bl mca_P256_mulmod
  ldr r8,[sp,#96]
  add r8,#32
  stm r8,{r0-r7}
- bl P256_times2
+ bl mca_P256_times2
  ldr r8,[sp,#96]
  stm r8,{r0-r7}
  add r1,sp,#32
  mov r2,r8
- bl P256_submod
+ bl mca_P256_submod
  ldr r8,[sp,#96]
  stm r8,{r0-r7}
  mov r2,r8
  add r1,r2,#32
- bl P256_submod
+ bl mca_P256_submod
  add r8,sp,#32
  stm r8,{r0-r7}
  add r1,sp,#64
  add r2,sp,#32
- bl P256_mulmod
+ bl mca_P256_mulmod
  add r8,sp,#64
  stm r8,{r0-r7}
  add r1,sp,#64
  mov r2,sp
- bl P256_submod
+ bl mca_P256_submod
  ldr r8,[sp,#96]
  add r8,#32
  stm r8,{r0-r7}
  add sp,#104
  pop {r4-r11,pc}
- .size P256_double_j, .-P256_double_j
+ .size mca_P256_double_j, .-mca_P256_double_j
  .type add_sub_helper, %function
 add_sub_helper:
  push {lr}
@@ -1604,9 +1604,9 @@ add_sub_helper:
 2:
  pop {pc}
  .size add_sub_helper, .-add_sub_helper
- .type P256_add_sub_j, %function
-P256_add_sub_j:
- .global P256_add_sub_j
+ .type mca_P256_add_sub_j, %function
+mca_P256_add_sub_j:
+ .global mca_P256_add_sub_j
  push {r0-r11,lr}
  add r4,r0,#64
  ldm r4,{r4-r11}
@@ -1625,22 +1625,22 @@ P256_add_sub_j:
  cbnz r3,100f
  adds r1,#64
  ldm r1,{r0-r7}
- bl P256_sqrmod
+ bl mca_P256_sqrmod
  push {r0-r7}
  ldr r1,[sp,#32]
  mov r2,sp
- bl P256_mulmod
+ bl mca_P256_mulmod
  ldr r8,[sp,#32]
  stm r8,{r0-r7}
  ldr r1,[sp,#36]
  adds r1,#64
  mov r2,sp
- bl P256_mulmod
+ bl mca_P256_mulmod
  stm sp,{r0-r7}
  ldr r1,[sp,#32]
  adds r1,#32
  mov r2,sp
- bl P256_mulmod
+ bl mca_P256_mulmod
  ldr r8,[sp,#32]
  add r8,#32
  stm r8,{r0-r7}
@@ -1651,33 +1651,33 @@ P256_add_sub_j:
  ldr r1,[sp,#32]
  adds r1,#64
  ldm r1,{r0-r7}
- bl P256_sqrmod
+ bl mca_P256_sqrmod
  push {r0-r7}
  ldr r1,[sp,#68]
  mov r2,sp
- bl P256_mulmod
+ bl mca_P256_mulmod
  add r8,sp,#32
  stm r8,{r0-r7}
  ldr r1,[sp,#64]
  adds r1,#64
  mov r2,sp
- bl P256_mulmod
+ bl mca_P256_mulmod
  stm sp,{r0-r7}
  ldr r1,[sp,#68]
  adds r1,#32
  mov r2,sp
- bl P256_mulmod
+ bl mca_P256_mulmod
  stm sp,{r0-r7}
  ldr r1,[sp,#64]
  add r2,sp,#32
- bl P256_submod
+ bl mca_P256_submod
  ldr r8,[sp,#64]
  stm r8,{r0-r7}
- bl P256_sqrmod
+ bl mca_P256_sqrmod
  push {r0-r7}
  ldr r2,[sp,#96]
  add r1,r2,#64
- bl P256_mulmod
+ bl mca_P256_mulmod
  ldr r8,[sp,#96]
  add r8,#64
  stm r8,{r0-r7}
@@ -1686,14 +1686,14 @@ P256_add_sub_j:
  ldr r1,[sp,#100]
  adds r1,#64
  mov r2,r8
- bl P256_mulmod
+ bl mca_P256_mulmod
  ldr r8,[sp,#96]
  add r8,#64
  stm r8,{r0-r7}
 102:
  ldr r1,[sp,#96]
  mov r2,sp
- bl P256_mulmod
+ bl mca_P256_mulmod
  ldr r8,[sp,#96]
  stm r8,{r0-r7}
  orrs r1,r0
@@ -1710,10 +1710,10 @@ P256_add_sub_j:
  add r2,sp,#36
  ldr r3,[sp,#108]
  cbz r3,4f
- bl P256_addmod
+ bl mca_P256_addmod
  b 5f
 4:
- bl P256_submod
+ bl mca_P256_submod
 5:
  ldr r8,[sp,#100]
  add r8,#32
@@ -1734,70 +1734,70 @@ P256_add_sub_j:
  ldr r0,[sp,#0]
  mov r1,r0
  add sp,#16
- bl P256_double_j
+ bl mca_P256_double_j
  pop {r4-r11,pc}
 6:
  add r1,sp,#64
  mov r2,sp
- bl P256_mulmod
+ bl mca_P256_mulmod
  add r8,sp,#64
  stm r8,{r0-r7}
  ldr r0,[sp,#96]
  adds r0,#32
  ldm r0,{r0-r7}
- bl P256_sqrmod
+ bl mca_P256_sqrmod
  stm sp,{r0-r7}
  add r1,sp,#32
  ldr r2,[sp,#96]
- bl P256_mulmod
+ bl mca_P256_mulmod
  add r8,sp,#32
  stm r8,{r0-r7}
  mov r1,sp
  ldr r2,[sp,#96]
- bl P256_submod
+ bl mca_P256_submod
  ldr r8,[sp,#96]
  stm r8,{r0-r7}
  add r0,sp,#64
  ldm r0,{r0-r7}
- bl P256_times2
+ bl mca_P256_times2
  stm sp,{r0-r7}
  ldr r1,[sp,#96]
  mov r2,sp
- bl P256_submod
+ bl mca_P256_submod
  ldr r8,[sp,#96]
  stm r8,{r0-r7}
  add r1,sp,#64
  ldr r2,[sp,#96]
- bl P256_submod
+ bl mca_P256_submod
  stm sp,{r0-r7}
  ldr r1,[sp,#96]
  adds r1,#32
  mov r2,sp
- bl P256_mulmod
+ bl mca_P256_mulmod
  stm sp,{r0-r7}
  ldr r0,[sp,#104]
  mov r1,sp
  add r2,sp,#32
  cbz r0,7f
- bl P256_addmod
+ bl mca_P256_addmod
  b 8f
 7:
- bl P256_submod
+ bl mca_P256_submod
 8:
  ldr r8,[sp,#96]
  add r8,#32
  stm r8,{r0-r7}
  add sp,#112
  pop {r4-r11,pc}
- .size P256_add_sub_j, .-P256_add_sub_j
- .type P256_verify_last_step, %function
-P256_verify_last_step:
- .global P256_verify_last_step
+ .size mca_P256_add_sub_j, .-mca_P256_add_sub_j
+ .type mca_P256_verify_last_step, %function
+mca_P256_verify_last_step:
+ .global mca_P256_verify_last_step
  push {r0,r1,r4-r11,lr}
  sub sp,#32
  add r1,#64
  ldm r1,{r0-r7}
- bl P256_sqrmod
+ bl mca_P256_sqrmod
  push {r0-r7}
  orrs r0,r1
  orrs r0,r2
@@ -1810,10 +1810,10 @@ P256_verify_last_step:
  ldr r1,[sp,#64]
 2:
  add r0,sp,#32
- bl P256_to_montgomery
+ bl mca_P256_to_montgomery
  add r1,sp,#32
  mov r2,sp
- bl P256_mulmod
+ bl mca_P256_mulmod
  ldr r8,[sp,#68]
  ldm r8!,{r9-r12}
  eors r0,r9
@@ -1829,7 +1829,7 @@ P256_verify_last_step:
  eorseq r7,r12
  mov r0,#1
  beq 1f
- adr r0,P256_order
+ adr r0,mca_P256_order
  ldm r0,{r8-r11}
  ldr r0,[sp,#64]
  cbz r0,0f
@@ -1863,7 +1863,7 @@ P256_verify_last_step:
 1:
  add sp,#72
  pop {r4-r11,pc}
- .size P256_verify_last_step, .-P256_verify_last_step
+ .size mca_P256_verify_last_step, .-mca_P256_verify_last_step
  .type P256_negate_mod_m_if, %function
 P256_negate_mod_m_if:
  push {r4-r8,lr}
@@ -1886,53 +1886,53 @@ P256_negate_mod_m_if:
 1:
  pop {r4-r8,pc}
  .size P256_negate_mod_m_if, .-P256_negate_mod_m_if
- .type P256_negate_mod_n_if, %function
-P256_negate_mod_n_if:
- .global P256_negate_mod_n_if
- movw r3, #:lower16:P256_order
- movt r3, #:upper16:P256_order
+ .type mca_P256_negate_mod_n_if, %function
+mca_P256_negate_mod_n_if:
+ .global mca_P256_negate_mod_n_if
+ movw r3, #:lower16:mca_P256_order
+ movt r3, #:upper16:mca_P256_order
  b P256_negate_mod_m_if
- .size P256_negate_mod_n_if, .-P256_negate_mod_n_if
- .type P256_negate_mod_p_if, %function
-P256_negate_mod_p_if:
- .global P256_negate_mod_p_if
+ .size mca_P256_negate_mod_n_if, .-mca_P256_negate_mod_n_if
+ .type mca_P256_negate_mod_p_if, %function
+mca_P256_negate_mod_p_if:
+ .global mca_P256_negate_mod_p_if
  adr r3,P256_p
  b P256_negate_mod_m_if
- .size P256_negate_mod_p_if, .-P256_negate_mod_p_if
+ .size mca_P256_negate_mod_p_if, .-mca_P256_negate_mod_p_if
 	.ltorg
 	.align 2
 
 @ AAPCS wrappers for Rust calling convention
-	.global emill_p256_mul_mont
-	.global emill_p256_mulmod
-	.set emill_p256_mulmod, emill_p256_mul_mont
+	.global mca_emill_p256_mul_mont
+	.global mca_emill_p256_mulmod
+	.set mca_emill_p256_mulmod, mca_emill_p256_mul_mont
 	.p2align 2
 	.thumb_func
-	.type emill_p256_mul_mont, %function
-emill_p256_mul_mont:
+	.type mca_emill_p256_mul_mont, %function
+mca_emill_p256_mul_mont:
 	push	{r0, r4-r11, lr}
 	p256_mulmod_core 1
 	stm	lr, {r0-r7}
 	pop	{r0, r4-r11, pc}
-	.size	emill_p256_mul_mont, .-emill_p256_mul_mont
+	.size	mca_emill_p256_mul_mont, .-mca_emill_p256_mul_mont
 
-	.global emill_p256_sqr_mont
+	.global mca_emill_p256_sqr_mont
 	.p2align 2
 	.thumb_func
-	.type emill_p256_sqr_mont, %function
-emill_p256_sqr_mont:
+	.type mca_emill_p256_sqr_mont, %function
+mca_emill_p256_sqr_mont:
 	push	{r0, r4-r11, lr}
 	ldm	r1, {r0-r7}
 	p256_sqrmod_core 1
 	stm	lr, {r0-r7}
 	pop	{r0, r4-r11, pc}
-	.size	emill_p256_sqr_mont, .-emill_p256_sqr_mont
+	.size	mca_emill_p256_sqr_mont, .-mca_emill_p256_sqr_mont
 
-	.global emill_p256_add_mod
+	.global mca_emill_p256_add_mod
 	.p2align 2
 	.thumb_func
-	.type emill_p256_add_mod, %function
-emill_p256_add_mod:
+	.type mca_emill_p256_add_mod, %function
+mca_emill_p256_add_mod:
 	push	{r3, r4-r11, lr}
 	mov	lr, r0
 	ldm	r2, {r2-r9}
@@ -1967,13 +1967,13 @@ emill_p256_add_mod:
 	adcs	r7, r9, r10
 	stm	lr, {r0-r7}
 	pop	{r3, r4-r11, pc}
-	.size	emill_p256_add_mod, .-emill_p256_add_mod
+	.size	mca_emill_p256_add_mod, .-mca_emill_p256_add_mod
 
-	.global emill_p256_sub_mod
+	.global mca_emill_p256_sub_mod
 	.p2align 2
 	.thumb_func
-	.type emill_p256_sub_mod, %function
-emill_p256_sub_mod:
+	.type mca_emill_p256_sub_mod, %function
+mca_emill_p256_sub_mod:
 	push	{r3, r4-r11, lr}
 	mov	lr, r0
 	ldm	r1, {r3-r10}
@@ -1998,13 +1998,13 @@ emill_p256_sub_mod:
 	adcs	r7, r10, r11
 	stm	lr, {r0-r7}
 	pop	{r3, r4-r11, pc}
-	.size	emill_p256_sub_mod, .-emill_p256_sub_mod
+	.size	mca_emill_p256_sub_mod, .-mca_emill_p256_sub_mod
 
-	.global emill_p256_modinv_p
+	.global mca_emill_p256_modinv_p
 	.p2align 2
 	.thumb_func
-	.type emill_p256_modinv_p, %function
-emill_p256_modinv_p:
+	.type mca_emill_p256_modinv_p, %function
+mca_emill_p256_modinv_p:
 	push	{r0, r4-r11, lr}
 	ldm	r1, {r0-r7}
 	mov	r8, #0
@@ -2012,41 +2012,41 @@ emill_p256_modinv_p:
 	ldr	lr, [sp]
 	stm	lr, {r0-r7}
 	pop	{r0, r4-r11, pc}
-	.size	emill_p256_modinv_p, .-emill_p256_modinv_p
+	.size	mca_emill_p256_modinv_p, .-mca_emill_p256_modinv_p
 
-	.global emill_p256_sqrmod
+	.global mca_emill_p256_sqrmod
 	.p2align 2
 	.thumb_func
-	.type emill_p256_sqrmod, %function
-emill_p256_sqrmod:
+	.type mca_emill_p256_sqrmod, %function
+mca_emill_p256_sqrmod:
 	push	{r0, r4-r11, lr}
 	ldm	r1, {r0-r7}
-	bl	P256_sqrmod
+	bl	mca_P256_sqrmod
 	ldr	lr, [sp]
 	stm	lr, {r0-r7}
 	pop	{r0, r4-r11, pc}
-	.size	emill_p256_sqrmod, .-emill_p256_sqrmod
+	.size	mca_emill_p256_sqrmod, .-mca_emill_p256_sqrmod
 
-	.global emill_p256_addmod
+	.global mca_emill_p256_addmod
 	.p2align 2
 	.thumb_func
-	.type emill_p256_addmod, %function
-emill_p256_addmod:
+	.type mca_emill_p256_addmod, %function
+mca_emill_p256_addmod:
 	push	{r0, r4-r11, lr}
-	bl	P256_addmod
+	bl	mca_P256_addmod
 	ldr	lr, [sp]
 	stm	lr, {r0-r7}
 	pop	{r0, r4-r11, pc}
-	.size	emill_p256_addmod, .-emill_p256_addmod
+	.size	mca_emill_p256_addmod, .-mca_emill_p256_addmod
 
-	.global emill_p256_submod
+	.global mca_emill_p256_submod
 	.p2align 2
 	.thumb_func
-	.type emill_p256_submod, %function
-emill_p256_submod:
+	.type mca_emill_p256_submod, %function
+mca_emill_p256_submod:
 	push	{r0, r4-r11, lr}
-	bl	P256_submod
+	bl	mca_P256_submod
 	ldr	lr, [sp]
 	stm	lr, {r0-r7}
 	pop	{r0, r4-r11, pc}
-	.size	emill_p256_submod, .-emill_p256_submod
+	.size	mca_emill_p256_submod, .-mca_emill_p256_submod

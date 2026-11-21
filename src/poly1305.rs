@@ -10,6 +10,7 @@ mod asm {
     global_asm!(include_str!("../asm/cortex_m_poly1305.S"), options(raw));
 
     extern "C" {
+        #[link_name = "mca_poly1305_mul_reduce_umaal"]
         pub fn poly1305_mul_reduce_umaal(h: *mut u32, r: *const u32, s: *const u32);
     }
 }

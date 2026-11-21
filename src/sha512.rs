@@ -65,6 +65,7 @@ global_asm!(include_str!("../asm/cortex_m_sha512.S"), options(raw));
 
 #[cfg(all(cortex_m_thumb2, not(feature = "force-portable")))]
 extern "C" {
+    #[link_name = "mca_sha512_block_data_order"]
     fn sha512_block_data_order(state: *mut u64, data: *const u8, num_blocks: usize);
 }
 

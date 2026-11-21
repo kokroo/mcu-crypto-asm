@@ -24,6 +24,7 @@ use panic_semihosting as _;
 
 #[cfg(emill)]
 extern "C" {
+    #[link_name = "mca_emill_p256_mulmod"]
     fn emill_p256_mulmod(out: *mut u32, a: *const u32, b: *const u32);
 }
 

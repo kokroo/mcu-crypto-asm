@@ -471,10 +471,10 @@ double_shiftrows:
 ******************************************************************************/
 @ void aes128_encrypt_ffs(u8* ctext, u8* ctext_bis, const u8* ptext,
 @                   const u8* ptext_bis, const u32* rkey);
-.global aes128_encrypt_ffs
-.type   aes128_encrypt_ffs,%function
+.global mca_aes128_encrypt_ffs
+.type   mca_aes128_encrypt_ffs,%function
 .align 2
-aes128_encrypt_ffs:
+mca_aes128_encrypt_ffs:
     push    {r0-r12,r14}
     sub.w   sp, #56                 // allow space on the stack for tmp var
     ldr.w   r4, [r2]                // load the 1st 128-bit blocks in r4-r7
@@ -543,10 +543,10 @@ aes128_encrypt_ffs:
 ******************************************************************************/
 @ void aes256_encrypt_ffs(u8* ctext, u8* ctext_bis, const u8* ptext,
 @                   const u8* ptext_bis, const u32* rkey);
-.global aes256_encrypt_ffs
-.type   aes256_encrypt_ffs,%function
+.global mca_aes256_encrypt_ffs
+.type   mca_aes256_encrypt_ffs,%function
 .align 2
-aes256_encrypt_ffs:
+mca_aes256_encrypt_ffs:
     push    {r0-r12,r14}
     sub.w   sp, #56                 // allow space on the stack for tmp var
     ldr.w   r4, [r2]                // load the 1st 128-bit blocks in r4-r7
@@ -623,10 +623,10 @@ aes256_encrypt_ffs:
 ******************************************************************************/
 @ void aes128_encrypt_sfs(u8* ctext, u8* ctext_bis, const u8* ptext,
 @                   const u8* ptext_bis, const u32* rkey);
-.global aes128_encrypt_sfs
-.type   aes128_encrypt_sfs,%function
+.global mca_aes128_encrypt_sfs
+.type   mca_aes128_encrypt_sfs,%function
 .align 2
-aes128_encrypt_sfs:
+mca_aes128_encrypt_sfs:
     push    {r0-r12,r14}
     sub.w   sp, #56                 // allow space on the stack for tmp var
     ldr.w   r4, [r2]                // load the 1st 128-bit blocks in r4-r7
@@ -699,10 +699,10 @@ aes128_encrypt_sfs:
 ******************************************************************************/
 @ void aes256_encrypt_sfs(u8* ctext, u8* ctext_bis, const u8* ptext,
 @                   const u8* ptext_bis, const u32* rkey);
-.global aes256_encrypt_sfs
-.type   aes256_encrypt_sfs,%function
+.global mca_aes256_encrypt_sfs
+.type   mca_aes256_encrypt_sfs,%function
 .align 2
-aes256_encrypt_sfs:
+mca_aes256_encrypt_sfs:
     push    {r0-r12,r14}
     sub.w   sp, #56                 // allow space on the stack for tmp var
     ldr.w   r4, [r2]                // load the 1st 128-bit blocks in r4-r7

@@ -650,9 +650,9 @@
 @ void KeccakP1600_StaticInitialize( void )
 @
 .align 8
-.global   KeccakP1600_StaticInitialize
-.type   KeccakP1600_StaticInitialize, %function;
-KeccakP1600_StaticInitialize:
+.global   mca_KeccakP1600_StaticInitialize
+.type   mca_KeccakP1600_StaticInitialize, %function;
+mca_KeccakP1600_StaticInitialize:
     bx      lr
 
 
@@ -661,9 +661,9 @@ KeccakP1600_StaticInitialize:
 @ void KeccakP1600_Initialize(void *state)
 @
 .align 8
-.global   KeccakP1600_Initialize
-.type   KeccakP1600_Initialize, %function;
-KeccakP1600_Initialize:
+.global   mca_KeccakP1600_Initialize
+.type   mca_KeccakP1600_Initialize, %function;
+mca_KeccakP1600_Initialize:
     push    {r4 - r5}
     movs    r1, #0
     movs    r2, #0
@@ -689,9 +689,9 @@ KeccakP1600_Initialize:
 @  void KeccakP1600_AddByte(void *state, unsigned char byte, unsigned int offset)
 @
 .align 8
-.global   KeccakP1600_AddByte
-.type   KeccakP1600_AddByte, %function;
-KeccakP1600_AddByte:
+.global   mca_KeccakP1600_AddByte
+.type   mca_KeccakP1600_AddByte, %function;
+mca_KeccakP1600_AddByte:
     push    {r4 - r7}
     bic     r3, r2, #7                              @ r3 = offset & ~7
     adds    r0, r0, r3                              @ state += r3
@@ -715,9 +715,9 @@ KeccakP1600_AddByte:
 @ void KeccakP1600_AddBytes(void *state, const unsigned char *data, unsigned int offset, unsigned int length)
 @
 .align 8
-.global   KeccakP1600_AddBytes
-.type   KeccakP1600_AddBytes, %function;
-KeccakP1600_AddBytes:
+.global   mca_KeccakP1600_AddBytes
+.type   mca_KeccakP1600_AddBytes, %function;
+mca_KeccakP1600_AddBytes:
     cbz     r3, KeccakP1600_AddBytes_Exit1
     push    {r4 - r8, lr}                           @ then
     bic     r4, r2, #7                              @ offset &= ~7
@@ -817,9 +817,9 @@ __KeccakP1600_AddBytesInLane_Loop:
 @ void KeccakP1600_OverwriteBytes(void *state, const unsigned char *data, unsigned int offset, unsigned int length)
 @
 .align 8
-.global   KeccakP1600_OverwriteBytes
-.type   KeccakP1600_OverwriteBytes, %function;
-KeccakP1600_OverwriteBytes:
+.global   mca_KeccakP1600_OverwriteBytes
+.type   mca_KeccakP1600_OverwriteBytes, %function;
+mca_KeccakP1600_OverwriteBytes:
     cbz     r3, KeccakP1600_OverwriteBytes_Exit1    @ .if length != 0
     push    {r4 - r8, lr}                           @ then
     bic     r4, r2, #7                              @ offset &= ~7
@@ -929,9 +929,9 @@ KeccakP1600_OverwriteBytesInLane_Loop:
 @ void KeccakP1600_OverwriteWithZeroes(void *state, unsigned int byteCount)
 @
 .align 8
-.global   KeccakP1600_OverwriteWithZeroes
-.type   KeccakP1600_OverwriteWithZeroes, %function;
-KeccakP1600_OverwriteWithZeroes:
+.global   mca_KeccakP1600_OverwriteWithZeroes
+.type   mca_KeccakP1600_OverwriteWithZeroes, %function;
+mca_KeccakP1600_OverwriteWithZeroes:
     push    {r4 - r5}
     lsrs    r2, r1, #3
     beq     KeccakP1600_OverwriteWithZeroes_Bytes
@@ -964,9 +964,9 @@ KeccakP1600_OverwriteWithZeroes_Exit:
 @ void KeccakP1600_ExtractBytes(void *state, const unsigned char *data, unsigned int offset, unsigned int length)
 @
 .align 8
-.global   KeccakP1600_ExtractBytes
-.type   KeccakP1600_ExtractBytes, %function;
-KeccakP1600_ExtractBytes:
+.global   mca_KeccakP1600_ExtractBytes
+.type   mca_KeccakP1600_ExtractBytes, %function;
+mca_KeccakP1600_ExtractBytes:
     cbz     r3, KeccakP1600_ExtractBytes_Exit1  @ .if length != 0
     push    {r4 - r8, lr}                           @ then
     bic     r4, r2, #7                              @ offset &= ~7
@@ -1062,9 +1062,9 @@ __KeccakP1600_ExtractBytesInLane_Loop:
 @  void KeccakP1600_ExtractAndAddBytes(void *state, const unsigned char *input, unsigned char *output, unsigned int offset, unsigned int length)
 @
 .align 8
-.global   KeccakP1600_ExtractAndAddBytes
-.type   KeccakP1600_ExtractAndAddBytes, %function;
-KeccakP1600_ExtractAndAddBytes:
+.global   mca_KeccakP1600_ExtractAndAddBytes
+.type   mca_KeccakP1600_ExtractAndAddBytes, %function;
+mca_KeccakP1600_ExtractAndAddBytes:
     push    {r4 - r10, lr}
     mov     r9, r2
     mov     r2, r3
@@ -1216,9 +1216,9 @@ __KeccakP1600_ExtractAndAddBytesInLane_Loop:
 @  void KeccakP1600_Permute_Nrounds(void *state, unsigned int nrounds)
 @
 .align 8
-.global   KeccakP1600_Permute_Nrounds
-.type   KeccakP1600_Permute_Nrounds, %function;
-KeccakP1600_Permute_Nrounds:
+.global   mca_KeccakP1600_Permute_Nrounds
+.type   mca_KeccakP1600_Permute_Nrounds, %function;
+mca_KeccakP1600_Permute_Nrounds:
     lsls    r3, r1, #30
     bne     KeccakP1600_Permute_NroundsNotMultiple4
     lsls    r2, r1, #3
@@ -1269,9 +1269,9 @@ KeccakP1600_Permute_Nrounds2Mod4:
 @  void KeccakP1600_Permute_12rounds( void *state )
 @
 .align 8
-.global   KeccakP1600_Permute_12rounds
-.type   KeccakP1600_Permute_12rounds, %function;
-KeccakP1600_Permute_12rounds:
+.global   mca_KeccakP1600_Permute_12rounds
+.type   mca_KeccakP1600_Permute_12rounds, %function;
+mca_KeccakP1600_Permute_12rounds:
     adr     r1, KeccakP1600_Permute_RoundConstants12
     b       KeccakP1600_Permute
 
@@ -1281,9 +1281,9 @@ KeccakP1600_Permute_12rounds:
 @  void KeccakP1600_Permute_24rounds( void *state )
 @
 .align 8
-.global   KeccakP1600_Permute_24rounds
-.type   KeccakP1600_Permute_24rounds, %function;
-KeccakP1600_Permute_24rounds:
+.global   mca_KeccakP1600_Permute_24rounds
+.type   mca_KeccakP1600_Permute_24rounds, %function;
+mca_KeccakP1600_Permute_24rounds:
     adr     r1, KeccakP1600_Permute_RoundConstants24
     b       KeccakP1600_Permute
 

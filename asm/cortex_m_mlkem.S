@@ -153,10 +153,10 @@
 .endm
 
 .thumb_func
-.global ntt_fast
-.type ntt_fast, %function
+.global mca_ntt_fast
+.type mca_ntt_fast, %function
 .align 2
-ntt_fast:
+mca_ntt_fast:
 	push {r4-r11, r14}
 	vpush {s16-s25}
 	poly         .req r0
@@ -485,10 +485,10 @@ ntt_fast:
 .endm
 # input coefficients < 0.5q
 .thumb_func
-.global invntt_fast
-.type invntt_fast, %function
+.global mca_invntt_fast
+.type mca_invntt_fast, %function
 .align 2
-invntt_fast:
+mca_invntt_fast:
 	push {r4-r11, r14}
 	vpush {s16-s23}
 	poly         .req r0
@@ -726,10 +726,10 @@ invntt_fast:
 .thumb
 
 .thumb_func
-.global asm_barrett_reduce
-.type asm_barrett_reduce,%function
+.global mca_asm_barrett_reduce
+.type mca_asm_barrett_reduce,%function
 .align 2
-asm_barrett_reduce:
+mca_asm_barrett_reduce:
 	push    {r4-r11, r14}
 
 	poly        .req r0
@@ -786,10 +786,10 @@ asm_barrett_reduce:
 	pop     {r4-r11, pc}
 
 .thumb_func
-.global asm_fromplant
-.type asm_fromplant,%function
+.global mca_asm_fromplant
+.type mca_asm_fromplant,%function
 .align 2
-asm_fromplant:
+mca_asm_fromplant:
 	push    {r4-r11, r14}
 
 	poly        .req r0
@@ -854,9 +854,9 @@ asm_fromplant:
 
 .align 2
 .thumb_func
-.global pointwise_sub
-.type pointwise_sub, %function
-pointwise_sub:
+.global mca_pointwise_sub
+.type mca_pointwise_sub, %function
+mca_pointwise_sub:
   push {r4-r11, lr}
 
   movw r14, #25
@@ -884,9 +884,9 @@ pointwise_sub:
 
 .align 2
 .thumb_func
-.global pointwise_add
-.type pointwise_add, %function
-pointwise_add:
+.global mca_pointwise_add
+.type mca_pointwise_add, %function
+mca_pointwise_add:
   push {r4-r11, lr}
 
   movw r14, #25
@@ -918,10 +918,10 @@ pointwise_add:
 
 // void basemul_asm_opt_16_32(int32_t *, const int16_t *, const int16_t *, const int16_t *)
 .thumb_func
-.global basemul_asm_opt_16_32
-.type basemul_asm_opt_16_32, %function
+.global mca_basemul_asm_opt_16_32
+.type mca_basemul_asm_opt_16_32, %function
 .align 2
-basemul_asm_opt_16_32:
+mca_basemul_asm_opt_16_32:
   push {r4-r11, lr}
   
   rptr_tmp  .req r0
@@ -989,10 +989,10 @@ basemul_asm_opt_16_32:
 
 // void basemul_asm_acc_opt_32_32(int32_t *, const int16_t *, const int16_t *, const int16_t *)
 .thumb_func
-.global basemul_asm_acc_opt_32_32
-.type basemul_asm_acc_opt_32_32, %function
+.global mca_basemul_asm_acc_opt_32_32
+.type mca_basemul_asm_acc_opt_32_32, %function
 .align 2
-basemul_asm_acc_opt_32_32:
+mca_basemul_asm_acc_opt_32_32:
   push {r4-r11, lr}
 
   rptr_tmp  .req r0
@@ -1066,10 +1066,10 @@ basemul_asm_acc_opt_32_32:
 
 // void basemul_asm_acc_opt_32_16(int16_t *, const int16_t *, const int16_t *, const int16_t *, const int32_t *)
 .thumb_func
-.global basemul_asm_acc_opt_32_16
-.type basemul_asm_acc_opt_32_16, %function
+.global mca_basemul_asm_acc_opt_32_16
+.type mca_basemul_asm_acc_opt_32_16, %function
 .align 2
-basemul_asm_acc_opt_32_16:
+mca_basemul_asm_acc_opt_32_16:
   push {r4-r11, lr}
 
   rptr      .req r0
@@ -1151,10 +1151,10 @@ basemul_asm_acc_opt_32_16:
 
 // void basemul_asm(int16_t *r, const int16_t *a, const int16_t *b, const int32_t *zetas)
 .thumb_func
-.global basemul_asm
-.type basemul_asm, %function
+.global mca_basemul_asm
+.type mca_basemul_asm, %function
 .align 2
-basemul_asm:
+mca_basemul_asm:
 	push {r4-r11, lr}
 
 	rptr    .req r0
@@ -1244,10 +1244,10 @@ basemul_asm:
 
 // void basemul_asm_acc(int16_t *r, const int16_t *a, const int16_t *b, const int32_t *zetas)
 .thumb_func
-.global basemul_asm_acc
-.type basemul_asm_acc, %function
+.global mca_basemul_asm_acc
+.type mca_basemul_asm_acc, %function
 .align 2
-basemul_asm_acc:
+mca_basemul_asm_acc:
 	push {r4-r11, lr}
 
 	rptr    .req r0

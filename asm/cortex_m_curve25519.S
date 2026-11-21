@@ -34,9 +34,9 @@
 
 // in: *r0 = result, *r1 = scalar, *r2 = basepoint (all pointers may be unaligned)
 // cycles: 548 873
-	.type curve25519_scalarmult, %function
-curve25519_scalarmult:
-	.global curve25519_scalarmult
+	.type mca_curve25519_scalarmult, %function
+mca_curve25519_scalarmult:
+	.global mca_curve25519_scalarmult
 	
 	// stack layout: xp zp xq zq x0  bitpos lastbit scalar result_ptr r4-r11,lr
 	//               0  32 64 96 128 160    164     168    200        204
@@ -46,7 +46,7 @@ curve25519_scalarmult:
 	//frame address sp,40
 	
 	mov r10,r2
-	bl loadm
+	bl mca_loadm
 	
 	and r0,r0,#0xfffffff8
 	//and r7,r7,#0x7fffffff not needed since we don't inspect the msb anyway
@@ -59,7 +59,7 @@ curve25519_scalarmult:
 	
 	//ldm r1,{r0-r7}
 	mov r1,r10
-	bl loadm
+	bl mca_loadm
 	
 	and r7,r7,#0x7fffffff
 	push {r0-r7}
@@ -103,39 +103,39 @@ curve25519_scalarmult:
 	mov r0,sp
 	add r1,sp,#64
 	mov r2,#4
-	bl cswap
+	bl mca_cswap
 
 	// 40*4 - 2 = 158 cycles
 	
 	mov r8,sp
 	add r9,sp,#32
-	bl fe25519_add
+	bl mca_fe25519_add
 	push {r0-r7}
 	//frame address sp,272
 	
-	bl fe25519_sqr
+	bl mca_fe25519_sqr
 	push {r0-r7}
 	//frame address sp,304
 	
 	add r8,sp,#64
 	add r9,sp,#96
-	bl fe25519_sub
+	bl mca_fe25519_sub
 	push {r0-r7}
 	//frame address sp,336
 	
-	bl fe25519_sqr
+	bl mca_fe25519_sqr
 	push {r0-r7}
 	//frame address sp,368
 	
 	mov r1,sp
 	add r2,sp,#64
-	bl fe25519_mul
+	bl mca_fe25519_mul
 	add r8,sp,#128
 	stm r8,{r0-r7}
 	
 	add r8,sp,#64
 	mov r9,sp
-	bl fe25519_sub
+	bl mca_fe25519_sub
 	add r8,sp,#64
 	stm r8,{r0-r7}
 	
@@ -174,50 +174,50 @@ curve25519_scalarmult:
 	
 	mov r1,sp
 	add r2,sp,#64
-	bl fe25519_mul
+	bl mca_fe25519_mul
 	add r8,sp,#160
 	stm r8,{r0-r7}
 	
 	add r8,sp,#192
 	add r9,sp,#224
-	bl fe25519_add
+	bl mca_fe25519_add
 	stm sp,{r0-r7}
 	
 	mov r1,sp
 	add r2,sp,#32
-	bl fe25519_mul
+	bl mca_fe25519_mul
 	add r8,sp,#32
 	stm r8,{r0-r7}
 	
 	add r8,sp,#192
 	add r9,sp,#224
-	bl fe25519_sub
+	bl mca_fe25519_sub
 	stm sp,{r0-r7}
 	
 	mov r1,sp
 	add r2,sp,#96
-	bl fe25519_mul
+	bl mca_fe25519_mul
 	stm sp,{r0-r7}
 	
 	mov r8,sp
 	add r9,sp,#32
-	bl fe25519_add
+	bl mca_fe25519_add
 	
-	bl fe25519_sqr
+	bl mca_fe25519_sqr
 	
 	add r8,sp,#192
 	stm r8,{r0-r7}
 	
 	mov r8,sp
 	add r9,sp,#32
-	bl fe25519_sub
+	bl mca_fe25519_sub
 	
-	bl fe25519_sqr
+	bl mca_fe25519_sqr
 	stm sp,{r0-r7}
 	
 	mov r1,sp
 	add r2,sp,#256
-	bl fe25519_mul
+	bl mca_fe25519_mul
 	add r8,sp,#224
 	stm r8,{r0-r7}
 	
@@ -234,17 +234,17 @@ curve25519_scalarmult:
 
 	// now we must invert zp
 	add r1,sp,#32
-	bl fe25519_inv
+	bl mca_fe25519_inv
 	push {r0-r7}
 	
 	mov r1,sp
 	add r2,sp,#32
-	bl fe25519_mul
+	bl mca_fe25519_mul
 	
 	// now final reduce
-	bl fe25519_reduce
+	bl mca_fe25519_reduce
 	ldr r8,[sp,#232]
-	bl storem
+	bl mca_storem
 
 	add sp,sp,#236
 	//frame address sp,36
@@ -254,15 +254,15 @@ curve25519_scalarmult:
 	// 234 cycles after inversion
 	// in total for whole function 548 873 cycles
 	
-	.size curve25519_scalarmult, .-curve25519_scalarmult
+	.size mca_curve25519_scalarmult, .-mca_curve25519_scalarmult
 
 
 
 // conditionally swap A and B in constant time.
 // in: *r0 = A, *r1 = B, *r2 = len/16, r3 = whether to swap
-	.type cswap, %function
-cswap:
-	.global cswap
+	.type mca_cswap, %function
+mca_cswap:
+	.global mca_cswap
 
 	// convert mask from 0/1 to 0/0xFFFF_FFFF
 	rsbs r3, r3, #0
@@ -297,4 +297,4 @@ cswap:
 	subs r2,#1
 	bne 1b
 	bx lr
-	.size cswap, .-cswap
+	.size mca_cswap, .-mca_cswap

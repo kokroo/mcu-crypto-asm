@@ -48,9 +48,9 @@
 // clobbers all other registers
 // requires a,b to be reduced
 // cycles: 45
-	.type fe25519_eq, %function
-fe25519_eq:
-	.global fe25519_eq
+	.type mca_fe25519_eq, %function
+mca_fe25519_eq:
+	.global mca_fe25519_eq
 	ldm r8!, {r9-r12}
 	eor r0, r0, r9
 	eor r1, r1, r10
@@ -71,15 +71,15 @@ fe25519_eq:
 	cmp r0, #0
 	bx lr
 	
-	.size fe25519_eq, .-fe25519_eq
+	.size mca_fe25519_eq, .-mca_fe25519_eq
 
 // input: *r8=a, *r9=b
 // output: r0-r7
 // clobbers all other registers
 // cycles: 45
-	.type fe25519_add, %function
-fe25519_add:
-	.global fe25519_add
+	.type mca_fe25519_add, %function
+mca_fe25519_add:
+	.global mca_fe25519_add
 	ldr r0,[r8,#28]
 	ldr r4,[r9,#28]
 	adds r0,r0,r4
@@ -106,15 +106,15 @@ fe25519_add:
 	add r7,r7,r11
 	bx lr
 	
-	.size fe25519_add, .-fe25519_add
+	.size mca_fe25519_add, .-mca_fe25519_add
 
 // input: *r8=a, *r9=b
 // output: r0-r7
 // clobbers all other registers
 // cycles: 46
-	.type fe25519_sub, %function
-fe25519_sub:
-	.global fe25519_sub
+	.type mca_fe25519_sub, %function
+mca_fe25519_sub:
+	.global mca_fe25519_sub
 	
 	ldm r8,{r0-r7}
 	ldm r9!,{r8,r10-r12}
@@ -156,15 +156,15 @@ fe25519_sub:
 	
 	bx lr
 	
-	.size fe25519_sub, .-fe25519_sub
+	.size mca_fe25519_sub, .-mca_fe25519_sub
 
 
 // input: r0-r7
 // output: r0-r7
 // clobbers all other registers
-	.type fe25519_neg, %function
-fe25519_neg:
-	.global fe25519_neg
+	.type mca_fe25519_neg, %function
+mca_fe25519_neg:
+	.global mca_fe25519_neg
 	mov r8, #-1
 	mov r9, #-38
 	subs r0,r9,r0
@@ -183,15 +183,15 @@ fe25519_neg:
 	
 	bx lr
 	
-	.size fe25519_neg, .-fe25519_neg
+	.size mca_fe25519_neg, .-mca_fe25519_neg
 
 // input: *r1=a, *r2=b
 // output: r0-r7
 // clobbers all other registers
 // cycles: 173
-	.type fe25519_mul, %function
-fe25519_mul:
-	.global fe25519_mul
+	.type mca_fe25519_mul, %function
+mca_fe25519_mul:
+	.global mca_fe25519_mul
 	push {r2,lr}
 	//frame push {lr}
 	//frame address sp,8
@@ -369,14 +369,14 @@ fe25519_mul:
 	//frame address sp,4
 	pop {pc}
 	
-	.size fe25519_mul, .-fe25519_mul
+	.size mca_fe25519_mul, .-mca_fe25519_mul
 
 // input/result in (r0-r7)
 // clobbers all other registers
 // cycles: 115
-	.type fe25519_sqr, %function
-fe25519_sqr:
-	.global fe25519_sqr
+	.type mca_fe25519_sqr, %function
+mca_fe25519_sqr:
+	.global mca_fe25519_sqr
 	push {lr}
 	//frame push {lr}
 	sub sp,#20
@@ -577,19 +577,19 @@ fe25519_sqr:
 	
 	pop {pc}
 	
-	.size fe25519_sqr, .-fe25519_sqr
+	.size mca_fe25519_sqr, .-mca_fe25519_sqr
 
 // in: r0-r7, count: r8
 // out: r0-r7 + sets result also to top of stack
 // clobbers all other registers
 // cycles: 19 + 123*n
-	.type fe25519_sqr_many, %function
-fe25519_sqr_many:
-	.global fe25519_sqr_many
+	.type mca_fe25519_sqr_many, %function
+mca_fe25519_sqr_many:
+	.global mca_fe25519_sqr_many
 	push {r8,lr}
 	//frame push {r8,lr}
 0:
-	bl fe25519_sqr
+	bl mca_fe25519_sqr
 	
 	ldr r8,[sp,#0]
 	subs r8,r8,#1
@@ -601,28 +601,28 @@ fe25519_sqr_many:
 	add r8,sp,#4
 	stm r8,{r0-r7}
 	pop {pc}
-	.size fe25519_sqr_many, .-fe25519_sqr_many
+	.size mca_fe25519_sqr_many, .-mca_fe25519_sqr_many
 
 // in: *r1
 // out: r0-r7
 // clobbers all other registers
-	.type fe25519_inv, %function
-fe25519_inv:
-	.global fe25519_inv
+	.type mca_fe25519_inv, %function
+mca_fe25519_inv:
+	.global mca_fe25519_inv
 
 	push {r1, lr}
 
 	// current stack: &z
-	bl fe25519_pow_start
+	bl mca_fe25519_pow_start
 	// current stack: _ z^(2^50 - 2^0) z^11 _ &z
 
 	movs r8,#5
-	bl fe25519_sqr_many // 634 cycles
+	bl mca_fe25519_sqr_many // 634 cycles
 	//z^(2^255 - 2^5)
 	
 	mov r1,sp
 	add r2,sp,#64
-	bl fe25519_mul
+	bl mca_fe25519_mul
 	//z^(2^255 - 21)
 	
 	// 19661 for second half of inversion
@@ -632,49 +632,49 @@ fe25519_inv:
 
 	add sp,sp,#104
     pop {pc}
-	.size fe25519_inv, .-fe25519_inv
+	.size mca_fe25519_inv, .-mca_fe25519_inv
 
 
 // in: *r1
 // out: r0-r7
 // clobbers all other registers
-	.type fe25519_pow_start, %function
-fe25519_pow_start:
-	.global fe25519_pow_start
+	.type mca_fe25519_pow_start, %function
+mca_fe25519_pow_start:
+	.global mca_fe25519_pow_start
 	push {lr}
 
 	ldm r1,{r0-r7}
-	bl fe25519_sqr
+	bl mca_fe25519_sqr
 	push {r0-r7}
 	// current stack: z^2 lr &z
 	
-	bl fe25519_sqr
-	bl fe25519_sqr
+	bl mca_fe25519_sqr
+	bl mca_fe25519_sqr
 	push {r0-r7}
 	// current stack: z^8 z^2 lr &z
 	
 	ldr r1,[sp,#68]
 	mov r2,sp
-	bl fe25519_mul
+	bl mca_fe25519_mul
 	stm sp,{r0-r7}
 
 	// current stack: z^9 z^2 lr &z
 	
 	mov r1,sp
 	add r2,sp,#32
-	bl fe25519_mul
+	bl mca_fe25519_mul
 	add r8,sp,#32
 	stm r8,{r0-r7}
 	
 	// current stack: z^9 z^11 lr &z
 	
-	bl fe25519_sqr
+	bl mca_fe25519_sqr
 	push {r0-r7}
 	// current stack: z^22 z^9 z^11 lr &z
 	
 	mov r1,sp
 	add r2,sp,#32
-	bl fe25519_mul
+	bl mca_fe25519_mul
 	add r8,sp,#32
 	stm r8,{r0-r7}
 	
@@ -682,23 +682,23 @@ fe25519_pow_start:
 	
 	mov r8,#5
 	// 1052 cycles
-	bl fe25519_sqr_many // 634 cycles
+	bl mca_fe25519_sqr_many // 634 cycles
 	
 	mov r1,sp
 	add r2,sp,#32
-	bl fe25519_mul
+	bl mca_fe25519_mul
 	add r8,sp,#32
 	stm r8,{r0-r7}
 	
 	// current stack: _ z^(2^10 - 2^0) z^11 lr &z
 	
 	movs r8,#10
-	bl fe25519_sqr_many // 1249 cycles
+	bl mca_fe25519_sqr_many // 1249 cycles
 	//z^(2^20 - 2^10)
 	
 	mov r1,sp
 	add r2,sp,#32
-	bl fe25519_mul
+	bl mca_fe25519_mul
 	stm sp,{r0-r7}
 	//z^(2^20 - 2^0)
 	
@@ -707,35 +707,35 @@ fe25519_pow_start:
 	movs r8,#20
 	sub sp,sp,#32
 	//frame address sp,368
-	bl fe25519_sqr_many // 2479 cycles
+	bl mca_fe25519_sqr_many // 2479 cycles
 	//z^(2^40 - 2^20)
 	
 	mov r1,sp
 	add r2,sp,#32
-	bl fe25519_mul
+	bl mca_fe25519_mul
 	add sp,sp,#32
 	//frame address sp,336
 	//z^(2^40 - 2^0)
 	
 	movs r8,#10
-	bl fe25519_sqr_many // 1249 cycles
+	bl mca_fe25519_sqr_many // 1249 cycles
 	//z^(2^50 - 2^10)
 	
 	mov r1,sp
 	add r2,sp,#32
-	bl fe25519_mul
+	bl mca_fe25519_mul
 	add r8,sp,#32
 	stm r8,{r0-r7}
 	
 	// current stack: _ z^(2^50 - 2^0) z^11 lr &z
 	
 	movs r8,#50
-	bl fe25519_sqr_many // 6169 cycles
+	bl mca_fe25519_sqr_many // 6169 cycles
 	//z^(2^100 - 2^50)
 	
 	mov r1,sp
 	add r2,sp,#32
-	bl fe25519_mul
+	bl mca_fe25519_mul
 	stm sp,{r0-r7}
 	
 	// 13751 cycles so far for inversion
@@ -745,12 +745,12 @@ fe25519_pow_start:
 	movs r8,#100
 	sub sp,sp,#32
 	//frame address sp,368
-	bl fe25519_sqr_many // 12319 cycles
+	bl mca_fe25519_sqr_many // 12319 cycles
 	//z^(2^200 - 2^100)
 	
 	mov r1,sp
 	add r2,sp,#32
-	bl fe25519_mul
+	bl mca_fe25519_mul
 	add sp,sp,#32
 	//frame address sp,336
 	//z^(2^200 - 2^0)
@@ -758,52 +758,52 @@ fe25519_pow_start:
 	// current stack: _ z^(2^50 - 2^0) z^11 lr &z
 	
 	movs r8,#50
-	bl fe25519_sqr_many // 6169 cycles
+	bl mca_fe25519_sqr_many // 6169 cycles
 	//z^(2^250 - 2^50)
 	
 	mov r1,sp
 	add r2,sp,#32
-	bl fe25519_mul
+	bl mca_fe25519_mul
 	//z^(2^250 - 2^0)
 
 	ldr pc, [sp, #96]
 
-	.size fe25519_pow_start, .-fe25519_pow_start
-	.global fe25519_pow_start
+	.size mca_fe25519_pow_start, .-mca_fe25519_pow_start
+	.global mca_fe25519_pow_start
 
 
 // in: *r1
 // out: r0-r7
-	.type fe25519_pow2523, %function
-fe25519_pow2523:
-	.global fe25519_pow2523
+	.type mca_fe25519_pow2523, %function
+mca_fe25519_pow2523:
+	.global mca_fe25519_pow2523
 	push {r1, lr}
 
 	// current stack: &z
-	bl fe25519_pow_start
+	bl mca_fe25519_pow_start
 	// current stack: _ z^(2^50 - 2^0) z^11 _ &z
 
-	bl fe25519_sqr
-	bl fe25519_sqr
+	bl mca_fe25519_sqr
+	bl mca_fe25519_sqr
 	stm sp,{r0-r7}
 	//z^(2^252 - 4)
 
 	mov r1, sp
 	ldr r2,[sp,#100]
-	bl fe25519_mul
+	bl mca_fe25519_mul
 	//z^(2^252 - 3)
 
 	add sp,sp,#104
     pop {pc}
-	.size fe25519_pow2523, .-fe25519_pow2523
+	.size mca_fe25519_pow2523, .-mca_fe25519_pow2523
 
 
 // in: r0-r7
 // out: r0-r7
 // in: *r0 = result, *r1 = input (all pointers may be unaligned)
-	.type fe25519_reduce, %function
-fe25519_reduce:
-	.global fe25519_reduce
+	.type mca_fe25519_reduce, %function
+mca_fe25519_reduce:
+	.global mca_fe25519_reduce
 	lsr r8,r7,#31
 	mov r9,#19
 	mul r8,r8,r9
@@ -841,15 +841,15 @@ fe25519_reduce:
 	mov r0, r8
 	mov r1, r9
 	bx lr
-	.size fe25519_reduce, .-fe25519_reduce
+	.size mca_fe25519_reduce, .-mca_fe25519_reduce
 
 // This kind of load supports unaligned access
 // in: *r1
 // out: r0-r7
 // cycles: 22
-	.type loadm, %function
-	.global loadm
-loadm:
+	.type mca_loadm, %function
+	.global mca_loadm
+mca_loadm:
 	ldr r0,[r1,#0]
 	ldr r2,[r1,#8]
 	ldr r3,[r1,#12]
@@ -859,15 +859,15 @@ loadm:
 	ldr r7,[r1,#28]
 	ldr r1,[r1,#4]
 	bx lr
-	.size loadm, .-loadm
+	.size mca_loadm, .-mca_loadm
 
 // This kind of store supports unaligned access
 // in: r0-r7
 // out: *r8
 // cycles: 22
-	.type storem, %function
-	.global storem
-storem:
+	.type mca_storem, %function
+	.global mca_storem
+mca_storem:
 	str r0,[r8,#0]
 	str r1,[r8,#4]
 	str r2,[r8,#8]
@@ -877,4 +877,4 @@ storem:
 	str r6,[r8,#24]
 	str r7,[r8,#28]
 	bx lr
-	.size storem, .-storem
+	.size mca_storem, .-mca_storem

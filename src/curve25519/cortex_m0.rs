@@ -10,7 +10,9 @@ global_asm!(
 );
 
 extern "C" {
+    #[link_name = "mca_curve25519_scalarmult_cm0"]
     pub fn curve25519_scalarmult_cm0(result: *mut u8, scalar: *const u8, point: *const u8);
+    #[link_name = "mca_x25519"]
     pub fn x25519(out: *mut u8, point: *const u8, scalar: *const u8);
 }
 

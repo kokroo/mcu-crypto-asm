@@ -21,13 +21,21 @@ global_asm!(include_str!("../asm/cortex_m_mldsa.S"), options(raw));
 
 #[cfg(all(nistp_asm_cm4, not(feature = "force-portable")))]
 extern "C" {
+    #[link_name = "mca_pqcrystals_dilithium_ntt"]
     fn pqcrystals_dilithium_ntt(p: *mut i32);
+    #[link_name = "mca_pqcrystals_dilithium_invntt_tomont"]
     fn pqcrystals_dilithium_invntt_tomont(p: *mut i32);
+    #[link_name = "mca_pqcrystals_dilithium_asm_pointwise_montgomery"]
     fn pqcrystals_dilithium_asm_pointwise_montgomery(c: *mut i32, a: *const i32, b: *const i32);
+    #[link_name = "mca_pqcrystals_dilithium_asm_pointwise_acc_montgomery"]
     fn pqcrystals_dilithium_asm_pointwise_acc_montgomery(c: *mut i32, a: *const i32, b: *const i32);
+    #[link_name = "mca_pqcrystals_dilithium_asm_reduce32"]
     fn pqcrystals_dilithium_asm_reduce32(a: *mut i32);
+    #[link_name = "mca_pqcrystals_dilithium_asm_caddq"]
     fn pqcrystals_dilithium_asm_caddq(a: *mut i32);
+    #[link_name = "mca_pqcrystals_dilithium_poly_add"]
     fn pqcrystals_dilithium_poly_add(c: *mut i32, a: *const i32, b: *const i32);
+    #[link_name = "mca_pqcrystals_dilithium_poly_sub"]
     fn pqcrystals_dilithium_poly_sub(c: *mut i32, a: *const i32, b: *const i32);
 }
 
