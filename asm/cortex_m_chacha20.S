@@ -9,7 +9,8 @@
 
 	.syntax unified
 	.thumb
-	.text
+	.section .text.mca.cortex_m_chacha20,"ax",%progbits
+	.section .text.mca.cortex_m_chacha20.mca_chacha20_block_cortex_m,"ax",%progbits
 	.align 2
 
 @ void chacha20_block_cortex_m(uint32_t out[16], const uint32_t state[16]);

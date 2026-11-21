@@ -20,6 +20,7 @@
 * Macro to compute the SWAPMOVE technique: swap the bits in 'in1' masked by 'm'
 * by the bits in 'in0' masked by 'm << n' and put the results in 'out0', 'out1'
 ******************************************************************************/
+	.section .text.mca.cortex_m_aes_encrypt,"ax",%progbits
 .macro swpmv out0, out1, in0, in1, m, n, tmp
     eor     \tmp, \in1, \in0, lsr \n
     and     \tmp, \m
@@ -460,6 +461,7 @@ double_shiftrows:
     swpmv   r8, r8, r8, r8, r10, #4, r12
     swpmv   r11, r11, r11, r11, r10, #4, r12
     bx      lr
+	.section .text.mca.cortex_m_aes_encrypt.mca_aes128_encrypt_ffs,"ax",%progbits
 
 /******************************************************************************
 * Fully-fixsliced implementation of AES-128.
@@ -532,6 +534,7 @@ mca_aes128_encrypt_ffs:
     str     r11,[r1, #12]
     pop     {r2-r12, r14}           // restore context
     bx      lr
+	.section .text.mca.cortex_m_aes_encrypt.mca_aes256_encrypt_ffs,"ax",%progbits
 
 /******************************************************************************
 * Fully-fixsliced implementation of AES-256.
@@ -612,6 +615,7 @@ mca_aes256_encrypt_ffs:
     str     r11,[r1, #12]
     pop     {r2-r12, r14}           // restore context
     bx      lr
+	.section .text.mca.cortex_m_aes_encrypt.mca_aes128_encrypt_sfs,"ax",%progbits
 
 /******************************************************************************
 * Semi-fixsliced implementation of AES-128.
@@ -688,6 +692,7 @@ mca_aes128_encrypt_sfs:
     str     r11,[r1, #12]
     pop     {r2-r12, r14}           // restore context
     bx      lr
+	.section .text.mca.cortex_m_aes_encrypt.mca_aes256_encrypt_sfs,"ax",%progbits
 
 /******************************************************************************
 * Semi-fixsliced implementation of AES-256.

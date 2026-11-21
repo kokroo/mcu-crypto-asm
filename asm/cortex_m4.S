@@ -12,12 +12,13 @@
 	.thumb
 	.arch armv7e-m
 	.fpu fpv4-sp-d16
-	.text
+	.section .text.mca.cortex_m4,"ax",%progbits
 
 
 @ void nistp_mul_mont_8(uint32_t out[8], const uint32_t a[8],
 @                const uint32_t b[8], const uint32_t p[8]);
 @ out = a * b * R^-1 mod p,  R = 2^256.  FIOS with VFP registers.
+	.section .text.mca.cortex_m4.mca_nistp_mul_mont_8,"ax",%progbits
 	.globl	mca_nistp_mul_mont_8
 	.p2align 2
 	.thumb_func
@@ -412,6 +413,7 @@ mca_nistp_mul_mont_8:
 
 @ void nistp_sqr_mont_8(uint32_t out[8], const uint32_t a[8], const uint32_t p[8]);
 @ out = a^2 * R^-1 mod p,  R = 2^256.  FIOS squaring with VFP registers.
+	.section .text.mca.cortex_m4.mca_nistp_sqr_mont_8,"ax",%progbits
 	.globl	mca_nistp_sqr_mont_8
 	.p2align 2
 	.thumb_func
@@ -807,6 +809,7 @@ mca_nistp_sqr_mont_8:
 @ void nistp_add_mod_8(uint32_t out[8], const uint32_t a[8],
 @                const uint32_t b[8], const uint32_t p[8]);
 @ out = a + b mod p.
+	.section .text.mca.cortex_m4.mca_nistp_add_mod_8,"ax",%progbits
 	.globl	mca_nistp_add_mod_8
 	.p2align 2
 	.thumb_func
@@ -876,6 +879,7 @@ mca_nistp_add_mod_8:
 @ void nistp_sub_mod_8(uint32_t out[8], const uint32_t a[8],
 @                const uint32_t b[8], const uint32_t p[8]);
 @ out = a - b mod p.
+	.section .text.mca.cortex_m4.mca_nistp_sub_mod_8,"ax",%progbits
 	.globl	mca_nistp_sub_mod_8
 	.p2align 2
 	.thumb_func
@@ -930,6 +934,7 @@ mca_nistp_sub_mod_8:
 @ void nistp_mul_mont_12(uint32_t out[12], const uint32_t a[12],
 @                         const uint32_t b[12], const uint32_t p[12]);
 @ Circular-buffer Montgomery multiplication for NIST P-384 on Cortex-M4.
+	.section .text.mca.cortex_m4.mca_nistp_mul_mont_12,"ax",%progbits
 	.globl	mca_nistp_mul_mont_12
 	.p2align 2
 	.thumb_func
@@ -1622,6 +1627,7 @@ mca_nistp_mul_mont_12:
 
 @ void nistp_sqr_mont_12(uint32_t out[12], const uint32_t a[12], const uint32_t p[12]);
 @ Circular-buffer Montgomery squaring for NIST P-384 on Cortex-M4.
+	.section .text.mca.cortex_m4.mca_nistp_sqr_mont_12,"ax",%progbits
 	.globl	mca_nistp_sqr_mont_12
 	.p2align 2
 	.thumb_func
@@ -2315,6 +2321,7 @@ mca_nistp_sqr_mont_12:
 @ void nistp_add_mod_12(uint32_t out[12], const uint32_t a[12],
 @                const uint32_t b[12], const uint32_t p[12]);
 @ out = a + b mod p.
+	.section .text.mca.cortex_m4.mca_nistp_add_mod_12,"ax",%progbits
 	.globl	mca_nistp_add_mod_12
 	.p2align 2
 	.thumb_func
@@ -2408,6 +2415,7 @@ mca_nistp_add_mod_12:
 @ void nistp_sub_mod_12(uint32_t out[12], const uint32_t a[12],
 @                const uint32_t b[12], const uint32_t p[12]);
 @ out = a - b mod p.
+	.section .text.mca.cortex_m4.mca_nistp_sub_mod_12,"ax",%progbits
 	.globl	mca_nistp_sub_mod_12
 	.p2align 2
 	.thumb_func
@@ -2479,6 +2487,7 @@ mca_nistp_sub_mod_12:
 
 @ void nistp_div2_12(uint32_t out[12], const uint32_t a[12]);
 @ out = a / 2 mod p_384. Constant time. In-place safe (out == a is allowed).
+	.section .text.mca.cortex_m4.mca_nistp_div2_12,"ax",%progbits
 	.globl	mca_nistp_div2_12
 	.p2align 2
 	.thumb_func

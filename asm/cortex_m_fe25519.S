@@ -40,7 +40,8 @@
 // assuming no wait states), and no conditional branches or memory access
 // pattern depend on secret data.
 
-	.text
+	.section .text.mca.cortex_m_fe25519,"ax",%progbits
+	.section .text.mca.cortex_m_fe25519.mca_fe25519_eq,"ax",%progbits
 	.align 2
 
 // input: r0-r7=a, *r8=b
@@ -72,6 +73,7 @@ mca_fe25519_eq:
 	bx lr
 	
 	.size mca_fe25519_eq, .-mca_fe25519_eq
+	.section .text.mca.cortex_m_fe25519.mca_fe25519_add,"ax",%progbits
 
 // input: *r8=a, *r9=b
 // output: r0-r7
@@ -107,6 +109,7 @@ mca_fe25519_add:
 	bx lr
 	
 	.size mca_fe25519_add, .-mca_fe25519_add
+	.section .text.mca.cortex_m_fe25519.mca_fe25519_sub,"ax",%progbits
 
 // input: *r8=a, *r9=b
 // output: r0-r7
@@ -157,6 +160,7 @@ mca_fe25519_sub:
 	bx lr
 	
 	.size mca_fe25519_sub, .-mca_fe25519_sub
+	.section .text.mca.cortex_m_fe25519.mca_fe25519_neg,"ax",%progbits
 
 
 // input: r0-r7
@@ -184,6 +188,7 @@ mca_fe25519_neg:
 	bx lr
 	
 	.size mca_fe25519_neg, .-mca_fe25519_neg
+	.section .text.mca.cortex_m_fe25519.mca_fe25519_mul,"ax",%progbits
 
 // input: *r1=a, *r2=b
 // output: r0-r7
@@ -370,6 +375,7 @@ mca_fe25519_mul:
 	pop {pc}
 	
 	.size mca_fe25519_mul, .-mca_fe25519_mul
+	.section .text.mca.cortex_m_fe25519.mca_fe25519_sqr,"ax",%progbits
 
 // input/result in (r0-r7)
 // clobbers all other registers
@@ -578,6 +584,7 @@ mca_fe25519_sqr:
 	pop {pc}
 	
 	.size mca_fe25519_sqr, .-mca_fe25519_sqr
+	.section .text.mca.cortex_m_fe25519.mca_fe25519_sqr_many,"ax",%progbits
 
 // in: r0-r7, count: r8
 // out: r0-r7 + sets result also to top of stack
@@ -602,6 +609,7 @@ mca_fe25519_sqr_many:
 	stm r8,{r0-r7}
 	pop {pc}
 	.size mca_fe25519_sqr_many, .-mca_fe25519_sqr_many
+	.section .text.mca.cortex_m_fe25519.mca_fe25519_inv,"ax",%progbits
 
 // in: *r1
 // out: r0-r7
@@ -633,6 +641,7 @@ mca_fe25519_inv:
 	add sp,sp,#104
     pop {pc}
 	.size mca_fe25519_inv, .-mca_fe25519_inv
+	.section .text.mca.cortex_m_fe25519.mca_fe25519_pow_start,"ax",%progbits
 
 
 // in: *r1
@@ -769,6 +778,7 @@ mca_fe25519_pow_start:
 	ldr pc, [sp, #96]
 
 	.size mca_fe25519_pow_start, .-mca_fe25519_pow_start
+	.section .text.mca.cortex_m_fe25519.mca_fe25519_pow2523,"ax",%progbits
 	.global mca_fe25519_pow_start
 
 
@@ -796,6 +806,7 @@ mca_fe25519_pow2523:
 	add sp,sp,#104
     pop {pc}
 	.size mca_fe25519_pow2523, .-mca_fe25519_pow2523
+	.section .text.mca.cortex_m_fe25519.mca_fe25519_reduce,"ax",%progbits
 
 
 // in: r0-r7
@@ -842,6 +853,7 @@ mca_fe25519_reduce:
 	mov r1, r9
 	bx lr
 	.size mca_fe25519_reduce, .-mca_fe25519_reduce
+	.section .text.mca.cortex_m_fe25519.mca_loadm,"ax",%progbits
 
 // This kind of load supports unaligned access
 // in: *r1
@@ -860,6 +872,7 @@ mca_loadm:
 	ldr r1,[r1,#4]
 	bx lr
 	.size mca_loadm, .-mca_loadm
+	.section .text.mca.cortex_m_fe25519.mca_storem,"ax",%progbits
 
 // This kind of store supports unaligned access
 // in: r0-r7

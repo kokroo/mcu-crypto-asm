@@ -8,7 +8,8 @@
 
 	.syntax unified
 	.thumb
-	.text
+	.section .text.mca.cortex_m_ed25519,"ax",%progbits
+	.section .text.mca.cortex_m_ed25519.mca_ed25519_add,"ax",%progbits
 	.align 2
 
 
@@ -42,6 +43,7 @@ mca_ed25519_add:
 	pop {r4-r11,pc}
 
 	.size mca_ed25519_add, .-mca_ed25519_add
+	.section .text.mca.cortex_m_ed25519.mca_ed25519_add_impl,"ax",%progbits
 
 
 
@@ -191,6 +193,7 @@ mca_ed25519_add_impl:
 
 	.size mca_ed25519_add_impl, .-mca_ed25519_add_impl
 	.ltorg
+	.section .text.mca.cortex_m_ed25519.mca_ed25519_scalarmult,"ax",%progbits
 
 
 // in: *r0 = result, *r1 = scalar, *r2 = point
@@ -366,6 +369,7 @@ mca_ed25519_scalarmult:
 	add sp, sp, #272
 	pop {r4-r11,pc}
 	.size mca_ed25519_scalarmult, .-mca_ed25519_scalarmult
+	.section .text.mca.cortex_m_ed25519.mca_copy128,"ax",%progbits
 
 
 // in: *r8 = dst, *r9 = src
@@ -382,6 +386,7 @@ mca_copy128:
 	stm r9!, {r0-r7}
 	bx lr
 	.size mca_copy128, .-mca_copy128
+	.section .text.mca.cortex_m_ed25519.mca_ed25519_compress,"ax",%progbits
 
 // in: *r0 = result, *r1 = point
 	.type mca_ed25519_compress, %function
@@ -426,6 +431,7 @@ mca_ed25519_compress:
 	pop {r4-r11, pc}
 
 	.size mca_ed25519_compress, .-mca_ed25519_compress
+	.section .text.mca.cortex_m_ed25519.mca_ed25519_decompress,"ax",%progbits
 
 
 // in: *r0 = output (may be unaligned)
@@ -592,6 +598,7 @@ fail:
 
 	.size mca_ed25519_decompress, .-mca_ed25519_decompress
 	.ltorg
+	.section .text.mca.cortex_m_ed25519.mca_ed25519_neg,"ax",%progbits
 
 
 // in: *r0 = point

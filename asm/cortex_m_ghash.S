@@ -2,7 +2,7 @@
 /* Ported to Cortex-M Thumb-2 for mcu-crypto-asm */
 .syntax unified
 .thumb
-.text
+	.section .text.mca.cortex_m_ghash,"ax",%progbits
 
 .type rem_4bit,%object
 .align 5
@@ -12,6 +12,7 @@ rem_4bit:
 	.short 0xE100, 0xFD20, 0xD940, 0xC560
 	.short 0x9180, 0x8DA0, 0xA9C0, 0xB5E0
 .size rem_4bit, .-rem_4bit
+	.section .text.mca.cortex_m_ghash.mca_gcm_ghash_4bit,"ax",%progbits
 
 .align 2
 .thumb_func
@@ -106,6 +107,7 @@ mca_gcm_ghash_4bit:
 	add sp,sp,#36
 	ldmia sp!,{r4-r11,pc}
 .size mca_gcm_ghash_4bit, .-mca_gcm_ghash_4bit
+	.section .text.mca.cortex_m_ghash.mca_gcm_gmult_4bit,"ax",%progbits
 
 .align 2
 .thumb_func

@@ -51,6 +51,7 @@ def limbs(x, n):
     return [(x >> (32 * i)) & 0xFFFFFFFF for i in range(n)]
 
 WINDOWED = "--call0" not in sys.argv
+STEM = "xtensa_lx7" if WINDOWED else "xtensa_lx7_call0"
 
 HEADER = """# =======================================================================
 # Copyright (c) 2026 Shiv Kokroo and mcu-crypto-asm contributors.
@@ -67,7 +68,7 @@ HEADER = """# ==================================================================
 # void nistp_mul_mont_N(uint32_t *out, const uint32_t *a, const uint32_t *b,
 #                       const uint32_t *p, uint32_t *scratch /* N+2 words */);
 
-	.text
+	.section .text.mca.{stem},"ax",@progbits
 """
 
 
@@ -135,6 +136,7 @@ def emit_mul(n):
     e("")
     e(f"# out = a * b * R^-1 mod p,  R = 2^{32*n}.  FIOS, fully unrolled.")
     e(f"# NOTE: the p argument is ignored; the modulus is a compile-time constant.")
+    e(f'\t.section .text.mca.{STEM}.{sym},"ax",@progbits')
     e(f"	.globl	{sym}")
     e(f"	.align	4")
     e(f"	.type	{sym}, @function")
@@ -272,6 +274,7 @@ def emit_sqr(n):
 
     e("")
     e(f"# out = a^2 * R^-1 mod p,  R = 2^{32*n}.  Dedicated squaring + Montgomery reduction.")
+    e(f'\t.section .text.mca.{STEM}.{sym},"ax",@progbits')
     e(f"	.globl	{sym}")
     e(f"	.align	4")
     e(f"	.type	{sym}, @function")
@@ -469,6 +472,7 @@ def emit_add_mod(n):
 
     e("")
     e(f"# out = a + b mod p,  N = {n}")
+    e(f'\t.section .text.mca.{STEM}.{sym},"ax",@progbits')
     e(f"	.globl	{sym}")
     e(f"	.align	4")
     e(f"	.type	{sym}, @function")
@@ -581,6 +585,7 @@ def emit_sub_mod(n):
 
     e("")
     e(f"# out = a - b mod p,  N = {n}")
+    e(f'\t.section .text.mca.{STEM}.{sym},"ax",@progbits')
     e(f"	.globl	{sym}")
     e(f"	.align	4")
     e(f"	.type	{sym}, @function")
@@ -672,7 +677,7 @@ def emit_sub_mod(n):
 
 
 out = [
-    HEADER.format(abi="windowed (ENTRY/RETW)" if WINDOWED else "call0")
+    HEADER.format(abi="windowed (ENTRY/RETW)" if WINDOWED else "call0", stem=STEM)
 ]
 for n in (8, 12):
     out.append(emit_mul(n))
@@ -683,7 +688,6 @@ out.append("")
 
 name = "xtensa_lx7_call0.S" if not WINDOWED else "xtensa_lx7.S"
 
-sym = "mca_" + name  # exported symbol: crate-unique prefix
 dst = pathlib.Path(__file__).resolve().parent.parent / "asm" / name
 dst.parent.mkdir(exist_ok=True)
 dst.write_text("\n".join(out))

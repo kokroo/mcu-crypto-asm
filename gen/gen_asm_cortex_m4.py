@@ -71,7 +71,7 @@ HEADER = r"""@ =================================================================
 	.thumb
 	.arch armv7e-m
 	.fpu fpv4-sp-d16
-	.text
+	.section .text.mca.cortex_m4,"ax",%progbits
 """
 
 
@@ -106,6 +106,7 @@ def emit_mul(n, is_sqr=False):
         e(f"@ void {name}(uint32_t out[{n}], const uint32_t a[{n}],")
         e(f"@                const uint32_t b[{n}], const uint32_t p[{n}]);")
         e(f"@ out = a * b * R^-1 mod p,  R = 2^{32*n}.  FIOS with VFP registers.")
+    e(f'\t.section .text.mca.cortex_m4.{sym},"ax",%progbits')
     e(f"	.globl	{sym}")
     e(f"	.p2align 2")
     e(f"	.thumb_func")
@@ -230,6 +231,7 @@ def emit_add_mod(n):
     e(f"@ void {name}(uint32_t out[{n}], const uint32_t a[{n}],")
     e(f"@                const uint32_t b[{n}], const uint32_t p[{n}]);")
     e(f"@ out = a + b mod p.")
+    e(f'\t.section .text.mca.cortex_m4.{sym},"ax",%progbits')
     e(f"	.globl	{sym}")
     e(f"	.p2align 2")
     e(f"	.thumb_func")
@@ -297,6 +299,7 @@ def emit_sub_mod(n):
     e(f"@ void {name}(uint32_t out[{n}], const uint32_t a[{n}],")
     e(f"@                const uint32_t b[{n}], const uint32_t p[{n}]);")
     e(f"@ out = a - b mod p.")
+    e(f'\t.section .text.mca.cortex_m4.{sym},"ax",%progbits')
     e(f"	.globl	{sym}")
     e(f"	.p2align 2")
     e(f"	.thumb_func")
@@ -363,6 +366,7 @@ def emit_mul_12(is_sqr=False):
         e("@ void nistp_mul_mont_12(uint32_t out[12], const uint32_t a[12],")
         e("@                         const uint32_t b[12], const uint32_t p[12]);")
         e("@ Circular-buffer Montgomery multiplication for NIST P-384 on Cortex-M4.")
+    e(f'\t.section .text.mca.cortex_m4.{sym},"ax",%progbits')
     e(f"	.globl	{sym}")
     e("	.p2align 2")
     e("	.thumb_func")

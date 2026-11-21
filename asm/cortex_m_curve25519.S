@@ -29,7 +29,8 @@
 // SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
-	.text
+	.section .text.mca.cortex_m_curve25519,"ax",%progbits
+	.section .text.mca.cortex_m_curve25519.mca_curve25519_scalarmult,"ax",%progbits
 	.align 2
 
 // in: *r0 = result, *r1 = scalar, *r2 = basepoint (all pointers may be unaligned)
@@ -255,6 +256,7 @@ mca_curve25519_scalarmult:
 	// in total for whole function 548 873 cycles
 	
 	.size mca_curve25519_scalarmult, .-mca_curve25519_scalarmult
+	.section .text.mca.cortex_m_curve25519.mca_cswap,"ax",%progbits
 
 
 

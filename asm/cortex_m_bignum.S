@@ -11,10 +11,11 @@
 .arch armv7e-m
        
     .syntax unified
-    .text
+	.section .text.mca.cortex_m_bignum,"ax",%progbits
     .eabi_attribute Tag_ABI_align_preserved, 1
     .cfi_sections .debug_frame
     .thumb
+	.section .text.mca.cortex_m_bignum.mulacc_inner,"ax",%progbits
     .balign 4
 
 
@@ -61,6 +62,7 @@ mulacc_inner2:
     str r11,[r5],#4
     bx lr
 .cfi_endproc ; .size mulacc_inner, .-mulacc_inner
+	.section .text.mca.cortex_m_bignum.mca_bignum_mulacc,"ax",%progbits
 
 
 
@@ -106,6 +108,7 @@ mulacc_inner2:
 
     pop {r2-r12,pc}
 .cfi_endproc ; .size mca_bignum_mulacc, .-mca_bignum_mulacc
+	.section .text.mca.cortex_m_bignum.mca_bignum_sqracc,"ax",%progbits
 
 
 .global mca_bignum_sqracc ; .thumb_func ; .type mca_bignum_sqracc, %function ;mca_bignum_sqracc: ; .cfi_startproc
@@ -190,6 +193,7 @@ mulacc_inner2:
     stm r5!,{r6-r10}
     pop {r1,r2,r4-r11,pc}
 .cfi_endproc ; .size mca_bignum_sqracc, .-mca_bignum_sqracc
+	.section .text.mca.cortex_m_bignum.mca_bignum_mont_redc,"ax",%progbits
 .global mca_bignum_mont_redc ; .thumb_func ; .type mca_bignum_mont_redc, %function ;mca_bignum_mont_redc: ; .cfi_startproc
     push {r1-r11,lr}
     .cfi_def_cfa_offset 48
@@ -287,6 +291,7 @@ mulacc_inner2:
     .cfi_def_cfa_offset 36
     pop {r4-r11,pc}
 .cfi_endproc ; .size mca_bignum_mont_redc, .-mca_bignum_mont_redc
+	.section .text.mca.cortex_m_bignum.mca_bignum_to_mont,"ax",%progbits
 .global mca_bignum_to_mont ; .thumb_func ; .type mca_bignum_to_mont, %function ;mca_bignum_to_mont: ; .cfi_startproc
     push {r0,r2-r11,lr}
     .cfi_def_cfa_offset 48
@@ -640,6 +645,7 @@ mulacc_inner2:
     .cfi_def_cfa_offset 36
     pop {r4-r11,pc}
 .cfi_endproc ; .size mca_bignum_to_mont, .-mca_bignum_to_mont
+	.section .text.mca.cortex_m_bignum.mca_bignum_modular_inverse,"ax",%progbits
 
 
 
@@ -697,6 +703,7 @@ mulacc_inner2:
     stm r0!,{r1,r6}
     pop {r4-r11,pc}
 .cfi_endproc ; .size mca_bignum_modular_inverse, .-mca_bignum_modular_inverse
+	.section .text.mca.cortex_m_bignum.mca_bignum_submod,"ax",%progbits
 
 
 

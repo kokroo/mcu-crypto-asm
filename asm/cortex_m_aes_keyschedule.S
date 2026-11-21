@@ -18,6 +18,7 @@
 /******************************************************************************
 * LUT of the AES S-box.
 ******************************************************************************/
+	.section .text.mca.cortex_m_aes_keyschedule,"ax",%progbits
 .align 2
 .type AES_Sbox_compact,%object
 AES_Sbox_compact:
@@ -307,6 +308,7 @@ inv_shiftrows_3:
     and     r12, r6, #0xff000000
     orr     r11, r11, r12
     bx      lr
+	.section .text.mca.cortex_m_aes_keyschedule.mca_aes128_keyschedule_ffs_lut,"ax",%progbits
 
 /******************************************************************************
 * Pre-computes all the round keys for a given encryption key, according to the
@@ -410,6 +412,7 @@ mca_aes128_keyschedule_ffs_lut:
     strd    r4, r8, [r0]        // restore after fix
     pop     {r1-r12, r14}       // restore context
     bx      lr
+	.section .text.mca.cortex_m_aes_keyschedule.mca_aes256_keyschedule_ffs_lut,"ax",%progbits
 
 /******************************************************************************
 * Pre-computes all the round keys for a given encryption key, according to the
@@ -538,6 +541,7 @@ mca_aes256_keyschedule_ffs_lut:
     strd    r4, r8, [r0]        // restore after fix
     pop     {r1-r12, r14}       // restore context
     bx      lr
+	.section .text.mca.cortex_m_aes_keyschedule.mca_aes128_keyschedule_sfs_lut,"ax",%progbits
 
 /******************************************************************************
 * Pre-computes all the round keys for a given encryption key, according to the
@@ -647,6 +651,7 @@ mca_aes128_keyschedule_sfs_lut:
     strd    r4, r8, [r0]        // restore after fix
     pop     {r1-r12, r14}       // restore context
     bx      lr
+	.section .text.mca.cortex_m_aes_keyschedule.mca_aes256_keyschedule_sfs_lut,"ax",%progbits
 
 /******************************************************************************
 * Pre-computes all the round keys for a given encryption key, according to the

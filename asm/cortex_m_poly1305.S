@@ -10,7 +10,8 @@
 	.syntax unified
 	.thumb
 	.arch armv7-m
-	.text
+	.section .text.mca.cortex_m_poly1305,"ax",%progbits
+	.section .text.mca.cortex_m_poly1305.mca_poly1305_mul_reduce_umaal,"ax",%progbits
 	.align 2
 
 @ void poly1305_mul_reduce_umaal(uint32_t h[5], const uint32_t r[5], const uint32_t s[4]);

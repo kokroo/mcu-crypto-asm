@@ -5,7 +5,7 @@
 
 .syntax unified
 .thumb
-.text
+	.section .text.mca.cortex_m_mlkem,"ax",%progbits
 /******************************************************************************
  * Integrating the improved Plantard arithmetic into Kyber.
  *
@@ -151,6 +151,7 @@
 	vmov \twiddle2, \xi6
 	two_doublebutterfly_plant \c4, \c5, \c6, \c7, \twiddle1, \twiddle2, \tmp, \q, \qa
 .endm
+	.section .text.mca.cortex_m_mlkem.mca_ntt_fast,"ax",%progbits
 
 .thumb_func
 .global mca_ntt_fast
@@ -483,6 +484,7 @@ mca_ntt_fast:
 	mul_twiddle_plant \c6, \twiddle1, \tmp, \q, \qa
 	mul_twiddle_plant \c7, \twiddle2, \tmp, \q, \qa
 .endm
+	.section .text.mca.cortex_m_mlkem.mca_invntt_fast,"ax",%progbits
 # input coefficients < 0.5q
 .thumb_func
 .global mca_invntt_fast
@@ -724,6 +726,7 @@ mca_invntt_fast:
 .syntax unified
 .cpu cortex-m4
 .thumb
+	.section .text.mca.cortex_m_mlkem.mca_asm_barrett_reduce,"ax",%progbits
 
 .thumb_func
 .global mca_asm_barrett_reduce
@@ -784,6 +787,7 @@ mca_asm_barrett_reduce:
 	.unreq tmp2        
 
 	pop     {r4-r11, pc}
+	.section .text.mca.cortex_m_mlkem.mca_asm_fromplant,"ax",%progbits
 
 .thumb_func
 .global mca_asm_fromplant
@@ -851,6 +855,7 @@ mca_asm_fromplant:
 .syntax unified
 .cpu cortex-m4
 .thumb
+	.section .text.mca.cortex_m_mlkem.mca_pointwise_sub,"ax",%progbits
 
 .align 2
 .thumb_func
@@ -880,6 +885,7 @@ mca_pointwise_sub:
   usub16 r5, r5, r10
   stm r0!, {r3-r5}
   pop {r4-r11, pc}
+	.section .text.mca.cortex_m_mlkem.mca_pointwise_add,"ax",%progbits
 
 
 .align 2
@@ -915,6 +921,7 @@ mca_pointwise_add:
 .syntax unified
 .cpu cortex-m4
 .thumb
+	.section .text.mca.cortex_m_mlkem.mca_basemul_asm_opt_16_32,"ax",%progbits
 
 // void basemul_asm_opt_16_32(int32_t *, const int16_t *, const int16_t *, const int16_t *)
 .thumb_func
@@ -986,6 +993,7 @@ mca_basemul_asm_opt_16_32:
   .unreq rptr_tmp
   .unreq loop
   pop {r4-r11, pc}
+	.section .text.mca.cortex_m_mlkem.mca_basemul_asm_acc_opt_32_32,"ax",%progbits
 
 // void basemul_asm_acc_opt_32_32(int32_t *, const int16_t *, const int16_t *, const int16_t *)
 .thumb_func
@@ -1062,6 +1070,7 @@ mca_basemul_asm_acc_opt_32_32:
   .unreq tmp2
   .unreq loop
   pop {r4-r11, pc}
+	.section .text.mca.cortex_m_mlkem.mca_basemul_asm_acc_opt_32_16,"ax",%progbits
 
 
 // void basemul_asm_acc_opt_32_16(int16_t *, const int16_t *, const int16_t *, const int16_t *, const int32_t *)
@@ -1147,6 +1156,7 @@ mca_basemul_asm_acc_opt_32_16:
   .unreq rptr_tmp
   .unreq loop
   pop {r4-r11, pc}
+	.section .text.mca.cortex_m_mlkem.mca_basemul_asm,"ax",%progbits
 
 
 // void basemul_asm(int16_t *r, const int16_t *a, const int16_t *b, const int32_t *zetas)
@@ -1240,6 +1250,7 @@ mca_basemul_asm:
 	.unreq loop   
 
 	pop {r4-r11, pc}
+	.section .text.mca.cortex_m_mlkem.mca_basemul_asm_acc,"ax",%progbits
 
 
 // void basemul_asm_acc(int16_t *r, const int16_t *a, const int16_t *b, const int32_t *zetas)

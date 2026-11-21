@@ -9,7 +9,8 @@
 @ =======================================================================
 .syntax unified
  .thumb
- .text
+	.section .text.mca.cortex_m4_p256,"ax",%progbits
+	.section .text.mca.cortex_m4_p256.mca_P256_select_point,"ax",%progbits
  .align 2
  .type mca_P256_select_point, %function
 mca_P256_select_point:
@@ -65,6 +66,7 @@ mca_P256_select_point:
  add sp,#12
  pop {r4-r11,pc}
  .size mca_P256_select_point, .-mca_P256_select_point
+	.section .text.mca.cortex_m4_p256.mul288x288,"ax",%progbits
  .type mul288x288, %function
 mul288x288:
  push {r4-r11,lr}
@@ -104,6 +106,7 @@ mul288x288:
  bne 0b
  pop {r4-r11,pc}
  .size mul288x288, .-mul288x288
+	.section .text.mca.cortex_m4_p256.setzero,"ax",%progbits
  .type setzero, %function
 setzero:
  movs r2,#0
@@ -290,6 +293,7 @@ setzero:
  adcs r6,r6,r12, lsr #31
  adcs r7,r7,r12
  .endm
+	.section .text.mca.cortex_m4_p256.mca_P256_mulmod,"ax",%progbits
  .type mca_P256_mulmod, %function
 	.global mca_P256_mulmod
 mca_P256_mulmod:
@@ -463,6 +467,7 @@ mca_P256_mulmod:
  adcs r6,r10,r7, lsr #31
  adcs r7,r8,r7
  .endm
+	.section .text.mca.cortex_m4_p256.mca_P256_sqrmod,"ax",%progbits
  .type mca_P256_sqrmod, %function
 	.global mca_P256_sqrmod
 mca_P256_sqrmod:
@@ -470,6 +475,7 @@ mca_P256_sqrmod:
  p256_sqrmod_core 0
  pop {pc}
  .size mca_P256_sqrmod, .-mca_P256_sqrmod
+	.section .text.mca.cortex_m4_p256.mca_P256_submod,"ax",%progbits
  .type mca_P256_submod, %function
 	.global mca_P256_submod
 mca_P256_submod:
@@ -495,6 +501,7 @@ mca_P256_submod:
  adcs r7,r10,r11
  bx lr
  .size mca_P256_submod, .-mca_P256_submod
+	.section .text.mca.cortex_m4_p256.mca_P256_addmod,"ax",%progbits
  .type mca_P256_addmod, %function
 	.global mca_P256_addmod
 mca_P256_addmod:
@@ -530,6 +537,7 @@ mca_P256_addmod:
  adcs r7,r9,r10
  bx lr
  .size mca_P256_addmod, .-mca_P256_addmod
+	.section .text.mca.cortex_m4_p256.P256_sqrmod_many,"ax",%progbits
  .type P256_sqrmod_many, %function
 P256_sqrmod_many:
  push {lr}
@@ -542,6 +550,7 @@ P256_sqrmod_many:
  bne 0b
  pop {pc}
  .size P256_sqrmod_many, .-P256_sqrmod_many
+	.section .text.mca.cortex_m4_p256.P256_sqrmod_many_and_mulmod,"ax",%progbits
  .type P256_sqrmod_many_and_mulmod, %function
 P256_sqrmod_many_and_mulmod:
  push {r9,lr}
@@ -553,6 +562,7 @@ P256_sqrmod_many_and_mulmod:
  add sp,#36
  pop {pc}
  .size P256_sqrmod_many_and_mulmod, .-P256_sqrmod_many_and_mulmod
+	.section .text.mca.cortex_m4_p256.P256_modinv_sqrt,"ax",%progbits
  .type P256_modinv_sqrt, %function
 P256_modinv_sqrt:
  push {r0-r8,lr}
@@ -619,6 +629,7 @@ P256_modinv_sqrt:
  add sp,#6*32+4
  pop {pc}
  .size P256_modinv_sqrt, .-P256_modinv_sqrt
+	.section .text.mca.cortex_m4_p256.mca_P256_times2,"ax",%progbits
  .type mca_P256_times2, %function
 	.global mca_P256_times2
 mca_P256_times2:
@@ -651,6 +662,7 @@ mca_P256_times2:
  adcs r7,r7,r8
  bx lr
  .size mca_P256_times2, .-mca_P256_times2
+	.section .text.mca.cortex_m4_p256.mca_P256_to_montgomery,"ax",%progbits
  .align 2
 R2_mod_p:
  .word 3
@@ -671,6 +683,7 @@ mca_P256_to_montgomery:
  stm r8,{r0-r7}
  pop {r4-r11,pc}
  .size mca_P256_to_montgomery, .-mca_P256_to_montgomery
+	.section .text.mca.cortex_m4_p256.mca_P256_from_montgomery,"ax",%progbits
  .type mca_P256_from_montgomery, %function
 mca_P256_from_montgomery:
  .global mca_P256_from_montgomery
@@ -689,6 +702,7 @@ mca_P256_from_montgomery:
  stm r8,{r0-r7}
  pop {r4-r11,pc}
  .size mca_P256_from_montgomery, .-mca_P256_from_montgomery
+	.section .text.mca.cortex_m4_p256.mca_P256_check_range_p,"ax",%progbits
  .type mca_P256_check_range_p, %function
 mca_P256_check_range_p:
  .global mca_P256_check_range_p
@@ -707,6 +721,7 @@ mca_P256_check_range_p:
  lsrs r0,#31
  pop {r4-r8,pc}
  .size mca_P256_check_range_p, .-mca_P256_check_range_p
+	.section .text.mca.cortex_m4_p256.P256_reduce_mod_n_once,"ax",%progbits
  .align 2
 P256_order_mu:
  .word 0xeedf9bfe
@@ -748,6 +763,7 @@ P256_reduce_mod_n_once:
  adcs r8,r8,#0
  pop {pc}
  .size P256_reduce_mod_n_once, .-P256_reduce_mod_n_once
+	.section .text.mca.cortex_m4_p256.P256_reduce_mod_n_64bytes,"ax",%progbits
  .type P256_reduce_mod_n_64bytes, %function
 P256_reduce_mod_n_64bytes:
  push {r0,r4-r11,lr}
@@ -780,6 +796,7 @@ P256_reduce_mod_n_64bytes:
  stm r9,{r0-r7}
  pop {r4-r11,pc}
  .size P256_reduce_mod_n_64bytes, .-P256_reduce_mod_n_64bytes
+	.section .text.mca.cortex_m4_p256.mca_P256_reduce_mod_n_32bytes,"ax",%progbits
  .type mca_P256_reduce_mod_n_32bytes, %function
 mca_P256_reduce_mod_n_32bytes:
  .global mca_P256_reduce_mod_n_32bytes
@@ -791,6 +808,7 @@ mca_P256_reduce_mod_n_32bytes:
  stm r8,{r0-r7}
  pop {r4-r11,pc}
  .size mca_P256_reduce_mod_n_32bytes, .-mca_P256_reduce_mod_n_32bytes
+	.section .text.mca.cortex_m4_p256.mca_P256_add_mod_n,"ax",%progbits
  .type mca_P256_add_mod_n, %function
 mca_P256_add_mod_n:
  .global mca_P256_add_mod_n
@@ -815,6 +833,7 @@ mca_P256_add_mod_n:
  stm r8,{r0-r7}
  pop {r4-r11,pc}
  .size mca_P256_add_mod_n, .-mca_P256_add_mod_n
+	.section .text.mca.cortex_m4_p256.mca_P256_mul_mod_n,"ax",%progbits
  .type mca_P256_mul_mod_n, %function
 mca_P256_mul_mod_n:
  .global mca_P256_mul_mod_n
@@ -838,6 +857,7 @@ mca_P256_mul_mod_n:
  add sp,#144
  pop {r4-r10,pc}
  .size mca_P256_mul_mod_n, .-mca_P256_mul_mod_n
+	.section .text.mca.cortex_m4_p256.mca_P256_divsteps2_31,"ax",%progbits
  .type mca_P256_divsteps2_31, %function
 mca_P256_divsteps2_31:
  .global mca_P256_divsteps2_31
@@ -882,6 +902,7 @@ mca_P256_divsteps2_31:
  stm r3!,{r4-r7}
  pop {r4-r8,pc}
  .size mca_P256_divsteps2_31, .-mca_P256_divsteps2_31
+	.section .text.mca.cortex_m4_p256.mca_P256_matrix_mul_fg_9,"ax",%progbits
  .type mca_P256_matrix_mul_fg_9, %function
 mca_P256_matrix_mul_fg_9:
  .global mca_P256_matrix_mul_fg_9
@@ -963,6 +984,7 @@ mca_P256_matrix_mul_fg_9:
  stm r1!,{r3,r5,r6,r7,r12,lr}
  pop {r4-r11,pc}
  .size mca_P256_matrix_mul_fg_9, .-mca_P256_matrix_mul_fg_9
+	.section .text.mca.cortex_m4_p256.mca_P256_matrix_mul_mod_n,"ax",%progbits
  .align 2
  .type mca_P256_matrix_mul_mod_n, %function
 mca_P256_matrix_mul_mod_n:
@@ -1317,6 +1339,7 @@ mca_P256_check_range_n:
 0:
  pop {r4-r11,pc}
  .size mca_P256_check_range_n, .-mca_P256_check_range_n
+	.section .text.mca.cortex_m4_p256.mca_P256_point_is_on_curve,"ax",%progbits
  .align 2
 b_mont:
  .word 0x29c4bddf
@@ -1377,6 +1400,7 @@ mca_P256_point_is_on_curve:
  add sp,#68
  pop {r4-r11,pc}
  .size mca_P256_point_is_on_curve, .-mca_P256_point_is_on_curve
+	.section .text.mca.cortex_m4_p256.mca_P256_decompress_point,"ax",%progbits
  .align 2
 P256_p:
  .word 0xffffffff
@@ -1444,6 +1468,7 @@ mca_P256_decompress_point:
  add sp,#32+8
  pop {r4-r11,pc}
  .size mca_P256_decompress_point, .-mca_P256_decompress_point
+	.section .text.mca.cortex_m4_p256.mca_P256_jacobian_to_affine,"ax",%progbits
  .type mca_P256_jacobian_to_affine, %function
 mca_P256_jacobian_to_affine:
  .global mca_P256_jacobian_to_affine
@@ -1474,6 +1499,7 @@ mca_P256_jacobian_to_affine:
  add sp,#76
  pop {r4-r11,pc}
  .size mca_P256_jacobian_to_affine, .-mca_P256_jacobian_to_affine
+	.section .text.mca.cortex_m4_p256.mca_P256_double_j,"ax",%progbits
  .type mca_P256_double_j, %function
 mca_P256_double_j:
  .global mca_P256_double_j
@@ -1570,6 +1596,7 @@ mca_P256_double_j:
  add sp,#104
  pop {r4-r11,pc}
  .size mca_P256_double_j, .-mca_P256_double_j
+	.section .text.mca.cortex_m4_p256.add_sub_helper,"ax",%progbits
  .type add_sub_helper, %function
 add_sub_helper:
  push {lr}
@@ -1604,6 +1631,7 @@ add_sub_helper:
 2:
  pop {pc}
  .size add_sub_helper, .-add_sub_helper
+	.section .text.mca.cortex_m4_p256.mca_P256_add_sub_j,"ax",%progbits
  .type mca_P256_add_sub_j, %function
 mca_P256_add_sub_j:
  .global mca_P256_add_sub_j
@@ -1790,6 +1818,7 @@ mca_P256_add_sub_j:
  add sp,#112
  pop {r4-r11,pc}
  .size mca_P256_add_sub_j, .-mca_P256_add_sub_j
+	.section .text.mca.cortex_m4_p256.mca_P256_verify_last_step,"ax",%progbits
  .type mca_P256_verify_last_step, %function
 mca_P256_verify_last_step:
  .global mca_P256_verify_last_step
@@ -1864,6 +1893,7 @@ mca_P256_verify_last_step:
  add sp,#72
  pop {r4-r11,pc}
  .size mca_P256_verify_last_step, .-mca_P256_verify_last_step
+	.section .text.mca.cortex_m4_p256.P256_negate_mod_m_if,"ax",%progbits
  .type P256_negate_mod_m_if, %function
 P256_negate_mod_m_if:
  push {r4-r8,lr}
@@ -1886,6 +1916,7 @@ P256_negate_mod_m_if:
 1:
  pop {r4-r8,pc}
  .size P256_negate_mod_m_if, .-P256_negate_mod_m_if
+	.section .text.mca.cortex_m4_p256.mca_P256_negate_mod_n_if,"ax",%progbits
  .type mca_P256_negate_mod_n_if, %function
 mca_P256_negate_mod_n_if:
  .global mca_P256_negate_mod_n_if
@@ -1893,6 +1924,7 @@ mca_P256_negate_mod_n_if:
  movt r3, #:upper16:mca_P256_order
  b P256_negate_mod_m_if
  .size mca_P256_negate_mod_n_if, .-mca_P256_negate_mod_n_if
+	.section .text.mca.cortex_m4_p256.mca_P256_negate_mod_p_if,"ax",%progbits
  .type mca_P256_negate_mod_p_if, %function
 mca_P256_negate_mod_p_if:
  .global mca_P256_negate_mod_p_if
@@ -1906,6 +1938,7 @@ mca_P256_negate_mod_p_if:
 	.global mca_emill_p256_mul_mont
 	.global mca_emill_p256_mulmod
 	.set mca_emill_p256_mulmod, mca_emill_p256_mul_mont
+	.section .text.mca.cortex_m4_p256.mca_emill_p256_mul_mont,"ax",%progbits
 	.p2align 2
 	.thumb_func
 	.type mca_emill_p256_mul_mont, %function
@@ -1915,6 +1948,7 @@ mca_emill_p256_mul_mont:
 	stm	lr, {r0-r7}
 	pop	{r0, r4-r11, pc}
 	.size	mca_emill_p256_mul_mont, .-mca_emill_p256_mul_mont
+	.section .text.mca.cortex_m4_p256.mca_emill_p256_sqr_mont,"ax",%progbits
 
 	.global mca_emill_p256_sqr_mont
 	.p2align 2
@@ -1927,6 +1961,7 @@ mca_emill_p256_sqr_mont:
 	stm	lr, {r0-r7}
 	pop	{r0, r4-r11, pc}
 	.size	mca_emill_p256_sqr_mont, .-mca_emill_p256_sqr_mont
+	.section .text.mca.cortex_m4_p256.mca_emill_p256_add_mod,"ax",%progbits
 
 	.global mca_emill_p256_add_mod
 	.p2align 2
@@ -1968,6 +2003,7 @@ mca_emill_p256_add_mod:
 	stm	lr, {r0-r7}
 	pop	{r3, r4-r11, pc}
 	.size	mca_emill_p256_add_mod, .-mca_emill_p256_add_mod
+	.section .text.mca.cortex_m4_p256.mca_emill_p256_sub_mod,"ax",%progbits
 
 	.global mca_emill_p256_sub_mod
 	.p2align 2
@@ -1999,6 +2035,7 @@ mca_emill_p256_sub_mod:
 	stm	lr, {r0-r7}
 	pop	{r3, r4-r11, pc}
 	.size	mca_emill_p256_sub_mod, .-mca_emill_p256_sub_mod
+	.section .text.mca.cortex_m4_p256.mca_emill_p256_modinv_p,"ax",%progbits
 
 	.global mca_emill_p256_modinv_p
 	.p2align 2
@@ -2013,6 +2050,7 @@ mca_emill_p256_modinv_p:
 	stm	lr, {r0-r7}
 	pop	{r0, r4-r11, pc}
 	.size	mca_emill_p256_modinv_p, .-mca_emill_p256_modinv_p
+	.section .text.mca.cortex_m4_p256.mca_emill_p256_sqrmod,"ax",%progbits
 
 	.global mca_emill_p256_sqrmod
 	.p2align 2
@@ -2026,6 +2064,7 @@ mca_emill_p256_sqrmod:
 	stm	lr, {r0-r7}
 	pop	{r0, r4-r11, pc}
 	.size	mca_emill_p256_sqrmod, .-mca_emill_p256_sqrmod
+	.section .text.mca.cortex_m4_p256.mca_emill_p256_addmod,"ax",%progbits
 
 	.global mca_emill_p256_addmod
 	.p2align 2
@@ -2038,6 +2077,7 @@ mca_emill_p256_addmod:
 	stm	lr, {r0-r7}
 	pop	{r0, r4-r11, pc}
 	.size	mca_emill_p256_addmod, .-mca_emill_p256_addmod
+	.section .text.mca.cortex_m4_p256.mca_emill_p256_submod,"ax",%progbits
 
 	.global mca_emill_p256_submod
 	.p2align 2

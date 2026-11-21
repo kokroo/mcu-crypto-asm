@@ -13,11 +13,12 @@
 # void nistp_mul_mont_N(uint32_t *out, const uint32_t *a, const uint32_t *b,
 #                       const uint32_t *p, uint32_t *scratch /* N+2 words */);
 
-	.text
+	.section .text.mca.xtensa_lx7,"ax",@progbits
 
 
 # out = a * b * R^-1 mod p,  R = 2^256.  FIOS, fully unrolled.
 # NOTE: the p argument is ignored; the modulus is a compile-time constant.
+	.section .text.mca.xtensa_lx7.mca_nistp_mul_mont_8,"ax",@progbits
 	.globl	mca_nistp_mul_mont_8
 	.align	4
 	.type	mca_nistp_mul_mont_8, @function
@@ -1258,6 +1259,7 @@ mca_nistp_mul_mont_8:
 	.size	mca_nistp_mul_mont_8, .-mca_nistp_mul_mont_8
 
 # out = a^2 * R^-1 mod p,  R = 2^256.  Dedicated squaring + Montgomery reduction.
+	.section .text.mca.xtensa_lx7.mca_nistp_sqr_mont_8,"ax",@progbits
 	.globl	mca_nistp_sqr_mont_8
 	.align	4
 	.type	mca_nistp_sqr_mont_8, @function
@@ -2446,6 +2448,7 @@ mca_nistp_sqr_mont_8:
 	.size	mca_nistp_sqr_mont_8, .-mca_nistp_sqr_mont_8
 
 # out = a + b mod p,  N = 8
+	.section .text.mca.xtensa_lx7.mca_nistp_add_mod_8,"ax",@progbits
 	.globl	mca_nistp_add_mod_8
 	.align	4
 	.type	mca_nistp_add_mod_8, @function
@@ -2622,6 +2625,7 @@ mca_nistp_add_mod_8:
 	.size	mca_nistp_add_mod_8, .-mca_nistp_add_mod_8
 
 # out = a - b mod p,  N = 8
+	.section .text.mca.xtensa_lx7.mca_nistp_sub_mod_8,"ax",@progbits
 	.globl	mca_nistp_sub_mod_8
 	.align	4
 	.type	mca_nistp_sub_mod_8, @function
@@ -2754,6 +2758,7 @@ mca_nistp_sub_mod_8:
 
 # out = a * b * R^-1 mod p,  R = 2^384.  FIOS, fully unrolled.
 # NOTE: the p argument is ignored; the modulus is a compile-time constant.
+	.section .text.mca.xtensa_lx7.mca_nistp_mul_mont_12,"ax",@progbits
 	.globl	mca_nistp_mul_mont_12
 	.align	4
 	.type	mca_nistp_mul_mont_12, @function
@@ -5598,6 +5603,7 @@ mca_nistp_mul_mont_12:
 	.size	mca_nistp_mul_mont_12, .-mca_nistp_mul_mont_12
 
 # out = a^2 * R^-1 mod p,  R = 2^384.  Dedicated squaring + Montgomery reduction.
+	.section .text.mca.xtensa_lx7.mca_nistp_sqr_mont_12,"ax",@progbits
 	.globl	mca_nistp_sqr_mont_12
 	.align	4
 	.type	mca_nistp_sqr_mont_12, @function
@@ -8124,6 +8130,7 @@ mca_nistp_sqr_mont_12:
 	.size	mca_nistp_sqr_mont_12, .-mca_nistp_sqr_mont_12
 
 # out = a + b mod p,  N = 12
+	.section .text.mca.xtensa_lx7.mca_nistp_add_mod_12,"ax",@progbits
 	.globl	mca_nistp_add_mod_12
 	.align	4
 	.type	mca_nistp_add_mod_12, @function
@@ -8392,6 +8399,7 @@ mca_nistp_add_mod_12:
 	.size	mca_nistp_add_mod_12, .-mca_nistp_add_mod_12
 
 # out = a - b mod p,  N = 12
+	.section .text.mca.xtensa_lx7.mca_nistp_sub_mod_12,"ax",@progbits
 	.globl	mca_nistp_sub_mod_12
 	.align	4
 	.type	mca_nistp_sub_mod_12, @function

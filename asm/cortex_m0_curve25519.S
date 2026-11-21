@@ -163,7 +163,7 @@
  .syntax unified
  .cpu cortex-m0
  .file "x25519-cm0.S"
- .text
+	.section .text.mca.cortex_m0_curve25519,"ax",%progbits
 @ =======================================================================
 @ All 'inner' functions are local to this file and may use non-conformant
 @ ABIs (about preservation and modification of registers). All global
@@ -180,6 +180,7 @@
 @ =======================================================================
  .align 1
  .thumb
+	.section .text.mca.cortex_m0_curve25519.gf_add_inner,"ax",%progbits
  .thumb_func
  .type gf_add_inner, %function
 gf_add_inner:
@@ -249,6 +250,7 @@ const_gf_add_mq:
 @ =======================================================================
  .align 1
  .thumb
+	.section .text.mca.cortex_m0_curve25519.gf_sub_inner,"ax",%progbits
  .thumb_func
  .type gf_sub_inner, %function
 gf_sub_inner:
@@ -1270,6 +1272,7 @@ const_gf_sub_mq:
 @ =======================================================================
  .align 1
  .thumb
+	.section .text.mca.cortex_m0_curve25519.gf_mul_inner,"ax",%progbits
  .thumb_func
  .type gf_mul_inner, %function
 gf_mul_inner:
@@ -1300,6 +1303,7 @@ const_gf_mul_2mq:
 @ =======================================================================
  .align 1
  .thumb
+	.section .text.mca.cortex_m0_curve25519.gf_sqr_inner,"ax",%progbits
  .thumb_func
  .type gf_sqr_inner, %function
 gf_sqr_inner:
@@ -1330,6 +1334,7 @@ const_gf_sqr_2mq:
 @ =======================================================================
  .align 1
  .thumb
+	.section .text.mca.cortex_m0_curve25519.gf_normalize_inner,"ax",%progbits
  .thumb_func
  .type gf_normalize_inner, %function
 gf_normalize_inner:
@@ -1433,6 +1438,7 @@ const_gf_normalize_two31m1:
 @ =======================================================================
  .align 1
  .thumb
+	.section .text.mca.cortex_m0_curve25519.gf_iszero_inner,"ax",%progbits
  .thumb_func
  .type gf_iszero_inner, %function
 gf_iszero_inner:
@@ -1599,6 +1605,7 @@ const_gf_iszero_two31m1:
 @ =======================================================================
  .align 1
  .thumb
+	.section .text.mca.cortex_m0_curve25519.approximate_ab,"ax",%progbits
  .thumb_func
  .type approximate_ab, %function
 approximate_ab:
@@ -1793,6 +1800,7 @@ const_approximate_ab_mask15:
 @ =======================================================================
  .align 1
  .thumb
+	.section .text.mca.cortex_m0_curve25519.lin2,"ax",%progbits
  .thumb_func
  .type lin2, %function
 lin2:
@@ -1846,6 +1854,7 @@ lin2:
 @ =======================================================================
  .align 1
  .thumb
+	.section .text.mca.cortex_m0_curve25519.s256_lin_div15_abs,"ax",%progbits
  .thumb_func
  .type s256_lin_div15_abs, %function
 s256_lin_div15_abs:
@@ -2027,6 +2036,7 @@ s256_lin_div15_abs:
 @ =======================================================================
  .align 1
  .thumb
+	.section .text.mca.cortex_m0_curve25519.gf_lin2_inner,"ax",%progbits
  .thumb_func
  .type gf_lin2_inner, %function
 gf_lin2_inner:
@@ -2292,6 +2302,7 @@ const_gf_lin2_2mq:
 @ =======================================================================
  .align 1
  .thumb
+	.section .text.mca.cortex_m0_curve25519.bingcd15,"ax",%progbits
  .thumb_func
  .type bingcd15, %function
 bingcd15:
@@ -2355,6 +2366,7 @@ const_bingcd15_unpack:
 @ =======================================================================
  .align 1
  .thumb
+	.section .text.mca.cortex_m0_curve25519.binkronecker15,"ax",%progbits
  .thumb_func
  .type binkronecker15, %function
 binkronecker15:
@@ -2443,6 +2455,7 @@ const_binkronecker15_unpack:
 @ =======================================================================
  .align 1
  .thumb
+	.section .text.mca.cortex_m0_curve25519.gf_inv_inner,"ax",%progbits
  .thumb_func
  .type gf_inv_inner, %function
 gf_inv_inner:
@@ -2563,6 +2576,7 @@ const_gf_inv_invt510:
 @ =======================================================================
  .align 1
  .thumb
+	.section .text.mca.cortex_m0_curve25519.gf_legendre_inner,"ax",%progbits
  .thumb_func
  .type gf_legendre_inner, %function
 gf_legendre_inner:
@@ -2669,6 +2683,7 @@ const_gf_legendre_minusmq:
 @ =======================================================================
  .align 1
  .thumb
+	.section .text.mca.cortex_m0_curve25519.mca_cswap,"ax",%progbits
  .thumb_func
  .type mca_cswap, %function
 mca_cswap:
@@ -2758,6 +2773,7 @@ mca_cswap:
 @ =======================================================================
  .align 1
  .thumb
+	.section .text.mca.cortex_m0_curve25519.gf_mul_a24_inner,"ax",%progbits
  .thumb_func
  .type gf_mul_a24_inner, %function
 gf_mul_a24_inner:
@@ -2820,6 +2836,7 @@ const_mul_a24_a24:
  .align 1
  .global mca_x25519
  .thumb
+	.section .text.mca.cortex_m0_curve25519.mca_x25519,"ax",%progbits
  .thumb_func
  .type mca_x25519, %function
 mca_x25519:
@@ -3045,6 +3062,8 @@ mca_x25519:
  mov r11, r6
  pop { r4, r5, r6, r7, pc }
  .size mca_x25519, .-mca_x25519
+	.section .text.mca.cortex_m0_curve25519.test_gf_legendre,"ax",%progbits
+	.section .text.mca.cortex_m0_curve25519.test_gf_add,"ax",%progbits
 @ =======================================================================
 @ Public wrappers used only for tests; commented out by default.
 @
@@ -3111,6 +3130,7 @@ mca_x25519:
 	.align	1
 	.global	mca_curve25519_scalarmult_cm0
 	.thumb
+	.section .text.mca.cortex_m0_curve25519.mca_curve25519_scalarmult_cm0,"ax",%progbits
 	.thumb_func
 	.type	mca_curve25519_scalarmult_cm0, %function
 mca_curve25519_scalarmult_cm0:

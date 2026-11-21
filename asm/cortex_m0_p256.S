@@ -32,10 +32,11 @@
 	
 .set use_smaller_modinv, 0 // 1 to enable, 0 to disable (3.6% slower if enabled but saves 88 bytes of compiled code size)
 
-	.text
+	.section .text.mca.cortex_m0_p256,"ax",%progbits
 	.align 1
 
 	.if use_noninlined_mul64 == 1
+	.section .text.mca.cortex_m0_p256.P256_mul64,"ax",%progbits
 // in: (r4,r5) = a[0..1], (r2,r3) = b[0..1]
 // out: r0-r3
 // clobbers r4-r9 and lr
@@ -840,6 +841,7 @@ reduce2 :
 	.if use_mul_for_sqr == 0
 
 	.if use_noninlined_sqr64 == 1
+	.section .text.mca.cortex_m0_p256.P256_sqr64,"ax",%progbits
 
 	.type P256_sqr64, %function
 P256_sqr64:
@@ -1484,6 +1486,7 @@ mca_P256_addmod:
 	b reduce2
 	
 	.size mca_P256_addmod, .-mca_P256_addmod
+	.section .text.mca.cortex_m0_p256.mca_P256_submod,"ax",%progbits
 	
 // *r0 = output, *r1 = a, *r2 = b
 	.type mca_P256_submod, %function
@@ -1519,6 +1522,7 @@ mca_P256_submod:
 	b reduce2
 	
 	.size mca_P256_submod, .-mca_P256_submod
+	.section .text.mca.cortex_m0_p256.P256_load_1,"ax",%progbits
 
 // in: *r0 = output (8 words)
 // out: r0 is preserved
@@ -1535,6 +1539,7 @@ P256_load_1:
 	subs r0,#32
 	bx lr
 	.size P256_load_1, .-P256_load_1
+	.section .text.mca.cortex_m0_p256.mca_P256_to_montgomery,"ax",%progbits
 
 // in: *r1
 // out: *r0
@@ -1546,6 +1551,7 @@ mca_P256_to_montgomery:
 	bl mca_P256_mulmod
 	pop {r4-r7,pc}
 	.size mca_P256_to_montgomery, .-mca_P256_to_montgomery
+	.section .text.mca.cortex_m0_p256.mca_P256_from_montgomery,"ax",%progbits
 
 	.align 2
 	// (2^256)^2 mod p
@@ -1582,6 +1588,7 @@ mca_P256_from_montgomery:
 	//frame address sp,20
 	pop {r4-r7,pc}
 	.size mca_P256_from_montgomery, .-mca_P256_from_montgomery
+	.section .text.mca.cortex_m0_p256.mca_P256_point_is_on_curve,"ax",%progbits
 
 // Elliptic curve operations on the NIST curve P256
 
@@ -1716,6 +1723,7 @@ P256_greater_or_equal_than:
 	mov r0,r5
 	pop {r4-r6,pc}
 	.size P256_greater_or_equal_than, .-P256_greater_or_equal_than
+	.section .text.mca.cortex_m0_p256.P256_negate_mod_m_if,"ax",%progbits
 
 // in: *r0 = output location, *r1 = input, *r2 = 0/1, *r3 = m
 // if r2 = 0, then *r0 is set to *r1
@@ -1745,6 +1753,7 @@ P256_negate_mod_m_if:
 	
 	pop {r4-r7,pc}
 	.size P256_negate_mod_m_if, .-P256_negate_mod_m_if
+	.section .text.mca.cortex_m0_p256.P256_copy32,"ax",%progbits
 
 // copies 8 words
 // in: *r0 = result, *r1 = input
@@ -1759,6 +1768,7 @@ P256_copy32:
 	stm r0!,{r2-r5}
 	pop {r4-r5,pc}
 	.size P256_copy32, .-P256_copy32
+	.section .text.mca.cortex_m0_p256.P256_copy32_unaligned,"ax",%progbits
 
 
 // copies 32 bytes
@@ -1777,6 +1787,7 @@ P256_copy32_unaligned:
 	bne 0b
 	bx lr
 	.size P256_copy32_unaligned, .-P256_copy32_unaligned
+	.section .text.mca.cortex_m0_p256.P256_select,"ax",%progbits
 
 // Selects one of many values
 // *r0 = output, *r1 = table, r2 = index to choose [0..7]
@@ -1842,6 +1853,7 @@ P256_select:
 	
 	pop {r0,r4-r7,pc}
 	.size P256_select, .-P256_select
+	.section .text.mca.cortex_m0_p256.mca_P256_double_j,"ax",%progbits
 
 // Doubles the point in Jacobian form (integers are in Montgomery form)
 // *r0 = out, *r1 = in
@@ -2635,6 +2647,7 @@ mca_P256_jacobian_to_affine:
 	
 	pop {r4-r7,pc}
 	.size mca_P256_jacobian_to_affine, .-mca_P256_jacobian_to_affine
+	.section .text.mca.cortex_m0_p256.P256_abs_int,"ax",%progbits
 
 // performs r0 := abs(r0)
 	.type P256_abs_int, %function
@@ -2647,6 +2660,7 @@ P256_abs_int:
 	orrs r0,r0,r3
 	bx lr
 	.size P256_abs_int, .-P256_abs_int
+	.section .text.mca.cortex_m0_p256.mca_P256_pointmult,"ax",%progbits
 
 // in: *r0 = output, *r1 = point, *r2 = scalar, r3 = include y in result (1/0)
 // out: r0 = 1 on success, 0 if invalid point or scalar
@@ -2924,6 +2938,7 @@ mca_P256_pointmult:
 	mov r11,r7
 	pop {r4-r7,pc}
 	.size mca_P256_pointmult, .-mca_P256_pointmult
+	.section .text.mca.cortex_m0_p256.mca_P256_ecdh_keygen,"ax",%progbits
 
 // in: *r0 = output, *r1 = private key scalar
 // out: r0 = 1 on success, 0 if scalar is out of range
@@ -2935,6 +2950,7 @@ mca_P256_ecdh_keygen:
 	movs r3,#1
 	b mca_P256_pointmult
 	.size mca_P256_ecdh_keygen, .-mca_P256_ecdh_keygen
+	.section .text.mca.cortex_m0_p256.mca_P256_ecdh_shared_secret,"ax",%progbits
 
 // in: *r0 = output, *r1 = other's public point, *r2 = private key scalar
 // out: r0 = 1 on success, 0 if invalid public point or private key scalar
@@ -2989,7 +3005,8 @@ P256_basepoint:
 
 .syntax unified
 .thumb
-.text
+	.section .text.mca.cortex_m0_p256,"ax",%progbits
+	.section .text.mca.cortex_m0_p256.mca_emill_cm0_p256_mul_mont,"ax",%progbits
 
 .global mca_emill_cm0_p256_mul_mont
 .type mca_emill_cm0_p256_mul_mont, %function
@@ -3009,6 +3026,7 @@ mca_emill_cm0_p256_mul_mont:
     mov r11, r7
     pop {r4-r7, pc}
 .size mca_emill_cm0_p256_mul_mont, .-mca_emill_cm0_p256_mul_mont
+	.section .text.mca.cortex_m0_p256.mca_emill_cm0_p256_sqr_mont,"ax",%progbits
 
 .global mca_emill_cm0_p256_sqr_mont
 .type mca_emill_cm0_p256_sqr_mont, %function
@@ -3028,6 +3046,7 @@ mca_emill_cm0_p256_sqr_mont:
     mov r11, r7
     pop {r4-r7, pc}
 .size mca_emill_cm0_p256_sqr_mont, .-mca_emill_cm0_p256_sqr_mont
+	.section .text.mca.cortex_m0_p256.mca_emill_cm0_p256_add_mod,"ax",%progbits
 
 .global mca_emill_cm0_p256_add_mod
 .type mca_emill_cm0_p256_add_mod, %function
@@ -3047,6 +3066,7 @@ mca_emill_cm0_p256_add_mod:
     mov r11, r7
     pop {r4-r7, pc}
 .size mca_emill_cm0_p256_add_mod, .-mca_emill_cm0_p256_add_mod
+	.section .text.mca.cortex_m0_p256.mca_emill_cm0_p256_sub_mod,"ax",%progbits
 
 .global mca_emill_cm0_p256_sub_mod
 .type mca_emill_cm0_p256_sub_mod, %function
@@ -3066,6 +3086,7 @@ mca_emill_cm0_p256_sub_mod:
     mov r11, r7
     pop {r4-r7, pc}
 .size mca_emill_cm0_p256_sub_mod, .-mca_emill_cm0_p256_sub_mod
+	.section .text.mca.cortex_m0_p256.mca_emill_cm0_p256_from_mont,"ax",%progbits
 
 .global mca_emill_cm0_p256_from_mont
 .type mca_emill_cm0_p256_from_mont, %function
@@ -3085,6 +3106,7 @@ mca_emill_cm0_p256_from_mont:
     mov r11, r7
     pop {r4-r7, pc}
 .size mca_emill_cm0_p256_from_mont, .-mca_emill_cm0_p256_from_mont
+	.section .text.mca.cortex_m0_p256.mca_emill_cm0_p256_to_mont,"ax",%progbits
 
 .global mca_emill_cm0_p256_to_mont
 .type mca_emill_cm0_p256_to_mont, %function

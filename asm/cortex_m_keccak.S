@@ -18,7 +18,7 @@
 
 .thumb
 .syntax unified
-.text
+	.section .text.mca.cortex_m_keccak,"ax",%progbits
 
 @ Credit: Henry S. Warren, Hacker's Delight, Addison-Wesley, 2002
 .macro    toBitInterleaving   x0,x1,s0,s1,t,over
@@ -643,6 +643,7 @@
     KeccakThetaRhoPiChiIota Aba1,  r8, 0,       Abe1, r11, 22, 22,  Abi1,  r2, 21,  9,  Abo1,  r9, 10, 14,  Abu1, r14,  7, 27,  28, 1, 0, Asu0, r1
     str.w r1, [r0, #Aba1]
 .endm
+	.section .text.mca.cortex_m_keccak.mca_KeccakP1600_StaticInitialize,"ax",%progbits
 
 
 @----------------------------------------------------------------------------
@@ -654,6 +655,7 @@
 .type   mca_KeccakP1600_StaticInitialize, %function;
 mca_KeccakP1600_StaticInitialize:
     bx      lr
+	.section .text.mca.cortex_m_keccak.mca_KeccakP1600_Initialize,"ax",%progbits
 
 
 @----------------------------------------------------------------------------
@@ -682,6 +684,7 @@ mca_KeccakP1600_Initialize:
     stmia   r0!, { r1 - r5 }
     pop     {r4 - r5}
     bx      lr
+	.section .text.mca.cortex_m_keccak.mca_KeccakP1600_AddByte,"ax",%progbits
 
 
 @ ----------------------------------------------------------------------------
@@ -708,6 +711,7 @@ mca_KeccakP1600_AddByte:
     strd    r6, r7, [r0]
     pop     {r4 - r7}
     bx      lr
+	.section .text.mca.cortex_m_keccak.mca_KeccakP1600_AddBytes,"ax",%progbits
 
 
 @----------------------------------------------------------------------------
@@ -810,6 +814,7 @@ __KeccakP1600_AddBytesInLane_Loop:
     toBitInterleaving   r4, r5, r6, r7, r3, 0
     strd    r6, r7, [r0], #8
     bx      lr
+	.section .text.mca.cortex_m_keccak.mca_KeccakP1600_OverwriteBytes,"ax",%progbits
 
 
 @----------------------------------------------------------------------------
@@ -922,6 +927,7 @@ KeccakP1600_OverwriteBytesInLane_Loop:
     orrs    r3, r3, r5
     strd    r2, r3, [r0], #8
     bx      lr
+	.section .text.mca.cortex_m_keccak.mca_KeccakP1600_OverwriteWithZeroes,"ax",%progbits
 
 
 @----------------------------------------------------------------------------
@@ -957,6 +963,7 @@ KeccakP1600_OverwriteWithZeroes_LoopBytes:
 KeccakP1600_OverwriteWithZeroes_Exit:
     pop     {r4 - r5}
     bx      lr
+	.section .text.mca.cortex_m_keccak.mca_KeccakP1600_ExtractBytes,"ax",%progbits
 
 
 @----------------------------------------------------------------------------
@@ -1055,6 +1062,7 @@ __KeccakP1600_ExtractBytesInLane_Loop:
     bne     __KeccakP1600_ExtractBytesInLane_Loop
     add     sp, #8
     bx      lr
+	.section .text.mca.cortex_m_keccak.mca_KeccakP1600_ExtractAndAddBytes,"ax",%progbits
 
 
 @----------------------------------------------------------------------------
@@ -1210,6 +1218,7 @@ __KeccakP1600_ExtractAndAddBytesInLane_Loop:
     str     r3, [r0, #\odd]
     str     r4, [r0, #\even]
     .endm
+	.section .text.mca.cortex_m_keccak.mca_KeccakP1600_Permute_Nrounds,"ax",%progbits
 
 @ ----------------------------------------------------------------------------
 @
@@ -1262,6 +1271,7 @@ KeccakP1600_Permute_Nrounds2Mod4:
     SwapPI2     Abo0, Aso0, Ago0, Amo0
     SwapPI2     Abu0, Aku0, Amu0, Asu0
     b.w         KeccakP1600_Permute_Round2Mod4
+	.section .text.mca.cortex_m_keccak.mca_KeccakP1600_Permute_12rounds,"ax",%progbits
 
 
 @ ----------------------------------------------------------------------------
@@ -1274,6 +1284,7 @@ KeccakP1600_Permute_Nrounds2Mod4:
 mca_KeccakP1600_Permute_12rounds:
     adr     r1, KeccakP1600_Permute_RoundConstants12
     b       KeccakP1600_Permute
+	.section .text.mca.cortex_m_keccak.mca_KeccakP1600_Permute_24rounds,"ax",%progbits
 
 
 @ ----------------------------------------------------------------------------

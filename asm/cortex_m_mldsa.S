@@ -9,7 +9,7 @@
 .syntax unified
 .cpu cortex-m4
 .thumb
-.text
+	.section .text.mca.cortex_m_mldsa,"ax",%progbits
 #ifndef MACROS_I
 #define MACROS_I
 // 3
@@ -216,7 +216,8 @@ smlad r0,r0,r0,r0
 // ##############################
 
 //void pqcrystals_dilithium_ntt(int32_t p[N]);
-.text
+	.section .text.mca.cortex_m_mldsa,"ax",%progbits
+	.section .text.mca.cortex_m_mldsa.mca_pqcrystals_dilithium_ntt,"ax",%progbits
 .thumb_func
 .global mca_pqcrystals_dilithium_ntt
 .type mca_pqcrystals_dilithium_ntt,%function
@@ -379,7 +380,8 @@ mca_pqcrystals_dilithium_ntt:
 // ##############################
 
 //void pqcrystals_dilithium_invntt_tomont(int32_t p[N]);
-.text
+	.section .text.mca.cortex_m_mldsa,"ax",%progbits
+	.section .text.mca.cortex_m_mldsa.mca_pqcrystals_dilithium_invntt_tomont,"ax",%progbits
 .thumb_func
 .global mca_pqcrystals_dilithium_invntt_tomont
 .type mca_pqcrystals_dilithium_invntt_tomont,%function
@@ -600,7 +602,7 @@ inv_ntt_asm_smull_q:
 
 .ltorg
 
-.section .rodata
+	.section .rodata.mca.cortex_m_mldsa,"a",%progbits
 
 .type zetas_new332, %object
 .align 2
@@ -624,7 +626,8 @@ zetas_new332inv:
 
 
 // void asm_pointwise_montgomery(int32_t c[N], const int32_t a[N], const int32_t b[N]);
-.text
+	.section .text.mca.cortex_m_mldsa,"ax",%progbits
+	.section .text.mca.cortex_m_mldsa.mca_pqcrystals_dilithium_asm_pointwise_montgomery,"ax",%progbits
 .thumb_func
 .global mca_pqcrystals_dilithium_asm_pointwise_montgomery
 .type mca_pqcrystals_dilithium_asm_pointwise_montgomery,%function
@@ -695,7 +698,8 @@ mca_pqcrystals_dilithium_asm_pointwise_montgomery:
 .size mca_pqcrystals_dilithium_asm_pointwise_montgomery, .-mca_pqcrystals_dilithium_asm_pointwise_montgomery
 
 // void asm_pointwise_acc_montgomery(int32_t c[N], const int32_t a[N], const int32_t b[N]);
-.text
+	.section .text.mca.cortex_m_mldsa,"ax",%progbits
+	.section .text.mca.cortex_m_mldsa.mca_pqcrystals_dilithium_asm_pointwise_acc_montgomery,"ax",%progbits
 .thumb_func
 .global mca_pqcrystals_dilithium_asm_pointwise_acc_montgomery
 .type mca_pqcrystals_dilithium_asm_pointwise_acc_montgomery,%function
@@ -782,7 +786,8 @@ mca_pqcrystals_dilithium_asm_pointwise_acc_montgomery:
 .endm
 
 // void asm_reduce32(int32_t a[N]);
-.text
+	.section .text.mca.cortex_m_mldsa,"ax",%progbits
+	.section .text.mca.cortex_m_mldsa.mca_pqcrystals_dilithium_asm_reduce32,"ax",%progbits
 .thumb_func
 .global mca_pqcrystals_dilithium_asm_reduce32
 .type mca_pqcrystals_dilithium_asm_reduce32, %function
@@ -844,7 +849,8 @@ mca_pqcrystals_dilithium_asm_reduce32:
 .endm
 
 // void asm_reduce32(int32_t a[N]);
-.text
+	.section .text.mca.cortex_m_mldsa,"ax",%progbits
+	.section .text.mca.cortex_m_mldsa.mca_pqcrystals_dilithium_small_asm_reduce32_central,"ax",%progbits
 .thumb_func
 .global mca_pqcrystals_dilithium_small_asm_reduce32_central
 .type mca_pqcrystals_dilithium_small_asm_reduce32_central, %function
@@ -904,7 +910,8 @@ mca_pqcrystals_dilithium_small_asm_reduce32_central:
 .endm
 
 // void asm_caddq(int32_t a[N]);
-.text
+	.section .text.mca.cortex_m_mldsa,"ax",%progbits
+	.section .text.mca.cortex_m_mldsa.mca_pqcrystals_dilithium_asm_caddq,"ax",%progbits
 .thumb_func
 .global mca_pqcrystals_dilithium_asm_caddq
 .type mca_pqcrystals_dilithium_asm_caddq, %function
@@ -951,7 +958,8 @@ mca_pqcrystals_dilithium_asm_caddq:
 .size mca_pqcrystals_dilithium_asm_caddq, .-mca_pqcrystals_dilithium_asm_caddq
 
 // asm_rej_uniform(int32_t *a,unsigned int len,const unsigned char *buf, unsigned int buflen);
-.text
+	.section .text.mca.cortex_m_mldsa,"ax",%progbits
+	.section .text.mca.cortex_m_mldsa.mca_pqcrystals_dilithium_asm_rej_uniform,"ax",%progbits
 .thumb_func
 .global mca_pqcrystals_dilithium_asm_rej_uniform
 .type mca_pqcrystals_dilithium_asm_rej_uniform, %function
@@ -992,7 +1000,8 @@ end:
 .size mca_pqcrystals_dilithium_asm_rej_uniform, .-mca_pqcrystals_dilithium_asm_rej_uniform
 
 
-.text
+	.section .text.mca.cortex_m_mldsa,"ax",%progbits
+	.section .text.mca.cortex_m_mldsa.mca_pqcrystals_dilithium_poly_add,"ax",%progbits
 .thumb_func
 .global mca_pqcrystals_dilithium_poly_add
 .type mca_pqcrystals_dilithium_poly_add, %function
@@ -1012,7 +1021,8 @@ mca_pqcrystals_dilithium_poly_add:
     bne 1b
     pop {r4-r11, pc}
 
-.text
+	.section .text.mca.cortex_m_mldsa,"ax",%progbits
+	.section .text.mca.cortex_m_mldsa.mca_pqcrystals_dilithium_poly_sub,"ax",%progbits
 .thumb_func
 .global mca_pqcrystals_dilithium_poly_sub
 .type mca_pqcrystals_dilithium_poly_sub, %function

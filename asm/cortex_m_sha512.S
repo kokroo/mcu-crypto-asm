@@ -7,7 +7,7 @@
  * ======================================================================= */
 .syntax unified
 .thumb
-.text
+	.section .text.mca.cortex_m_sha512,"ax",%progbits
 
 .align 5
 K512:
@@ -52,6 +52,7 @@ K512:
 	.word	0xcb3e42b6, 0x4cc5d4be, 0xfc657e2a, 0x597f299c
 	.word	0x3ad6faec, 0x5fcb6fab, 0x4a475817, 0x6c44198c
 .size K512, .-K512
+	.section .text.mca.cortex_m_sha512.mca_sha512_block_data_order,"ax",%progbits
 
 .align 2
 .thumb_func
