@@ -36,6 +36,7 @@ Register map (after ENTRY, windowed ABI):
     a13 = loop counter    a15 = lo
 """
 import pathlib
+import re
 import sys
 
 # The modulus is a compile-time constant. On Xtensa a full CIOS reduction step
@@ -52,6 +53,9 @@ def limbs(x, n):
 
 WINDOWED = "--call0" not in sys.argv
 STEM = "xtensa_lx7" if WINDOWED else "xtensa_lx7_call0"
+# Bytes at the top of a windowed frame that the overflow handlers write; see
+# emit_add_mod and check_windowed_frames.
+WINDOW_SPILL_RESERVE = 32
 
 HEADER = """# =======================================================================
 # Copyright (c) 2026 Shiv Kokroo and mcu-crypto-asm contributors.
@@ -478,7 +482,11 @@ def emit_add_mod(n):
     e(f"	.type	{sym}, @function")
     e(f"{sym}:")
     if WINDOWED:
-        e(f"	entry	a1, {stack_size}")
+        # The TOP 32 bytes of a windowed frame belong to the window-overflow
+        # handlers, not to us: [N-32, N-16) receives this frame's a4-a7 and
+        # [N-16, N) the caller's caller's a0-a3 (_WindowOverflow8). An interrupt
+        # can spill them at any instruction, so the locals must end below N-32.
+        e(f"	entry	a1, {stack_size + WINDOW_SPILL_RESERVE}")
         BASE = 32
     else:
         e(f"	addi	a1, a1, -{stack_size}")
@@ -591,7 +599,11 @@ def emit_sub_mod(n):
     e(f"	.type	{sym}, @function")
     e(f"{sym}:")
     if WINDOWED:
-        e(f"	entry	a1, {stack_size}")
+        # The TOP 32 bytes of a windowed frame belong to the window-overflow
+        # handlers, not to us: [N-32, N-16) receives this frame's a4-a7 and
+        # [N-16, N) the caller's caller's a0-a3 (_WindowOverflow8). An interrupt
+        # can spill them at any instruction, so the locals must end below N-32.
+        e(f"	entry	a1, {stack_size + WINDOW_SPILL_RESERVE}")
         BASE = 32
     else:
         e(f"	addi	a1, a1, -{stack_size}")
@@ -685,6 +697,30 @@ for n in (8, 12):
     out.append(emit_add_mod(n))
     out.append(emit_sub_mod(n))
 out.append("")
+
+
+
+def check_windowed_frames(text):
+    """Fail generation if a windowed routine keeps a local in the top
+    WINDOW_SPILL_RESERVE bytes of its frame. Before this check add/sub_mod parked
+    `out` there; an interrupt-time window spill overwrote it, and the P-256 ECDH
+    then faulted on the ESP32-S3 during BLE pairing (HW 2026-11-22)."""
+    frame = None
+    for line in text.splitlines():
+        if re.match(r"^mca_\w+:", line):
+            frame, sym = None, line[:-1]
+        m = re.match(r"\s*entry\s+a1,\s*(\d+)", line)
+        if m:
+            frame = int(m.group(1))
+        m = re.match(r"\s*[sl](?:8|16|32)\w*\s+a\d+,\s*a1,\s*(\d+)", line)
+        if m and frame is not None:
+            off = int(m.group(1))
+            assert off + 4 <= frame - WINDOW_SPILL_RESERVE, (
+                f"{sym}: a1+{off} lies in the window-spill area of its {frame}-byte frame")
+
+
+if WINDOWED:
+    check_windowed_frames("\n".join(out))
 
 name = "xtensa_lx7_call0.S" if not WINDOWED else "xtensa_lx7.S"
 

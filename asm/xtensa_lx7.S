@@ -2453,7 +2453,7 @@ mca_nistp_sqr_mont_8:
 	.align	4
 	.type	mca_nistp_add_mod_8, @function
 mca_nistp_add_mod_8:
-	entry	a1, 112
+	entry	a1, 144
 	s32i	a2, a1, 96	# park `out`
 	l32i	a10, a3, 0		# a[0]
 	l32i	a7, a4, 0		# b[0]
@@ -2630,7 +2630,7 @@ mca_nistp_add_mod_8:
 	.align	4
 	.type	mca_nistp_sub_mod_8, @function
 mca_nistp_sub_mod_8:
-	entry	a1, 80
+	entry	a1, 112
 	s32i	a2, a1, 64	# park `out`
 	l32i	a10, a3, 0		# a[0]
 	l32i	a7, a4, 0		# b[0]
@@ -8135,7 +8135,7 @@ mca_nistp_sqr_mont_12:
 	.align	4
 	.type	mca_nistp_add_mod_12, @function
 mca_nistp_add_mod_12:
-	entry	a1, 144
+	entry	a1, 176
 	s32i	a2, a1, 128	# park `out`
 	l32i	a10, a3, 0		# a[0]
 	l32i	a7, a4, 0		# b[0]
@@ -8404,7 +8404,7 @@ mca_nistp_add_mod_12:
 	.align	4
 	.type	mca_nistp_sub_mod_12, @function
 mca_nistp_sub_mod_12:
-	entry	a1, 96
+	entry	a1, 128
 	s32i	a2, a1, 80	# park `out`
 	l32i	a10, a3, 0		# a[0]
 	l32i	a7, a4, 0		# b[0]
