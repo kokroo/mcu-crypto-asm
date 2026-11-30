@@ -1,7 +1,9 @@
-//! ChaCha20 stream cipher (RFC 8439).
+//! ChaCha stream cipher (RFC 8439) with 8, 12 or 20 rounds.
 //!
-//! Accelerated on Target 1 (ARM Cortex-M4/M7/M33) and Target 3 (Cortex-M3)
-//! using hand-written 32-bit register-allocating assembly.
+//! ChaCha20 (the RFC 8439 variant) is accelerated on Target 1 (ARM
+//! Cortex-M4/M7/M33) and Target 3 (Cortex-M3) using hand-written 32-bit
+//! register-allocating assembly; ChaCha8 and ChaCha12 share the same core and
+//! fall back to the portable quarter-round loop.
 
 #[cfg(cortex_m_thumb2)]
 mod asm {
@@ -14,18 +16,33 @@ mod asm {
     }
 }
 
-pub struct ChaCha20 {
-    state: [u32; 16],
+/// RFC 8439 Section 2.3 constants: the ASCII bytes "expand 32-byte k".
+const CONSTANTS: [u32; 4] = [0x61707865, 0x3320646e, 0x79622d32, 0x6b206574];
+
+/// A ChaCha stream cipher with a configurable round count (8, 12 or 20).
+///
+/// The layout is deliberately compact (116 bytes including padding) so the
+/// value fits the 128-byte opaque context `embassy-crypto` reserves for a
+/// stream-cipher driver context on 32-bit targets.
+#[derive(Clone)]
+pub struct ChaCha {
+    key: [u8; 32],
+    nonce: [u8; 12],
+    counter: u32,
     buffer: [u8; 64],
-    offset: usize,
+    /// Bytes of `buffer` already consumed; 64 forces a fresh block.
+    offset: u8,
+    rounds: u8,
 }
+
+/// The ChaCha20 stream cipher (RFC 8439): [`ChaCha`] with 20 rounds.
+pub type ChaCha20 = ChaCha;
 
 #[inline(always)]
 fn u8to32(p: &[u8]) -> u32 {
     (p[0] as u32) | ((p[1] as u32) << 8) | ((p[2] as u32) << 16) | ((p[3] as u32) << 24)
 }
 
-#[cfg(not(cortex_m_thumb2))]
 #[inline(always)]
 fn quarter_round(x: &mut [u32; 16], a: usize, b: usize, c: usize, d: usize) {
     x[a] = x[a].wrapping_add(x[b]);
@@ -45,83 +62,123 @@ fn quarter_round(x: &mut [u32; 16], a: usize, b: usize, c: usize, d: usize) {
     x[b] = x[b].rotate_left(7);
 }
 
-pub fn chacha20_block(out: &mut [u8; 64], state: &[u32; 16]) {
-    #[cfg(cortex_m_thumb2)]
-    unsafe {
-        asm::chacha20_block_cortex_m(out.as_mut_ptr() as *mut u32, state.as_ptr());
+/// The initial ChaCha state for `(key, nonce, counter)` (RFC 8439 Section 2.3).
+pub fn chacha_state(key: &[u8; 32], nonce: &[u8; 12], counter: u32) -> [u32; 16] {
+    let mut state = [0u32; 16];
+    state[..4].copy_from_slice(&CONSTANTS);
+
+    // Key
+    for i in 0..8 {
+        state[4 + i] = u8to32(&key[i * 4..i * 4 + 4]);
     }
 
-    #[cfg(not(cortex_m_thumb2))]
+    // Counter
+    state[12] = counter;
+
+    // Nonce
+    for i in 0..3 {
+        state[13 + i] = u8to32(&nonce[i * 4..i * 4 + 4]);
+    }
+
+    state
+}
+
+/// Apply `rounds` ChaCha rounds (8, 12 or 20) to `state`, writing the 64-byte
+/// output block to `out`.
+///
+/// On Cortex-M with the assembly backend, the 20-round case runs the
+/// hand-written kernel; the reduced-round variants use the portable loop.
+pub fn chacha_block(out: &mut [u8; 64], state: &[u32; 16], rounds: u8) {
+    debug_assert!(matches!(rounds, 8 | 12 | 20), "unsupported ChaCha rounds");
+
+    #[cfg(cortex_m_thumb2)]
     {
-        let mut x = *state;
-        for _ in 0..10 {
-            // Column rounds
-            quarter_round(&mut x, 0, 4, 8, 12);
-            quarter_round(&mut x, 1, 5, 9, 13);
-            quarter_round(&mut x, 2, 6, 10, 14);
-            quarter_round(&mut x, 3, 7, 11, 15);
-
-            // Diagonal rounds
-            quarter_round(&mut x, 0, 5, 10, 15);
-            quarter_round(&mut x, 1, 6, 11, 12);
-            quarter_round(&mut x, 2, 7, 8, 13);
-            quarter_round(&mut x, 3, 4, 9, 14);
+        if rounds == 20 {
+            unsafe {
+                asm::chacha20_block_cortex_m(out.as_mut_ptr() as *mut u32, state.as_ptr());
+            }
+            return;
         }
+    }
 
-        for i in 0..16 {
-            let val = x[i].wrapping_add(state[i]);
-            out[i * 4..i * 4 + 4].copy_from_slice(&val.to_le_bytes());
-        }
+    let mut x = *state;
+    for _ in 0..rounds / 2 {
+        // Column rounds
+        quarter_round(&mut x, 0, 4, 8, 12);
+        quarter_round(&mut x, 1, 5, 9, 13);
+        quarter_round(&mut x, 2, 6, 10, 14);
+        quarter_round(&mut x, 3, 7, 11, 15);
+
+        // Diagonal rounds
+        quarter_round(&mut x, 0, 5, 10, 15);
+        quarter_round(&mut x, 1, 6, 11, 12);
+        quarter_round(&mut x, 2, 7, 8, 13);
+        quarter_round(&mut x, 3, 4, 9, 14);
+    }
+
+    for i in 0..16 {
+        let val = x[i].wrapping_add(state[i]);
+        out[i * 4..i * 4 + 4].copy_from_slice(&val.to_le_bytes());
     }
 }
 
-impl ChaCha20 {
+/// The 20-round ChaCha20 block function (RFC 8439 Section 2.3.2).
+pub fn chacha20_block(out: &mut [u8; 64], state: &[u32; 16]) {
+    chacha_block(out, state, 20)
+}
+
+impl ChaCha {
+    /// ChaCha20 (20 rounds), starting at block counter `counter`.
     pub fn new(key: &[u8; 32], nonce: &[u8; 12], counter: u32) -> Self {
-        let mut state = [0u32; 16];
-        // RFC 8439 Section 2.3 constants
-        state[0] = 0x61707865;
-        state[1] = 0x3320646e;
-        state[2] = 0x79622d32;
-        state[3] = 0x6b206574;
+        Self::with_rounds(key, nonce, counter, 20)
+    }
 
-        // Key
-        for i in 0..8 {
-            state[4 + i] = u8to32(&key[i * 4..i * 4 + 4]);
-        }
-
-        // Counter
-        state[12] = counter;
-
-        // Nonce
-        for i in 0..3 {
-            state[13 + i] = u8to32(&nonce[i * 4..i * 4 + 4]);
-        }
-
-        ChaCha20 {
-            state,
+    /// ChaCha with `rounds` rounds (8, 12 or 20), starting at block counter
+    /// `counter`.
+    pub fn with_rounds(key: &[u8; 32], nonce: &[u8; 12], counter: u32, rounds: u8) -> Self {
+        assert!(
+            matches!(rounds, 8 | 12 | 20),
+            "unsupported ChaCha round count"
+        );
+        ChaCha {
+            key: *key,
+            nonce: *nonce,
+            counter,
             buffer: [0u8; 64],
             offset: 64, // forces keystream generation on first byte
+            rounds,
         }
+    }
+
+    /// The number of ChaCha rounds this cipher applies (8, 12 or 20).
+    pub fn rounds(&self) -> u8 {
+        self.rounds
+    }
+
+    fn next_block(&mut self) {
+        let state = chacha_state(&self.key, &self.nonce, self.counter);
+        chacha_block(&mut self.buffer, &state, self.rounds);
+        self.counter = self.counter.wrapping_add(1);
+        self.offset = 0;
     }
 
     pub fn apply_keystream(&mut self, data: &mut [u8]) {
         let mut idx = 0;
         while idx < data.len() {
             if self.offset == 64 {
-                chacha20_block(&mut self.buffer, &self.state);
-                self.state[12] = self.state[12].wrapping_add(1);
-                self.offset = 0;
+                self.next_block();
             }
 
-            let available = 64 - self.offset;
+            let available = 64 - self.offset as usize;
             let remaining = data.len() - idx;
             let take = core::cmp::min(available, remaining);
+            let offset = self.offset as usize;
 
             for i in 0..take {
-                data[idx + i] ^= self.buffer[self.offset + i];
+                data[idx + i] ^= self.buffer[offset + i];
             }
 
-            self.offset += take;
+            self.offset += take as u8;
             idx += take;
         }
     }

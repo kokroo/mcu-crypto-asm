@@ -893,6 +893,106 @@ macro_rules! impl_ccm {
 impl_ccm!(Aes128Ccm, aes128_ccm_impl, Aes128CcmContext, Aes128Ccm, 16);
 #[cfg(feature = "embassy-crypto-aes256-ccm")]
 impl_ccm!(Aes256Ccm, aes256_ccm_impl, Aes256CcmContext, Aes256Ccm, 32);
+
+// ---------------------------------------------------------------------------
+// ChaCha stream ciphers (RFC 8439 Section 2.4; ChaCha8/ChaCha12 variants)
+// ---------------------------------------------------------------------------
+
+macro_rules! impl_chacha_stream {
+    ($trait:ident, $reg_macro:ident, $ctx:ident, $rounds:expr) => {
+        pub type $ctx = crate::chacha20::ChaCha;
+
+        impl drv::$trait for McuCryptoAsmDriver {
+            type Context = $ctx;
+
+            fn init(key: &[u8; 32], nonce: &[u8; 12], counter: u32) -> Self::Context {
+                crate::chacha20::ChaCha::with_rounds(key, nonce, counter, $rounds)
+            }
+
+            fn apply_keystream(ctx: &mut Self::Context, buf: drv::InOutBuf<'_, '_, u8>) {
+                // Copy a split buffer into the output side, then XOR the
+                // keystream in place.
+                ctx.apply_keystream(buf.into_out_with_copied_in());
+            }
+        }
+
+        reg::$reg_macro!(McuCryptoAsmDriver);
+    };
+}
+
+#[cfg(feature = "embassy-crypto-chacha8")]
+impl_chacha_stream!(ChaCha8, chacha8_impl, ChaCha8Context, 8);
+#[cfg(feature = "embassy-crypto-chacha12")]
+impl_chacha_stream!(ChaCha12, chacha12_impl, ChaCha12Context, 12);
+#[cfg(feature = "embassy-crypto-chacha20")]
+impl_chacha_stream!(ChaCha20, chacha20_impl, ChaCha20Context, 20);
+
+// ---------------------------------------------------------------------------
+// ChaCha-Poly1305 AEAD (RFC 8439 Section 2.8; ChaCha8/ChaCha12 variants)
+// ---------------------------------------------------------------------------
+
+macro_rules! impl_chacha_poly {
+    ($trait:ident, $reg_macro:ident, $ctx:ident, $rounds:expr) => {
+        pub type $ctx = crate::chacha_poly::ChaChaPoly1305;
+
+        impl drv::$trait for McuCryptoAsmDriver {
+            type Context = $ctx;
+
+            fn init(key: &[u8; 32]) -> Self::Context {
+                crate::chacha_poly::ChaChaPoly1305::with_rounds(key, $rounds)
+            }
+
+            fn encrypt(
+                ctx: &Self::Context,
+                nonce: &[u8; 12],
+                aad: &[u8],
+                buffer: drv::InOutBuf<'_, '_, u8>,
+                tag: &mut [u8; 16],
+            ) -> Result<(), drv::Error> {
+                let buf = buffer.into_out_with_copied_in();
+                *tag = ctx.encrypt(nonce, aad, buf);
+                Ok(())
+            }
+
+            fn decrypt(
+                ctx: &Self::Context,
+                nonce: &[u8; 12],
+                aad: &[u8],
+                buffer: drv::InOutBuf<'_, '_, u8>,
+                tag: &[u8; 16],
+            ) -> Result<(), drv::Error> {
+                let buf = buffer.into_out_with_copied_in();
+                ctx.decrypt(nonce, aad, buf, tag)
+                    .map_err(|_| drv::Error::InvalidSignature)
+            }
+        }
+
+        reg::$reg_macro!(McuCryptoAsmDriver);
+    };
+}
+
+#[cfg(feature = "embassy-crypto-chacha8-poly1305")]
+impl_chacha_poly!(
+    ChaCha8Poly1305,
+    chacha8_poly1305_impl,
+    ChaCha8Poly1305Context,
+    8
+);
+#[cfg(feature = "embassy-crypto-chacha12-poly1305")]
+impl_chacha_poly!(
+    ChaCha12Poly1305,
+    chacha12_poly1305_impl,
+    ChaCha12Poly1305Context,
+    12
+);
+#[cfg(feature = "embassy-crypto-chacha20-poly1305")]
+impl_chacha_poly!(
+    ChaCha20Poly1305,
+    chacha20_poly1305_impl,
+    ChaCha20Poly1305Context,
+    20
+);
+
 // ---------------------------------------------------------------------------
 // X25519 (RFC 7748)
 // ---------------------------------------------------------------------------
