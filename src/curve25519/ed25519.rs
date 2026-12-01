@@ -7,6 +7,17 @@ use core::{
     ops::{Add, Index, IndexMut, Mul, Neg, Sub},
 };
 
+#[cfg(not(all(
+    feature = "embassy-crypto-ed25519",
+    not(feature = "embassy-crypto-sha512")
+)))]
+use crate::sha512::Sha512;
+#[cfg(all(
+    feature = "embassy-crypto-ed25519",
+    not(feature = "embassy-crypto-sha512")
+))]
+use embassy_crypto::Sha512;
+
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
 pub struct CompressedEdwardsY(pub [u8; 32]);
 
@@ -600,7 +611,7 @@ pub fn ed25519_is_small_order(p: EdwardsPoint, identity: &EdwardsPoint) -> bool 
 
 /// Computes the 32-byte Ed25519 public key corresponding to `secret_key`.
 pub fn public_key(secret_key: &[u8; 32]) -> [u8; 32] {
-    let mut h = crate::sha512::Sha512::new();
+    let mut h = Sha512::new();
     h.update(secret_key);
     let mut h = h.finalize();
     let mut a_bytes = [0u8; 32];
@@ -614,7 +625,7 @@ pub fn public_key(secret_key: &[u8; 32]) -> [u8; 32] {
 
 /// Signs `msg` with `secret_key`, returning the 64-byte Ed25519 signature.
 pub fn sign(secret_key: &[u8; 32], msg: &[u8]) -> [u8; 64] {
-    let mut h = crate::sha512::Sha512::new();
+    let mut h = Sha512::new();
     h.update(secret_key);
     let mut h = h.finalize();
     let mut a_bytes = [0u8; 32];
@@ -628,7 +639,7 @@ pub fn sign(secret_key: &[u8; 32], msg: &[u8]) -> [u8; 64] {
 
     // r = H(prefix || msg) mod L (RFC 8032 section 5.1.6). Deterministic:
     // no random source is used.
-    let mut hr = crate::sha512::Sha512::new();
+    let mut hr = Sha512::new();
     hr.update(&prefix);
     hr.update(msg);
     let r_hash = hr.finalize();
@@ -637,7 +648,7 @@ pub fn sign(secret_key: &[u8; 32], msg: &[u8]) -> [u8; 64] {
     let r_enc = (r * ED25519_BASEPOINT_POINT).compress().0;
 
     // k = H(R || A || msg) mod L.
-    let mut hk = crate::sha512::Sha512::new();
+    let mut hk = Sha512::new();
     hk.update(&r_enc);
     hk.update(&apk);
     hk.update(msg);
@@ -676,7 +687,7 @@ pub fn verify(public_key: &[u8; 32], msg: &[u8], sig: &[u8; 64]) -> Result<(), S
     }
     let s = Scalar::from_canonical_bytes(s_bytes).ok_or(SignatureError::InvalidSignature)?;
 
-    let mut hk = crate::sha512::Sha512::new();
+    let mut hk = Sha512::new();
     hk.update(&r_bytes);
     hk.update(public_key);
     hk.update(msg);
