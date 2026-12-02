@@ -75,4 +75,5 @@ suites! {
     chacha8_poly1305, chacha12_poly1305, chacha20_poly1305,
     p256_arith, p256_ecdh, p256_ecdsa, p384_arith, p384_ecdh, p384_ecdsa,
     x25519_dh, x25519_keygen, ed25519_verify, ed25519_sign,
+    poly1305, chacha20_djb, openssh_chacha20_poly1305,
 }
