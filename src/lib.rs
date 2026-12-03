@@ -77,6 +77,8 @@
     feature = "embassy-crypto-chacha20-poly1305",
     feature = "embassy-crypto-x25519",
     feature = "embassy-crypto-ed25519",
+    feature = "embassy-crypto-poly1305",
+    feature = "embassy-crypto-chacha20-djb",
 ))]
 pub mod embassy;
 

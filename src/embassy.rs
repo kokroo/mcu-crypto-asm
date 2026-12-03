@@ -1194,3 +1194,106 @@ impl_hmac_sha512_family!(HmacSha384, hmac_sha384_impl, 48, crate::sha512::SHA384
 impl_hmac_sha512_family!(HmacSha512_224, hmac_sha512_224_impl, 28, SHA512_224_IV);
 #[cfg(feature = "embassy-crypto-hmac-sha512-256")]
 impl_hmac_sha512_family!(HmacSha512_256, hmac_sha512_256_impl, 32, SHA512_256_IV);
+
+// ---------------------------------------------------------------------------
+// Poly1305 one-time authenticator (RFC 8439 Section 2.5.1)
+// ---------------------------------------------------------------------------
+
+#[cfg(feature = "embassy-crypto-poly1305")]
+pub type Poly1305Context = crate::poly1305::Poly1305;
+
+#[cfg(feature = "embassy-crypto-poly1305")]
+impl drv::Poly1305 for McuCryptoAsmDriver {
+    type Context = Poly1305Context;
+
+    fn init(key: &[u8; 32]) -> Self::Context {
+        Poly1305Context::new(key)
+    }
+
+    fn update(ctx: &mut Self::Context, data: &[u8]) {
+        ctx.update(data);
+    }
+
+    fn finalize(ctx: Self::Context, out: &mut [u8; 16]) {
+        *out = ctx.finish();
+    }
+}
+
+#[cfg(feature = "embassy-crypto-poly1305")]
+reg::poly1305_impl!(McuCryptoAsmDriver);
+
+// ---------------------------------------------------------------------------
+// ChaCha20, original DJB layout (64-bit nonce, 64-bit block counter)
+// ---------------------------------------------------------------------------
+
+/// Keystream context for the DJB layout. Unlike the RFC 8439 variant, the
+/// 64-bit block counter occupies state words 12/13 and the 64-bit nonce
+/// words 14/15, as in the original ChaCha20 paper (the layout used by e.g.
+/// OpenSSH's `chacha20-poly1305@openssh.com`).
+#[cfg(feature = "embassy-crypto-chacha20-djb")]
+#[derive(Clone)]
+pub struct ChaCha20DjbContext {
+    key: [u8; 32],
+    nonce: [u8; 8],
+    counter: u64,
+    buffer: [u8; 64],
+    /// Bytes of `buffer` already consumed; 64 forces a fresh block.
+    offset: u8,
+}
+
+#[cfg(feature = "embassy-crypto-chacha20-djb")]
+impl drv::ChaCha20Djb for McuCryptoAsmDriver {
+    type Context = ChaCha20DjbContext;
+
+    fn init(key: &[u8; 32], nonce: &[u8; 8], counter: u64) -> Self::Context {
+        ChaCha20DjbContext {
+            key: *key,
+            nonce: *nonce,
+            counter,
+            buffer: [0u8; 64],
+            offset: 64, // forces keystream generation on first byte
+        }
+    }
+
+    fn apply_keystream(ctx: &mut Self::Context, buf: drv::InOutBuf<'_, '_, u8>) {
+        // Copy a split buffer into the output side, then XOR the
+        // keystream in place.
+        let data = buf.into_out_with_copied_in();
+        let mut idx = 0;
+        while idx < data.len() {
+            if ctx.offset == 64 {
+                // DJB state: 64-bit counter in words 12/13, 64-bit nonce in
+                // words 14/15. The block function itself is layout-agnostic
+                // (on Cortex-M the hand-written kernel runs for 20 rounds).
+                let mut state = [0u32; 16];
+                state[..4].copy_from_slice(&[0x6170_7865, 0x3320_646e, 0x7962_2d32, 0x6b20_6574]);
+                for i in 0..8 {
+                    state[4 + i] =
+                        u32::from_le_bytes(ctx.key[i * 4..i * 4 + 4].try_into().unwrap());
+                }
+                state[12] = ctx.counter as u32;
+                state[13] = (ctx.counter >> 32) as u32;
+                state[14] = u32::from_le_bytes(ctx.nonce[0..4].try_into().unwrap());
+                state[15] = u32::from_le_bytes(ctx.nonce[4..8].try_into().unwrap());
+                crate::chacha20::chacha20_block(&mut ctx.buffer, &state);
+                ctx.counter = ctx.counter.wrapping_add(1);
+                ctx.offset = 0;
+            }
+
+            let available = 64 - ctx.offset as usize;
+            let remaining = data.len() - idx;
+            let take = core::cmp::min(available, remaining);
+            let offset = ctx.offset as usize;
+
+            for i in 0..take {
+                data[idx + i] ^= ctx.buffer[offset + i];
+            }
+
+            ctx.offset += take as u8;
+            idx += take;
+        }
+    }
+}
+
+#[cfg(feature = "embassy-crypto-chacha20-djb")]
+reg::chacha20_djb_impl!(McuCryptoAsmDriver);
