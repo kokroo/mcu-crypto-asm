@@ -17,19 +17,15 @@ categories = ["cryptography", "no-std", "embedded"]
 keywords = ["crypto", "embedded", "no-std", "cortex-m", "assembly"]
 
 [dependencies]
-# TEMPORARY: pinned to embassy PR #7733 head (branch `crypto-sha3` in
-# xoviat/embassy) to implement the SHA-3/HMAC-SHA3/SHAKE drivers against its
-# API. Switch back to embassy-rs/embassy once the PR merges.
-embassy-crypto = { git = "https://github.com/xoviat/embassy", rev = "548ee662d5c5aebc0cb8bcaf5dc3569113f711ab", optional = true }
+embassy-crypto = { git = "https://github.com/embassy-rs/embassy", rev = "55e5cfcfbd070dd195951201c6898e7ace3ec103", optional = true }
 
 [dev-dependencies]
-# TEMPORARY: same PR #7733 pin as above; switch back after merge.
-embassy-crypto-test = { git = "https://github.com/xoviat/embassy", rev = "548ee662d5c5aebc0cb8bcaf5dc3569113f711ab", features = ["rng"] }
-# Stub (panicking) drivers for the operations this crate does NOT implement.
-# embassy-crypto-test references every driver, and hosts whose linker cannot
-# dead-strip the references (MSVC) fail with unresolved externals without
-# these. Never listed in `suites!`, so a stub can never actually run.
-embassy-crypto-stub = { git = "https://github.com/xoviat/embassy", rev = "548ee662d5c5aebc0cb8bcaf5dc3569113f711ab", default-features = false, features = ["embassy-crypto-md5", "embassy-crypto-sha1", "embassy-crypto-sha224", "embassy-crypto-sha256", "embassy-crypto-hmac-sha1", "embassy-crypto-hmac-sha224", "embassy-crypto-hmac-sha256"] }
+embassy-crypto-test = { git = "https://github.com/embassy-rs/embassy", rev = "55e5cfcfbd070dd195951201c6898e7ace3ec103", features = ["rng"] }
+# Stubs for the drivers this crate does not implement (md5, sha1, sha224,
+# sha256, hmac-sha1/224/256): `cargo test --features embassy-all` links their
+# symbols from here instead of failing with unresolved externals on hosts
+# (MSVC) that cannot dead-strip them. Any stub that actually runs panics.
+embassy-crypto-stub = { git = "https://github.com/embassy-rs/embassy", rev = "55e5cfcfbd070dd195951201c6898e7ace3ec103", default-features = false, features = ["embassy-crypto-md5", "embassy-crypto-sha1", "embassy-crypto-sha224", "embassy-crypto-sha256", "embassy-crypto-hmac-sha1", "embassy-crypto-hmac-sha224", "embassy-crypto-hmac-sha256"] }
 qemu-test = "0.1.0"
 
 # Host-only dev-dependencies. These transitively require std (getrandom via
