@@ -1196,6 +1196,120 @@ impl_hmac_sha512_family!(HmacSha512_224, hmac_sha512_224_impl, 28, SHA512_224_IV
 impl_hmac_sha512_family!(HmacSha512_256, hmac_sha512_256_impl, 32, SHA512_256_IV);
 
 // ---------------------------------------------------------------------------
+// SHA-3 family (FIPS 202)
+// ---------------------------------------------------------------------------
+
+pub use crate::keccak::{HmacSha3, KeccakReader, KeccakSponge};
+
+// The sponge context is 216 bytes on a 32-bit target, well inside the small
+// opaque limit (384 for SHA-3, 448 for SHAKE), so no `large-*` feature is
+// needed for any variant below.
+macro_rules! impl_sha3_family {
+    ($trait:ident, $reg_macro:ident, $rate:expr, $out_len:expr) => {
+        impl drv::$trait for McuCryptoAsmDriver {
+            type Context = KeccakSponge;
+
+            fn init() -> Self::Context {
+                KeccakSponge::new($rate, crate::keccak::SHA3_DOMAIN_SEP)
+            }
+
+            fn update(ctx: &mut Self::Context, data: &[u8]) {
+                ctx.absorb(data);
+            }
+
+            fn finalize(ctx: Self::Context, out: &mut [u8; $out_len]) {
+                let mut ctx = ctx;
+                ctx.finalize_and_squeeze(out);
+            }
+        }
+
+        reg::$reg_macro!(McuCryptoAsmDriver);
+    };
+}
+
+#[cfg(feature = "embassy-crypto-sha3-224")]
+impl_sha3_family!(Sha3_224, sha3_224_impl, 144, 28);
+#[cfg(feature = "embassy-crypto-sha3-256")]
+impl_sha3_family!(Sha3_256, sha3_256_impl, 136, 32);
+#[cfg(feature = "embassy-crypto-sha3-384")]
+impl_sha3_family!(Sha3_384, sha3_384_impl, 104, 48);
+#[cfg(feature = "embassy-crypto-sha3-512")]
+impl_sha3_family!(Sha3_512, sha3_512_impl, 72, 64);
+
+// ---------------------------------------------------------------------------
+// HMAC-SHA3 family (RFC 2104 over FIPS 202)
+// ---------------------------------------------------------------------------
+
+// `HmacSha3` is 388 bytes on a 32-bit target, inside the small context limit
+// of 576 bytes.
+macro_rules! impl_hmac_sha3_family {
+    ($trait:ident, $reg_macro:ident, $rate:expr, $out_len:expr) => {
+        impl drv::$trait for McuCryptoAsmDriver {
+            type Context = HmacSha3;
+
+            fn init(key: &[u8]) -> Self::Context {
+                HmacSha3::new($rate, $out_len, key)
+            }
+
+            fn update(ctx: &mut Self::Context, data: &[u8]) {
+                ctx.update(data);
+            }
+
+            fn finalize(ctx: Self::Context, out: &mut [u8; $out_len]) {
+                ctx.finalize_into(out);
+            }
+        }
+
+        reg::$reg_macro!(McuCryptoAsmDriver);
+    };
+}
+
+#[cfg(feature = "embassy-crypto-hmac-sha3-224")]
+impl_hmac_sha3_family!(HmacSha3_224, hmac_sha3_224_impl, 144, 28);
+#[cfg(feature = "embassy-crypto-hmac-sha3-256")]
+impl_hmac_sha3_family!(HmacSha3_256, hmac_sha3_256_impl, 136, 32);
+#[cfg(feature = "embassy-crypto-hmac-sha3-384")]
+impl_hmac_sha3_family!(HmacSha3_384, hmac_sha3_384_impl, 104, 48);
+#[cfg(feature = "embassy-crypto-hmac-sha3-512")]
+impl_hmac_sha3_family!(HmacSha3_512, hmac_sha3_512_impl, 72, 64);
+
+// ---------------------------------------------------------------------------
+// SHAKE extendable-output functions (FIPS 202)
+// ---------------------------------------------------------------------------
+
+macro_rules! impl_shake {
+    ($trait:ident, $reg_macro:ident, $rate:expr) => {
+        impl drv::$trait for McuCryptoAsmDriver {
+            type Context = KeccakSponge;
+            type Reader = KeccakReader;
+
+            fn init() -> Self::Context {
+                KeccakSponge::new($rate, crate::keccak::SHAKE_DOMAIN_SEP)
+            }
+
+            fn update(ctx: &mut Self::Context, data: &[u8]) {
+                ctx.absorb(data);
+            }
+
+            fn finalize(ctx: Self::Context) -> Self::Reader {
+                ctx.finalize()
+            }
+
+            fn squeeze(reader: &mut Self::Reader, out: &mut [u8]) {
+                reader.squeeze(out);
+            }
+        }
+
+        reg::$reg_macro!(McuCryptoAsmDriver);
+    };
+}
+
+#[cfg(feature = "embassy-crypto-shake128")]
+impl_shake!(Shake128, shake128_impl, 168);
+#[cfg(feature = "embassy-crypto-shake256")]
+impl_shake!(Shake256, shake256_impl, 136);
+
+// ---------------------------------------------------------------------------
 // Poly1305 one-time authenticator (RFC 8439 Section 2.5.1)
 // ---------------------------------------------------------------------------
 

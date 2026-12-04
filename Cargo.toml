@@ -17,10 +17,19 @@ categories = ["cryptography", "no-std", "embedded"]
 keywords = ["crypto", "embedded", "no-std", "cortex-m", "assembly"]
 
 [dependencies]
-embassy-crypto = { git = "https://github.com/embassy-rs/embassy", rev = "1b2965aa59d709c3218600e3be304e7bc23b8b8c", optional = true }
+# TEMPORARY: pinned to embassy PR #7733 head (branch `crypto-sha3` in
+# xoviat/embassy) to implement the SHA-3/HMAC-SHA3/SHAKE drivers against its
+# API. Switch back to embassy-rs/embassy once the PR merges.
+embassy-crypto = { git = "https://github.com/xoviat/embassy", rev = "548ee662d5c5aebc0cb8bcaf5dc3569113f711ab", optional = true }
 
 [dev-dependencies]
-embassy-crypto-test = { git = "https://github.com/embassy-rs/embassy", rev = "1b2965aa59d709c3218600e3be304e7bc23b8b8c", features = ["rng"] }
+# TEMPORARY: same PR #7733 pin as above; switch back after merge.
+embassy-crypto-test = { git = "https://github.com/xoviat/embassy", rev = "548ee662d5c5aebc0cb8bcaf5dc3569113f711ab", features = ["rng"] }
+# Stub (panicking) drivers for the operations this crate does NOT implement.
+# embassy-crypto-test references every driver, and hosts whose linker cannot
+# dead-strip the references (MSVC) fail with unresolved externals without
+# these. Never listed in `suites!`, so a stub can never actually run.
+embassy-crypto-stub = { git = "https://github.com/xoviat/embassy", rev = "548ee662d5c5aebc0cb8bcaf5dc3569113f711ab", default-features = false, features = ["embassy-crypto-md5", "embassy-crypto-sha1", "embassy-crypto-sha224", "embassy-crypto-sha256", "embassy-crypto-hmac-sha1", "embassy-crypto-hmac-sha224", "embassy-crypto-hmac-sha256"] }
 qemu-test = "0.1.0"
 
 # Host-only dev-dependencies. These transitively require std (getrandom via
@@ -68,6 +77,9 @@ embassy-all = [
     "embassy-crypto-sha384", "embassy-crypto-sha512", "embassy-crypto-sha512-224", "embassy-crypto-sha512-256",
     "embassy-crypto-hmac-sha1", "embassy-crypto-hmac-sha224", "embassy-crypto-hmac-sha256", "embassy-crypto-hmac-sha384",
     "embassy-crypto-hmac-sha512", "embassy-crypto-hmac-sha512-224", "embassy-crypto-hmac-sha512-256",
+    "embassy-crypto-sha3-224", "embassy-crypto-sha3-256", "embassy-crypto-sha3-384", "embassy-crypto-sha3-512",
+    "embassy-crypto-hmac-sha3-224", "embassy-crypto-hmac-sha3-256", "embassy-crypto-hmac-sha3-384", "embassy-crypto-hmac-sha3-512",
+    "embassy-crypto-shake128", "embassy-crypto-shake256",
     "embassy-crypto-aes128-ecb", "embassy-crypto-aes128-cbc", "embassy-crypto-aes128-ctr",
     "embassy-crypto-aes128-gcm", "embassy-crypto-aes128-ccm", "embassy-crypto-aes128-cmac",
     "embassy-crypto-aes256-ecb", "embassy-crypto-aes256-cbc", "embassy-crypto-aes256-ctr",
@@ -97,6 +109,16 @@ embassy-crypto-hmac-sha384 = ["dep:embassy-crypto"]
 embassy-crypto-hmac-sha512 = ["dep:embassy-crypto"]
 embassy-crypto-hmac-sha512-224 = ["dep:embassy-crypto"]
 embassy-crypto-hmac-sha512-256 = ["dep:embassy-crypto"]
+embassy-crypto-sha3-224 = ["dep:embassy-crypto"]
+embassy-crypto-sha3-256 = ["dep:embassy-crypto"]
+embassy-crypto-sha3-384 = ["dep:embassy-crypto"]
+embassy-crypto-sha3-512 = ["dep:embassy-crypto"]
+embassy-crypto-hmac-sha3-224 = ["dep:embassy-crypto"]
+embassy-crypto-hmac-sha3-256 = ["dep:embassy-crypto"]
+embassy-crypto-hmac-sha3-384 = ["dep:embassy-crypto"]
+embassy-crypto-hmac-sha3-512 = ["dep:embassy-crypto"]
+embassy-crypto-shake128 = ["dep:embassy-crypto"]
+embassy-crypto-shake256 = ["dep:embassy-crypto"]
 embassy-crypto-aes128-ecb = ["dep:embassy-crypto"]
 embassy-crypto-aes128-cbc = ["dep:embassy-crypto"]
 embassy-crypto-aes128-ctr = ["dep:embassy-crypto"]

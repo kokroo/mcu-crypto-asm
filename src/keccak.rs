@@ -23,6 +23,13 @@ mod asm {
     }
 }
 
+/// FIPS 202 domain-separation byte used by the four SHA-3 hash functions.
+pub const SHA3_DOMAIN_SEP: u8 = 0x06;
+
+/// FIPS 202 domain-separation byte used by SHAKE128 and SHAKE256.
+pub const SHAKE_DOMAIN_SEP: u8 = 0x1f;
+
+#[derive(Clone)]
 pub struct KeccakState {
     #[cfg(cortex_m_thumb2)]
     state: [u32; 50],
@@ -120,6 +127,7 @@ impl KeccakState {
     }
 }
 
+#[derive(Clone)]
 pub struct KeccakSponge {
     state: KeccakState,
     rate: usize,
@@ -188,18 +196,59 @@ impl KeccakSponge {
             }
         }
     }
+
+    /// Apply the FIPS 202 padding and move to squeezing mode.
+    ///
+    /// The returned reader produces the output stream incrementally: each
+    /// [`KeccakReader::squeeze`] call yields the next `out.len()` bytes.
+    pub fn finalize(mut self) -> KeccakReader {
+        self.finalize_and_squeeze(&mut []);
+        KeccakReader { sponge: self }
+    }
+}
+
+/// Squeezing half of a SHAKE computation; see [`KeccakSponge::finalize`].
+///
+/// Cloning a reader forks the output stream: both copies squeeze the same
+/// subsequent bytes.
+#[derive(Clone)]
+pub struct KeccakReader {
+    sponge: KeccakSponge,
+}
+
+impl KeccakReader {
+    /// Squeeze the next `out.len()` bytes of the output stream.
+    pub fn squeeze(&mut self, out: &mut [u8]) {
+        self.sponge.finalize_and_squeeze(out);
+    }
+}
+
+pub fn sha3_224(msg: &[u8]) -> [u8; 28] {
+    let mut sponge = KeccakSponge::new(144, SHA3_DOMAIN_SEP);
+    sponge.absorb(msg);
+    let mut out = [0u8; 28];
+    sponge.finalize_and_squeeze(&mut out);
+    out
 }
 
 pub fn sha3_256(msg: &[u8]) -> [u8; 32] {
-    let mut sponge = KeccakSponge::new(136, 0x06);
+    let mut sponge = KeccakSponge::new(136, SHA3_DOMAIN_SEP);
     sponge.absorb(msg);
     let mut out = [0u8; 32];
     sponge.finalize_and_squeeze(&mut out);
     out
 }
 
+pub fn sha3_384(msg: &[u8]) -> [u8; 48] {
+    let mut sponge = KeccakSponge::new(104, SHA3_DOMAIN_SEP);
+    sponge.absorb(msg);
+    let mut out = [0u8; 48];
+    sponge.finalize_and_squeeze(&mut out);
+    out
+}
+
 pub fn sha3_512(msg: &[u8]) -> [u8; 64] {
-    let mut sponge = KeccakSponge::new(72, 0x06);
+    let mut sponge = KeccakSponge::new(72, SHA3_DOMAIN_SEP);
     sponge.absorb(msg);
     let mut out = [0u8; 64];
     sponge.finalize_and_squeeze(&mut out);
@@ -207,15 +256,84 @@ pub fn sha3_512(msg: &[u8]) -> [u8; 64] {
 }
 
 pub fn shake128(msg: &[u8], out: &mut [u8]) {
-    let mut sponge = KeccakSponge::new(168, 0x1f);
+    let mut sponge = KeccakSponge::new(168, SHAKE_DOMAIN_SEP);
     sponge.absorb(msg);
     sponge.finalize_and_squeeze(out);
 }
 
 pub fn shake256(msg: &[u8], out: &mut [u8]) {
-    let mut sponge = KeccakSponge::new(136, 0x1f);
+    let mut sponge = KeccakSponge::new(136, SHAKE_DOMAIN_SEP);
     sponge.absorb(msg);
     sponge.finalize_and_squeeze(out);
+}
+
+/// HMAC over a SHA-3 hash function (RFC 2104 instantiated with FIPS 202).
+///
+/// `rate` and `digest_len` must describe one of the four SHA-3 variants:
+/// `(144, 28)`, `(136, 32)`, `(104, 48)` or `(72, 64)`.
+///
+/// On a 32-bit target this occupies 388 bytes, inside the small
+/// `HmacSha3_*` driver context limit of 576 bytes.
+#[derive(Clone)]
+pub struct HmacSha3 {
+    /// Sponge seeded with `key ^ 0x36`, absorbing the message.
+    inner: KeccakSponge,
+    /// `key ^ 0x5c` padded to one block: the outer hash's prefix.
+    outer_block: [u8; 168],
+    /// Digest length of the SHA-3 variant, in bytes.
+    digest_len: usize,
+}
+
+impl HmacSha3 {
+    /// Start a MAC computation with `key`.
+    pub fn new(rate: usize, digest_len: usize, key: &[u8]) -> Self {
+        assert!(rate <= 168 && rate % 8 == 0);
+        assert!(digest_len <= 64);
+
+        let mut block = [0u8; 168];
+        if key.len() > rate {
+            // RFC 2104: a key longer than one block is hashed first.
+            let mut hasher = KeccakSponge::new(rate, SHA3_DOMAIN_SEP);
+            hasher.absorb(key);
+            let mut hashed = [0u8; 64];
+            hasher.finalize_and_squeeze(&mut hashed[..digest_len]);
+            block[..digest_len].copy_from_slice(&hashed[..digest_len]);
+        } else {
+            block[..key.len()].copy_from_slice(key);
+        }
+
+        let mut outer_block = [0u8; 168];
+        for i in 0..rate {
+            outer_block[i] = block[i] ^ 0x5c;
+            block[i] ^= 0x36;
+        }
+
+        let mut inner = KeccakSponge::new(rate, SHA3_DOMAIN_SEP);
+        inner.absorb(&block[..rate]);
+
+        HmacSha3 {
+            inner,
+            outer_block,
+            digest_len,
+        }
+    }
+
+    /// Absorb `data`.
+    pub fn update(&mut self, data: &[u8]) {
+        self.inner.absorb(data);
+    }
+
+    /// Finish the computation, writing the tag to `out`.
+    pub fn finalize_into(mut self, out: &mut [u8]) {
+        let mut tag = [0u8; 64];
+        self.inner.finalize_and_squeeze(&mut tag[..self.digest_len]);
+
+        let rate = self.inner.rate;
+        let mut outer = KeccakSponge::new(rate, SHA3_DOMAIN_SEP);
+        outer.absorb(&self.outer_block[..rate]);
+        outer.absorb(&tag[..self.digest_len]);
+        outer.finalize_and_squeeze(out);
+    }
 }
 
 #[cfg(not(nistp_asm_cm4))]
