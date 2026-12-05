@@ -20,6 +20,10 @@ use cortex_m as _;
 use cortex_m_rt as _;
 #[allow(unused_imports)]
 use mcu_crypto_asm as _;
+// Forces the stub drivers (md5, sha1, sha224, sha256, hmac-sha1/224/256 —
+// operations this crate does not implement) to be linked so hosts that cannot
+// dead-strip dead references (MSVC) resolve embassy-crypto-test's symbols.
+use embassy_crypto_stub as _;
 #[cfg(all(target_os = "none", target_arch = "xtensa"))]
 use xtensa_lx_rt as _;
 
@@ -69,6 +73,33 @@ macro_rules! suites {
 suites! {
     sha384, sha512, sha512_224, sha512_256,
     hmac_sha384, hmac_sha512, hmac_sha512_224, hmac_sha512_256,
+    // The SHA-3/HMAC-SHA3/SHAKE generated vectors add ~70 KB of .rodata,
+    // which overflows the 768 KB RODATA region of cargo-qemu-test's default
+    // ESP32-S3 memory map. These suites exercise only portable Rust (already
+    // covered by every non-xtensa target), so drop them from the xtensa link
+    // until the map is rebalanced upstream (xoviat/cargo-qemu-test#12).
+    // NOTE: the suites! macro binds attributes to a single following name,
+    // so every name carries its own cfg.
+    #[cfg(not(target_arch = "xtensa"))]
+    sha3_224,
+    #[cfg(not(target_arch = "xtensa"))]
+    sha3_256,
+    #[cfg(not(target_arch = "xtensa"))]
+    sha3_384,
+    #[cfg(not(target_arch = "xtensa"))]
+    sha3_512,
+    #[cfg(not(target_arch = "xtensa"))]
+    hmac_sha3_224,
+    #[cfg(not(target_arch = "xtensa"))]
+    hmac_sha3_256,
+    #[cfg(not(target_arch = "xtensa"))]
+    hmac_sha3_384,
+    #[cfg(not(target_arch = "xtensa"))]
+    hmac_sha3_512,
+    #[cfg(not(target_arch = "xtensa"))]
+    shake128,
+    #[cfg(not(target_arch = "xtensa"))]
+    shake256,
     aes128_ecb, aes256_ecb, aes128_cbc, aes256_cbc, aes128_ctr, aes256_ctr,
     aes128_gcm, aes256_gcm, aes128_ccm, aes256_ccm,
     chacha8, chacha12, chacha20,
