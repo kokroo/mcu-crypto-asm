@@ -106,5 +106,19 @@ suites! {
     chacha8_poly1305, chacha12_poly1305, chacha20_poly1305,
     p256_arith, p256_ecdh, p256_ecdsa, p384_arith, p384_ecdh, p384_ecdsa,
     x25519_dh, x25519_keygen, ed25519_verify, ed25519_sign,
+    // The ML-KEM-768 Wycheproof vectors add ~1.25 MB of .rodata, which fits
+    // neither cargo-qemu-test's 896 KB ESP32-S3 RODATA region nor its 2 MB
+    // Cortex-M33 FLASH region. The portable and assembly paths stay covered
+    // on host/M3/M4/riscv.
+    // NOTE: the suites! macro binds attributes to a single following name,
+    // so every name carries its own cfg.
+    #[cfg(not(any(target_arch = "xtensa", small_flash)))]
+    mlkem_768_keygen,
+    #[cfg(not(any(target_arch = "xtensa", small_flash)))]
+    mlkem_768_encaps,
+    #[cfg(not(any(target_arch = "xtensa", small_flash)))]
+    mlkem_768_decaps,
+    #[cfg(not(any(target_arch = "xtensa", small_flash)))]
+    mlkem_768_decaps_expanded,
     poly1305, chacha20_djb, openssh_chacha20_poly1305,
 }

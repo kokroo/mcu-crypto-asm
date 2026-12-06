@@ -79,6 +79,7 @@
     feature = "embassy-crypto-ed25519",
     feature = "embassy-crypto-poly1305",
     feature = "embassy-crypto-chacha20-djb",
+    feature = "embassy-crypto-ml-kem-768",
 ))]
 pub mod embassy;
 
@@ -90,6 +91,7 @@ pub mod comb_tables;
 pub mod curve25519;
 pub mod keccak;
 pub mod mlkem;
+pub mod mlkem768;
 pub mod params;
 pub mod poly1305;
 pub mod rsa;

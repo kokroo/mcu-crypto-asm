@@ -35,11 +35,19 @@ fn main() {
     println!("cargo:rustc-check-cfg=cfg(nistp_asm_cm0)");
     println!("cargo:rustc-check-cfg=cfg(nistp_asm_xtensa)");
     println!("cargo:rustc-check-cfg=cfg(cortex_m_thumb2)");
+    println!("cargo:rustc-check-cfg=cfg(small_flash)");
+
+    let target = std::env::var("TARGET").unwrap_or_default();
+    // cargo-qemu-test's MPS2-AN505 map has only 2 MiB of flash. The full
+    // embassy suite plus the ML-KEM vectors exceeds it; tests use this cfg
+    // to omit those vectors while retaining every other suite.
+    if target.starts_with("thumbv8m.main") {
+        println!("cargo:rustc-cfg=small_flash");
+    }
 
     if std::env::var("CARGO_FEATURE_FORCE_PORTABLE").is_ok() {
         return;
     }
-    let target = std::env::var("TARGET").unwrap_or_default();
 
     // --- Cortex-M3 / M4 / M7 / M33: Standard Thumb-2 (AES, ChaCha20, Keccak, Poly1305) ---
     if target.starts_with("thumbv7em")

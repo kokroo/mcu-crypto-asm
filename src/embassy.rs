@@ -1052,6 +1052,36 @@ impl drv::Ed25519 for McuCryptoAsmDriver {
 reg::ed25519_impl!(McuCryptoAsmDriver);
 
 // ---------------------------------------------------------------------------
+// ML-KEM-768 (FIPS 203)
+// ---------------------------------------------------------------------------
+
+#[cfg(feature = "embassy-crypto-ml-kem-768")]
+impl drv::MlKem768 for McuCryptoAsmDriver {
+    fn keygen(d: &[u8; 32], z: &[u8; 32]) -> Result<drv::MlKem768DecapsulationKey, drv::Error> {
+        Ok(drv::MlKem768DecapsulationKey(crate::mlkem768::keygen(d, z)))
+    }
+
+    fn encapsulate(
+        ek: &drv::MlKem768EncapsulationKey,
+        m: &[u8; 32],
+    ) -> Result<(drv::MlKem768Ciphertext, [u8; 32]), drv::Error> {
+        let (ct, ss) =
+            crate::mlkem768::encapsulate(&ek.0, m).map_err(|_| drv::Error::InvalidKey)?;
+        Ok((drv::MlKem768Ciphertext(ct), ss))
+    }
+
+    fn decapsulate(
+        dk: &drv::MlKem768DecapsulationKey,
+        ct: &drv::MlKem768Ciphertext,
+    ) -> Result<[u8; 32], drv::Error> {
+        crate::mlkem768::decapsulate(&dk.0, &ct.0).map_err(|_| drv::Error::InvalidKey)
+    }
+}
+
+#[cfg(feature = "embassy-crypto-ml-kem-768")]
+reg::ml_kem_768_impl!(McuCryptoAsmDriver);
+
+// ---------------------------------------------------------------------------
 // AES ECB / CBC
 // ---------------------------------------------------------------------------
 
