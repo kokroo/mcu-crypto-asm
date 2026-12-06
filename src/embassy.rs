@@ -1,6 +1,10 @@
 //! `embassy-crypto-driver` elliptic-curve backend for P-256 and P-384.
 
 use drv::{P256Point, P256Scalar, P256Signature, P384Point, P384Scalar, P384Signature};
+// `reg` aliases the driver-registration macros (`reg::p256_ecdh_impl!`, …).
+// It is referenced only when at least one feature below actually registers
+// something; a stub-only selection (md5, sha1, sha224, …) registers none.
+#[allow(unused_imports)]
 use embassy_crypto as reg;
 /// Re-export of the driver crate (integration tests use this to name its types).
 use embassy_crypto::driver as drv;
@@ -712,8 +716,19 @@ reg::p384_ecdsa_impl!(McuCryptoAsmDriver);
 // AES driver support
 // ---------------------------------------------------------------------------
 
+// Used only inside the GCM and CCM macro expansions below.
+#[cfg(any(
+    feature = "embassy-crypto-aes128-gcm",
+    feature = "embassy-crypto-aes256-gcm",
+    feature = "embassy-crypto-aes128-ccm",
+    feature = "embassy-crypto-aes256-ccm"
+))]
 use crate::aes::AesError;
 
+#[cfg(any(
+    feature = "embassy-crypto-aes128-gcm",
+    feature = "embassy-crypto-aes256-gcm"
+))]
 macro_rules! impl_gcm {
     ($trait:ident, $reg_macro:ident, $ctx:ident, $inner:ident, $key_len:expr) => {
         pub type $ctx = crate::aes::$inner;
@@ -767,6 +782,10 @@ impl_gcm!(Aes256Gcm, aes256_gcm_impl, Aes256GcmContext, Aes256Gcm, 32);
 // CTR (NIST SP 800-38A)
 // ---------------------------------------------------------------------------
 
+#[cfg(any(
+    feature = "embassy-crypto-aes128-ctr",
+    feature = "embassy-crypto-aes256-ctr"
+))]
 macro_rules! impl_ctr {
     ($trait:ident, $reg_macro:ident, $ctx:ident, $inner:ident, $key_len:expr) => {
         pub type $ctx = crate::aes::$inner;
@@ -796,6 +815,10 @@ impl_ctr!(Aes256Ctr, aes256_ctr_impl, Aes256CtrContext, Aes256Ctr, 32);
 // CMAC (NIST SP 800-38B)
 // ---------------------------------------------------------------------------
 
+#[cfg(any(
+    feature = "embassy-crypto-aes128-cmac",
+    feature = "embassy-crypto-aes256-cmac"
+))]
 macro_rules! impl_cmac {
     ($trait:ident, $reg_macro:ident, $ctx:ident, $inner:ident, $key_len:expr) => {
         pub type $ctx = crate::aes::$inner;
@@ -832,7 +855,7 @@ impl_cmac!(
     Aes128Cmac,
     16
 );
-#[cfg(all(target_pointer_width = "64", feature = "embassy-crypto-aes256-cmac"))]
+#[cfg(feature = "embassy-crypto-aes256-cmac")]
 impl_cmac!(
     Aes256Cmac,
     aes256_cmac_impl,
@@ -845,6 +868,10 @@ impl_cmac!(
 // CCM (NIST SP 800-38C / RFC 3610)
 // ---------------------------------------------------------------------------
 
+#[cfg(any(
+    feature = "embassy-crypto-aes128-ccm",
+    feature = "embassy-crypto-aes256-ccm"
+))]
 macro_rules! impl_ccm {
     ($trait:ident, $reg_macro:ident, $ctx:ident, $inner:ident, $key_len:expr) => {
         pub type $ctx = crate::aes::$inner;
@@ -898,6 +925,11 @@ impl_ccm!(Aes256Ccm, aes256_ccm_impl, Aes256CcmContext, Aes256Ccm, 32);
 // ChaCha stream ciphers (RFC 8439 Section 2.4; ChaCha8/ChaCha12 variants)
 // ---------------------------------------------------------------------------
 
+#[cfg(any(
+    feature = "embassy-crypto-chacha8",
+    feature = "embassy-crypto-chacha12",
+    feature = "embassy-crypto-chacha20"
+))]
 macro_rules! impl_chacha_stream {
     ($trait:ident, $reg_macro:ident, $ctx:ident, $rounds:expr) => {
         pub type $ctx = crate::chacha20::ChaCha;
@@ -931,6 +963,11 @@ impl_chacha_stream!(ChaCha20, chacha20_impl, ChaCha20Context, 20);
 // ChaCha-Poly1305 AEAD (RFC 8439 Section 2.8; ChaCha8/ChaCha12 variants)
 // ---------------------------------------------------------------------------
 
+#[cfg(any(
+    feature = "embassy-crypto-chacha8-poly1305",
+    feature = "embassy-crypto-chacha12-poly1305",
+    feature = "embassy-crypto-chacha20-poly1305"
+))]
 macro_rules! impl_chacha_poly {
     ($trait:ident, $reg_macro:ident, $ctx:ident, $rounds:expr) => {
         pub type $ctx = crate::chacha_poly::ChaChaPoly1305;
@@ -1085,6 +1122,10 @@ reg::ml_kem_768_impl!(McuCryptoAsmDriver);
 // AES ECB / CBC
 // ---------------------------------------------------------------------------
 
+#[cfg(any(
+    feature = "embassy-crypto-aes128-ecb",
+    feature = "embassy-crypto-aes256-ecb"
+))]
 macro_rules! impl_ecb {
     ($trait:ident, $reg_macro:ident, $ctx:ident, $inner:ident, $key_len:expr) => {
         pub type $ctx = crate::aes::$inner;
@@ -1111,6 +1152,10 @@ macro_rules! impl_ecb {
     };
 }
 
+#[cfg(any(
+    feature = "embassy-crypto-aes128-cbc",
+    feature = "embassy-crypto-aes256-cbc"
+))]
 macro_rules! impl_cbc {
     ($trait:ident, $reg_macro:ident, $ctx:ident, $inner:ident, $key_len:expr) => {
         pub type $ctx = crate::aes::$inner;
@@ -1157,6 +1202,12 @@ impl_cbc!(Aes256Cbc, aes256_cbc_impl, Aes256CbcContext, Aes256Cbc, 32);
 
 pub use crate::sha512::{HmacSha512Family, Sha512Core, SHA512_224_IV, SHA512_256_IV};
 
+#[cfg(any(
+    feature = "embassy-crypto-sha512",
+    feature = "embassy-crypto-sha384",
+    feature = "embassy-crypto-sha512-224",
+    feature = "embassy-crypto-sha512-256"
+))]
 macro_rules! impl_sha512_family {
     ($trait:ident, $reg_macro:ident, $out_len:expr, $iv:expr) => {
         impl drv::$trait for McuCryptoAsmDriver {
@@ -1193,6 +1244,12 @@ impl_sha512_family!(Sha512_256, sha512_256_impl, 32, SHA512_256_IV);
 // HMAC-SHA512 family (RFC 2104)
 // ---------------------------------------------------------------------------
 
+#[cfg(any(
+    feature = "embassy-crypto-hmac-sha512",
+    feature = "embassy-crypto-hmac-sha384",
+    feature = "embassy-crypto-hmac-sha512-224",
+    feature = "embassy-crypto-hmac-sha512-256"
+))]
 macro_rules! impl_hmac_sha512_family {
     ($trait:ident, $reg_macro:ident, $out_len:expr, $iv:expr) => {
         impl drv::$trait for McuCryptoAsmDriver {
@@ -1234,6 +1291,12 @@ pub use crate::keccak::{HmacSha3, KeccakReader, KeccakSponge};
 // The sponge context is 216 bytes on a 32-bit target, well inside the small
 // opaque limit (384 for SHA-3, 448 for SHAKE), so no `large-*` feature is
 // needed for any variant below.
+#[cfg(any(
+    feature = "embassy-crypto-sha3-224",
+    feature = "embassy-crypto-sha3-256",
+    feature = "embassy-crypto-sha3-384",
+    feature = "embassy-crypto-sha3-512"
+))]
 macro_rules! impl_sha3_family {
     ($trait:ident, $reg_macro:ident, $rate:expr, $out_len:expr) => {
         impl drv::$trait for McuCryptoAsmDriver {
@@ -1272,6 +1335,12 @@ impl_sha3_family!(Sha3_512, sha3_512_impl, 72, 64);
 
 // `HmacSha3` is 388 bytes on a 32-bit target, inside the small context limit
 // of 576 bytes.
+#[cfg(any(
+    feature = "embassy-crypto-hmac-sha3-224",
+    feature = "embassy-crypto-hmac-sha3-256",
+    feature = "embassy-crypto-hmac-sha3-384",
+    feature = "embassy-crypto-hmac-sha3-512"
+))]
 macro_rules! impl_hmac_sha3_family {
     ($trait:ident, $reg_macro:ident, $rate:expr, $out_len:expr) => {
         impl drv::$trait for McuCryptoAsmDriver {
@@ -1307,6 +1376,10 @@ impl_hmac_sha3_family!(HmacSha3_512, hmac_sha3_512_impl, 72, 64);
 // SHAKE extendable-output functions (FIPS 202)
 // ---------------------------------------------------------------------------
 
+#[cfg(any(
+    feature = "embassy-crypto-shake128",
+    feature = "embassy-crypto-shake256"
+))]
 macro_rules! impl_shake {
     ($trait:ident, $reg_macro:ident, $rate:expr) => {
         impl drv::$trait for McuCryptoAsmDriver {

@@ -29,9 +29,13 @@ macro_rules! suites {
     ($($(#[$m:meta])* $name:ident),* $(,)?) => {
         #[qemu_test::tests]
         mod embedded {
-            #[cfg(target_os = "none")]
+            // Both the print import and #[init] exist only for the test bodies
+            // below, which are all gated on embassy-all; without it the module
+            // compiles to zero tests and both would be unused.
+            #[cfg(all(target_os = "none", feature = "embassy-all"))]
             use semihosting::println;
 
+            #[cfg(feature = "embassy-all")]
             #[init]
             fn init() {}
 
@@ -84,6 +88,7 @@ suites! {
     shake256,
     aes128_ecb, aes256_ecb, aes128_cbc, aes256_cbc, aes128_ctr, aes256_ctr,
     aes128_gcm, aes256_gcm, aes128_ccm, aes256_ccm,
+    aes128_cmac, aes256_cmac,
     chacha8, chacha12, chacha20,
     chacha8_poly1305, chacha12_poly1305, chacha20_poly1305,
     p256_arith, p256_ecdh, p256_ecdsa, p384_arith, p384_ecdh, p384_ecdsa,

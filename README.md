@@ -167,6 +167,29 @@ cargo qtest --target riscv32imac-unknown-none-elf --test crypto_kats
 ./run-all.sh
 ```
 
+### Embassy driver features
+
+Each `embassy-crypto-*` feature registers this crate's implementation as the
+global `embassy-crypto` driver for one operation; `embassy-all` selects all of
+them at once. Enabling **any** of them compiles in the driver bridge
+(`src/embassy.rs`, gated by the `embassy_any` cfg that `build.rs` derives from
+the enabled features), so partial selections are fully supported.
+
+When a selected feature needs an operation this crate does not provide
+itself, the code falls back to `embassy-crypto`'s own global driver for it —
+so another driver registered elsewhere (e.g. embassy-stm32's hardware SHA-3)
+serves the call instead. Examples:
+
+- `embassy-crypto-ml-kem-768` without `embassy-crypto-sha3-256`/
+  `embassy-crypto-shake128`/`embassy-crypto-shake256` uses
+  `embassy_crypto::{Sha3_256, Shake128, Shake256}` (see `src/mlkem768.rs`);
+- `embassy-crypto-ed25519` without `embassy-crypto-sha512` uses
+  `embassy_crypto::Sha512` (see `src/curve25519/ed25519.rs`).
+
+Every combination of these features must compile without warnings; run
+`tools/feature-sweep.sh` locally to check each feature individually plus the
+baseline matrix.
+
 ### Running on Real Hardware (RAM Execution)
 
 Binaries execute directly from RAM to avoid Flash wear.

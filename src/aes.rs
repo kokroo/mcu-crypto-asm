@@ -910,6 +910,7 @@ pub fn cmac_double(blk: &[u8; 16]) -> [u8; 16] {
 
 /// Streaming CMAC state shared by both key sizes. Only subkey K1 is stored;
 /// K2 = dbl(K1) is derived in `finalize`.
+#[derive(Clone)]
 pub struct CmacState<E> {
     pub aes: E,
     pub state: [u8; 16],
@@ -985,28 +986,29 @@ impl<E: AesEncrypt> CmacState<E> {
     }
 }
 
-pub struct AesCmac<E, const KEY_LEN: usize> {
+/// Streaming CMAC context. The raw key is *not* retained — the expanded
+/// schedule in `inner.aes` is all that later operations need. Keeping it out
+/// is what lets AES-256 CMAC fit inside embassy-crypto's declared opaque
+/// `Context` size on 32-bit targets (564 → 532 bytes against a 560-byte
+/// budget). `Clone` copies the in-progress state instead of re-deriving from
+/// the key, so cloning mid-message no longer silently restarts the MAC.
+#[derive(Clone)]
+pub struct AesCmac<E> {
     pub inner: CmacState<E>,
-    pub key: [u8; KEY_LEN],
 }
 
-impl<E: AesInit<KEY_LEN>, const KEY_LEN: usize> Clone for AesCmac<E, KEY_LEN> {
-    fn clone(&self) -> Self {
-        Self {
-            inner: CmacState::new(E::new(&self.key)),
-            key: self.key,
-        }
-    }
-}
-
-impl<E: AesInit<KEY_LEN>, const KEY_LEN: usize> AesCmac<E, KEY_LEN> {
-    pub fn new(key: &[u8; KEY_LEN]) -> Self {
+impl<E> AesCmac<E> {
+    pub fn new<const N: usize>(key: &[u8; N]) -> Self
+    where
+        E: AesInit<N>,
+    {
         Self {
             inner: CmacState::new(E::new(key)),
-            key: *key,
         }
     }
+}
 
+impl<E: AesEncrypt> AesCmac<E> {
     pub fn update(&mut self, data: &[u8]) {
         self.inner.update(data);
     }
@@ -1020,8 +1022,8 @@ impl<E: AesInit<KEY_LEN>, const KEY_LEN: usize> AesCmac<E, KEY_LEN> {
     }
 }
 
-pub type Aes128Cmac = AesCmac<Aes128, 16>;
-pub type Aes256Cmac = AesCmac<Aes256, 32>;
+pub type Aes128Cmac = AesCmac<Aes128>;
+pub type Aes256Cmac = AesCmac<Aes256>;
 
 // ---------------------------------------------------------------------------
 // CCM (NIST SP 800-38C / RFC 3610)
