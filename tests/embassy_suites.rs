@@ -14,34 +14,16 @@
 #![cfg_attr(target_os = "none", no_std, no_main)]
 #![allow(unexpected_cfgs)]
 
-#[cfg(all(target_os = "none", target_arch = "arm"))]
-use cortex_m as _;
-#[cfg(all(target_os = "none", target_arch = "arm"))]
-use cortex_m_rt as _;
 #[allow(unused_imports)]
 use mcu_crypto_asm as _;
 // Forces the stub drivers (md5, sha1, sha224, sha256, hmac-sha1/224/256 —
 // operations this crate does not implement) to be linked so hosts that cannot
 // dead-strip dead references (MSVC) resolve embassy-crypto-test's symbols.
 use embassy_crypto_stub as _;
-#[cfg(all(target_os = "none", target_arch = "xtensa"))]
-use xtensa_lx_rt as _;
 
-#[cfg(all(target_os = "none", target_arch = "riscv32"))]
-core::arch::global_asm!(
-    r#"
-    .section .text._start, "ax", @progbits
-    .globl _start
-    .align 2
-_start:
-    .option push
-    .option norelax
-    la sp, _stack_top
-    .option pop
-    call main
-1:  j 1b
-"#
-);
+// Bare-metal runtime force-links (cortex-m/cortex-m-rt/xtensa-lx-rt) and the
+// riscv32 `_start` stub are emitted by the `#[qemu_test::tests]` expansion
+// itself (qemu-test >= 0.2.0).
 
 macro_rules! suites {
     ($($(#[$m:meta])* $name:ident),* $(,)?) => {
