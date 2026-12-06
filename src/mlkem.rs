@@ -734,19 +734,25 @@ impl Polynomial {
     }
 
     // --- Portable fallback implementations ---
+    //
+    // FIPS 203 reference structure (PQClean `ml-kem-768/clean`): Montgomery
+    // arithmetic with the standard zeta table, bit-reversed output. The
+    // assembly backend implements the same transform in Plantard arithmetic;
+    // both must agree bit-for-bit after reduction, which
+    // `test_ntt_chain_matches_schoolbook` and the ML-KEM Wycheproof suites
+    // check.
 
     #[cfg(any(not(nistp_asm_cm4), feature = "force-portable"))]
     fn portable_ntt(&mut self) {
-        let mut len = 128;
-        let mut k = 0;
+        let mut len = 128usize;
+        let mut k = 1usize;
         while len >= 2 {
-            let mut start = 0;
+            let mut start = 0usize;
             while start < KYBER_N {
-                let twiddle = ZETAS_ASM[k];
+                let zeta = KYBER_ZETAS[k];
                 k += 1;
                 for j in start..(start + len) {
-                    let a1 = self.coeffs[j + len];
-                    let t = plant_mul(a1, twiddle);
+                    let t = fqmul(zeta, self.coeffs[j + len]);
                     self.coeffs[j + len] = self.coeffs[j].wrapping_sub(t);
                     self.coeffs[j] = self.coeffs[j].wrapping_add(t);
                 }
@@ -754,59 +760,54 @@ impl Polynomial {
             }
             len >>= 1;
         }
+        // The reference's `poly_ntt` reduces after the transform.
+        for c in self.coeffs.iter_mut() {
+            *c = barrett_centered(*c);
+        }
     }
 
     #[cfg(any(not(nistp_asm_cm4), feature = "force-portable"))]
     fn portable_invntt(&mut self) {
-        let mut len = 2;
-        let mut k = 0;
+        let mut len = 2usize;
+        let mut k = 127usize;
         while len <= 128 {
-            let mut start = 0;
+            let mut start = 0usize;
             while start < KYBER_N {
-                let twiddle = ZETAS_INV_CT_ASM[k];
-                k += 1;
+                let zeta = KYBER_ZETAS[k];
+                k -= 1;
                 for j in start..(start + len) {
-                    let a0 = self.coeffs[j];
-                    let a1 = self.coeffs[j + len];
-                    self.coeffs[j] = a0.wrapping_add(a1);
-                    let diff = a0.wrapping_sub(a1);
-                    self.coeffs[j + len] = plant_mul(diff, twiddle);
+                    let t = self.coeffs[j];
+                    self.coeffs[j] = barrett_centered(t.wrapping_add(self.coeffs[j + len]));
+                    let diff = self.coeffs[j + len].wrapping_sub(t);
+                    self.coeffs[j + len] = fqmul(zeta, diff);
                 }
                 start += 2 * len;
             }
             len <<= 1;
         }
+        // Global factor `mont^2 / 128` that folds in the 2^-16 of the
+        // Montgomery-scaled products and the 1/128 of the inverse layers.
+        for c in self.coeffs.iter_mut() {
+            *c = fqmul(*c, INVNTT_F);
+        }
     }
 
     #[cfg(any(not(nistp_asm_cm4), feature = "force-portable"))]
     fn portable_basemul(&mut self, a: &Self, b: &Self) {
-        for i in 0..64 {
-            let zeta = ZETAS_BASEMUL[i];
-            // basemul for 4*i .. 4*i + 1
-            let a0 = a.coeffs[4 * i] as i32;
-            let a1 = a.coeffs[4 * i + 1] as i32;
-            let b0 = b.coeffs[4 * i] as i32;
-            let b1 = b.coeffs[4 * i + 1];
-
-            let b1_zeta = plant_mul(b1, zeta) as i32;
-            let c0 = a0 * b0 + a1 * b1_zeta;
-            let c1 = a0 * (b.coeffs[4 * i + 1] as i32) + a1 * b0;
-
-            self.coeffs[4 * i] = plant_red(c0);
-            self.coeffs[4 * i + 1] = plant_red(c1);
-
-            // basemul for 4*i + 2 .. 4*i + 3 with -zeta
-            let a2 = a.coeffs[4 * i + 2] as i32;
-            let a3 = a.coeffs[4 * i + 3] as i32;
-            let b2 = b.coeffs[4 * i + 2] as i32;
-            let b3 = b.coeffs[4 * i + 3];
-
-            let b3_neg_zeta = plant_mul(b3, -zeta) as i32;
-            let c2 = a2 * b2 + a3 * b3_neg_zeta;
-            let c3 = a2 * (b.coeffs[4 * i + 3] as i32) + a3 * b2;
-
-            self.coeffs[4 * i + 2] = plant_red(c2);
-            self.coeffs[4 * i + 3] = plant_red(c3);
+        for i in 0..KYBER_N / 4 {
+            let zeta = KYBER_ZETAS[64 + i];
+            basemul_pair(
+                &mut self.coeffs[4 * i..],
+                &a.coeffs[4 * i..],
+                &b.coeffs[4 * i..],
+                zeta,
+            );
+            basemul_pair(
+                &mut self.coeffs[4 * i + 2..],
+                &a.coeffs[4 * i + 2..],
+                &b.coeffs[4 * i + 2..],
+                -zeta,
+            );
         }
     }
 }
@@ -846,6 +847,65 @@ pub fn barrett_reduce(a: i16) -> i16 {
         rem -= KYBER_Q;
     }
     rem
+}
+
+// ---------------------------------------------------------------------------
+// FIPS 203 NTT (portable backend): Montgomery arithmetic over the standard
+// zeta table, transliterated from the PQClean `ml-kem-768/clean` reference.
+// ---------------------------------------------------------------------------
+
+/// `q^{-1} mod 2^16` as a signed 16-bit integer (Montgomery reduction).
+const QINV: i16 = -3327;
+
+/// Global factor of the inverse NTT: `mont^2 / 128` mod q.
+const INVNTT_F: i16 = 1441;
+
+/// Montgomery-form roots of unity for the FIPS 203 NTT (`zeta = 17`,
+/// bit-reversed tree), as published in the reference implementation.
+pub static KYBER_ZETAS: [i16; 128] = [
+    -1044, -758, -359, -1517, 1493, 1422, 287, 202, -171, 622, 1577, 182, 962, -1202, -1474, 1468,
+    573, -1325, 264, 383, -829, 1458, -1602, -130, -681, 1017, 732, 608, -1542, 411, -205, -1571,
+    1223, 652, -552, 1015, -1293, 1491, -282, -1544, 516, -8, -320, -666, -1618, -1162, 126, 1469,
+    -853, -90, -271, 830, 107, -1421, -247, -951, -398, 961, -1508, -725, 448, -1065, 677, -1275,
+    -1103, 430, 555, 843, -1251, 871, 1550, 105, 422, 587, 177, -235, -291, -460, 1574, 1653, -246,
+    778, 1159, -147, -777, 1483, -602, 1119, -1590, 644, -872, 349, 418, 329, -156, -75, 817, 1097,
+    603, 610, 1322, -1285, -1465, 384, -1215, -136, 1218, -1335, -874, 220, -1187, -1659, -1185,
+    -1530, -1278, 794, -1510, -854, -870, 478, -108, -308, 996, 991, 958, -1460, 1522, 1628,
+];
+
+/// Montgomery reduction: `a * R^{-1} mod q` for `|a| <= q * 2^15`, into
+/// `{-q + 1, ..., q - 1}`. Branchless.
+#[inline]
+fn montgomery_reduce(a: i32) -> i16 {
+    let t = (((a as i16) as i32) * (QINV as i32)) as i16;
+    ((a - (t as i32) * (KYBER_Q as i32)) >> 16) as i16
+}
+
+/// `a * b * R^{-1} mod q`.
+#[inline]
+fn fqmul(a: i16, b: i16) -> i16 {
+    montgomery_reduce((a as i32) * (b as i32))
+}
+
+/// Barrett reduction into the centered representatives
+/// `-{(q - 1)/2}, ..., {(q - 1)/2}` (the reference form). Branchless.
+#[inline]
+fn barrett_centered(a: i16) -> i16 {
+    const V: i32 = ((1 << 26) + (KYBER_Q as i32) / 2) / (KYBER_Q as i32);
+    let t = ((V * (a as i32) + (1 << 25)) >> 26) as i16;
+    a.wrapping_sub(t.wrapping_mul(KYBER_Q))
+}
+
+/// `r = a * b` in `Z_q[X]/(X^2 - zeta)` for one two-coefficient block
+/// (reference `basemul`).
+#[inline]
+fn basemul_pair(r: &mut [i16], a: &[i16], b: &[i16], zeta: i16) {
+    let mut r0 = fqmul(a[1], b[1]);
+    r0 = fqmul(r0, zeta);
+    r0 = r0.wrapping_add(fqmul(a[0], b[0]));
+    let r1 = fqmul(a[0], b[1]).wrapping_add(fqmul(a[1], b[0]));
+    r[0] = r0;
+    r[1] = r1;
 }
 
 #[cfg(test)]
@@ -908,6 +968,32 @@ mod tests {
         p.to_bytes(&mut bytes);
         let recovered = Polynomial::from_bytes(&bytes);
         assert_eq!(p.coeffs, recovered.coeffs);
+    }
+
+    /// The explicit NTT chain (`ntt` → `basemul` → `invntt` → `reduce`),
+    /// which the ML-KEM code uses, must agree with the schoolbook product.
+    /// `mul_ring` only exercises it on the assembly backend; on the portable
+    /// backend it is a schoolbook product itself, so check the chain here.
+    #[test]
+    fn test_ntt_chain_matches_schoolbook() {
+        let mut a = Polynomial::ZERO;
+        let mut b = Polynomial::ZERO;
+        for i in 0..KYBER_N {
+            a.coeffs[i] = ((i * 41 + 3) % (KYBER_Q as usize)) as i16;
+            b.coeffs[i] = ((i * 7 + 101) % (KYBER_Q as usize)) as i16;
+        }
+        let expected = schoolbook_mul(&a.coeffs, &b.coeffs);
+
+        let mut an = a;
+        let mut bn = b;
+        an.ntt();
+        bn.ntt();
+        let mut prod = an.basemul(&bn);
+        prod.invntt();
+        prod.reduce();
+        for i in 0..KYBER_N {
+            assert_eq!(prod.coeffs[i], expected[i], "NTT chain mismatch at {i}");
+        }
     }
 
     #[test]
