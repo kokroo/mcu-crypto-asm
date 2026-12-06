@@ -336,7 +336,7 @@ impl HmacSha3 {
     }
 }
 
-#[cfg(not(nistp_asm_cm4))]
+#[cfg(not(cortex_m_thumb2))]
 mod portable {
     const RC: [u64; 24] = [
         0x0000000000000001,

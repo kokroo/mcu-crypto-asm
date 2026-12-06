@@ -855,9 +855,11 @@ pub fn barrett_reduce(a: i16) -> i16 {
 // ---------------------------------------------------------------------------
 
 /// `q^{-1} mod 2^16` as a signed 16-bit integer (Montgomery reduction).
+#[cfg(any(not(nistp_asm_cm4), feature = "force-portable"))]
 const QINV: i16 = -3327;
 
 /// Global factor of the inverse NTT: `mont^2 / 128` mod q.
+#[cfg(any(not(nistp_asm_cm4), feature = "force-portable"))]
 const INVNTT_F: i16 = 1441;
 
 /// Montgomery-form roots of unity for the FIPS 203 NTT (`zeta = 17`,
@@ -875,6 +877,7 @@ pub static KYBER_ZETAS: [i16; 128] = [
 
 /// Montgomery reduction: `a * R^{-1} mod q` for `|a| <= q * 2^15`, into
 /// `{-q + 1, ..., q - 1}`. Branchless.
+#[cfg(any(not(nistp_asm_cm4), feature = "force-portable"))]
 #[inline]
 fn montgomery_reduce(a: i32) -> i16 {
     let t = (((a as i16) as i32) * (QINV as i32)) as i16;
@@ -882,6 +885,7 @@ fn montgomery_reduce(a: i32) -> i16 {
 }
 
 /// `a * b * R^{-1} mod q`.
+#[cfg(any(not(nistp_asm_cm4), feature = "force-portable"))]
 #[inline]
 fn fqmul(a: i16, b: i16) -> i16 {
     montgomery_reduce((a as i32) * (b as i32))
@@ -889,6 +893,7 @@ fn fqmul(a: i16, b: i16) -> i16 {
 
 /// Barrett reduction into the centered representatives
 /// `-{(q - 1)/2}, ..., {(q - 1)/2}` (the reference form). Branchless.
+#[cfg(any(not(nistp_asm_cm4), feature = "force-portable"))]
 #[inline]
 fn barrett_centered(a: i16) -> i16 {
     const V: i32 = ((1 << 26) + (KYBER_Q as i32) / 2) / (KYBER_Q as i32);
@@ -898,6 +903,7 @@ fn barrett_centered(a: i16) -> i16 {
 
 /// `r = a * b` in `Z_q[X]/(X^2 - zeta)` for one two-coefficient block
 /// (reference `basemul`).
+#[cfg(any(not(nistp_asm_cm4), feature = "force-portable"))]
 #[inline]
 fn basemul_pair(r: &mut [i16], a: &[i16], b: &[i16], zeta: i16) {
     let mut r0 = fqmul(a[1], b[1]);
