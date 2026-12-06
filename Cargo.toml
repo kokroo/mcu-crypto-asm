@@ -86,6 +86,7 @@ embassy-all = [
     "embassy-crypto-chacha8-poly1305", "embassy-crypto-chacha12-poly1305", "embassy-crypto-chacha20-poly1305",
     "embassy-crypto-x25519", "embassy-crypto-ed25519",
     "embassy-crypto-poly1305", "embassy-crypto-chacha20-djb",
+    "embassy-crypto-ml-kem-768",
 ]
 
 ## One feature per `embassy-crypto` driver. Enabling it registers this crate's
@@ -143,6 +144,7 @@ embassy-crypto-x25519 = ["dep:embassy-crypto"]
 embassy-crypto-ed25519 = ["dep:embassy-crypto"]
 embassy-crypto-poly1305 = ["dep:embassy-crypto"]
 embassy-crypto-chacha20-djb = ["dep:embassy-crypto"]
+embassy-crypto-ml-kem-768 = ["dep:embassy-crypto"]
 
 
 [profile.release]
