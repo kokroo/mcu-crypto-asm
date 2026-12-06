@@ -36,6 +36,16 @@ fn main() {
     println!("cargo:rustc-check-cfg=cfg(nistp_asm_xtensa)");
     println!("cargo:rustc-check-cfg=cfg(cortex_m_thumb2)");
     println!("cargo:rustc-check-cfg=cfg(small_flash)");
+    println!("cargo:rustc-check-cfg=cfg(embassy_any)");
+
+    // `src/embassy.rs` registers this crate's embassy-crypto drivers. Gate it
+    // on ANY embassy feature being selected: every feature may call
+    // embassy-crypto for operations this crate does not provide itself, so the
+    // gate is derived here instead of tracking the feature list by hand.
+    // Must be emitted before the force-portable early return below.
+    if std::env::vars().any(|(k, _)| k.starts_with("CARGO_FEATURE_EMBASSY")) {
+        println!("cargo:rustc-cfg=embassy_any");
+    }
 
     let target = std::env::var("TARGET").unwrap_or_default();
     // cargo-qemu-test's MPS2-AN505 map has only 2 MiB of flash. The full

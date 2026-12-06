@@ -14,42 +14,28 @@
 #![cfg_attr(target_os = "none", no_std, no_main)]
 #![allow(unexpected_cfgs)]
 
-#[cfg(all(target_os = "none", target_arch = "arm"))]
-use cortex_m as _;
-#[cfg(all(target_os = "none", target_arch = "arm"))]
-use cortex_m_rt as _;
 #[allow(unused_imports)]
 use mcu_crypto_asm as _;
 // Forces the stub drivers (md5, sha1, sha224, sha256, hmac-sha1/224/256 —
 // operations this crate does not implement) to be linked so hosts that cannot
 // dead-strip dead references (MSVC) resolve embassy-crypto-test's symbols.
 use embassy_crypto_stub as _;
-#[cfg(all(target_os = "none", target_arch = "xtensa"))]
-use xtensa_lx_rt as _;
 
-#[cfg(all(target_os = "none", target_arch = "riscv32"))]
-core::arch::global_asm!(
-    r#"
-    .section .text._start, "ax", @progbits
-    .globl _start
-    .align 2
-_start:
-    .option push
-    .option norelax
-    la sp, _stack_top
-    .option pop
-    call main
-1:  j 1b
-"#
-);
+// Bare-metal runtime force-links (cortex-m/cortex-m-rt/xtensa-lx-rt) and the
+// riscv32 `_start` stub are emitted by the `#[qemu_test::tests]` expansion
+// itself (qemu-test >= 0.2.0).
 
 macro_rules! suites {
     ($($(#[$m:meta])* $name:ident),* $(,)?) => {
         #[qemu_test::tests]
         mod embedded {
-            #[cfg(target_os = "none")]
+            // Both the print import and #[init] exist only for the test bodies
+            // below, which are all gated on embassy-all; without it the module
+            // compiles to zero tests and both would be unused.
+            #[cfg(all(target_os = "none", feature = "embassy-all"))]
             use semihosting::println;
 
+            #[cfg(feature = "embassy-all")]
             #[init]
             fn init() {}
 
@@ -102,6 +88,7 @@ suites! {
     shake256,
     aes128_ecb, aes256_ecb, aes128_cbc, aes256_cbc, aes128_ctr, aes256_ctr,
     aes128_gcm, aes256_gcm, aes128_ccm, aes256_ccm,
+    aes128_cmac, aes256_cmac,
     chacha8, chacha12, chacha20,
     chacha8_poly1305, chacha12_poly1305, chacha20_poly1305,
     p256_arith, p256_ecdh, p256_ecdsa, p384_arith, p384_ecdh, p384_ecdsa,
