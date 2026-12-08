@@ -183,6 +183,9 @@ serves the call instead. Examples:
 - `embassy-crypto-ml-kem-768` without `embassy-crypto-sha3-256`/
   `embassy-crypto-shake128`/`embassy-crypto-shake256` uses
   `embassy_crypto::{Sha3_256, Shake128, Shake256}` (see `src/mlkem768.rs`);
+- `embassy-crypto-ml-dsa-65` without `embassy-crypto-shake128`/
+  `embassy-crypto-shake256` uses `embassy_crypto::{Shake128, Shake256}`
+  (see `src/mldsa65.rs`);
 - `embassy-crypto-ed25519` without `embassy-crypto-sha512` uses
   `embassy_crypto::Sha512` (see `src/curve25519/ed25519.rs`).
 

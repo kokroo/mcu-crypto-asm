@@ -47,6 +47,7 @@ done
 
 echo "host specials"
 for feat in "all-features" "embassy-crypto-ml-kem-768,embassy-crypto-sha3-256" \
+            "embassy-crypto-ml-dsa-65" \
             "embassy-crypto-x25519,embassy-crypto-poly1305" \
             "embassy-crypto-ed25519,embassy-crypto-sha512" \
             "force-portable,embassy-crypto-sha3-256"; do
