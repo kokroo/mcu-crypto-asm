@@ -17,15 +17,20 @@ categories = ["cryptography", "no-std", "embedded"]
 keywords = ["crypto", "embedded", "no-std", "cortex-m", "assembly"]
 
 [dependencies]
-embassy-crypto = { git = "https://github.com/embassy-rs/embassy", rev = "443643e3291cad2b46d536b708bc2fc8fe2b17ab", optional = true }
+# ML-DSA-65 (FIPS 204) arrives in embassy-crypto with PR
+# https://github.com/embassy-rs/embassy/pull/7782 (Swiftb0y:ml-dsa-65); the
+# three embassy crates must all track that branch, since `ml_dsa_65_impl!`
+# and the ML-DSA test vectors only exist there. Re-pin a `rev` against
+# embassy-rs/embassy once that PR merges.
+embassy-crypto = { git = "https://github.com/Swiftb0y/embassy", branch = "ml-dsa-65", optional = true }
 
 [dev-dependencies]
-embassy-crypto-test = { git = "https://github.com/embassy-rs/embassy", rev = "443643e3291cad2b46d536b708bc2fc8fe2b17ab", features = ["rng"] }
+embassy-crypto-test = { git = "https://github.com/Swiftb0y/embassy", branch = "ml-dsa-65", features = ["rng"] }
 # Stubs for the drivers this crate does not implement (md5, sha1, sha224,
 # sha256, hmac-sha1/224/256): `cargo test --features embassy-all` links their
 # symbols from here instead of failing with unresolved externals on hosts
 # (MSVC) that cannot dead-strip them. Any stub that actually runs panics.
-embassy-crypto-stub = { git = "https://github.com/embassy-rs/embassy", rev = "443643e3291cad2b46d536b708bc2fc8fe2b17ab", default-features = false, features = ["embassy-crypto-md5", "embassy-crypto-sha1", "embassy-crypto-sha224", "embassy-crypto-sha256", "embassy-crypto-hmac-sha1", "embassy-crypto-hmac-sha224", "embassy-crypto-hmac-sha256"] }
+embassy-crypto-stub = { git = "https://github.com/Swiftb0y/embassy", branch = "ml-dsa-65", default-features = false, features = ["embassy-crypto-md5", "embassy-crypto-sha1", "embassy-crypto-sha224", "embassy-crypto-sha256", "embassy-crypto-hmac-sha1", "embassy-crypto-hmac-sha224", "embassy-crypto-hmac-sha256"] }
 qemu-test = "0.2.0"
 
 # Host-only dev-dependencies. These transitively require std (getrandom via
@@ -87,6 +92,7 @@ embassy-all = [
     "embassy-crypto-x25519", "embassy-crypto-ed25519",
     "embassy-crypto-poly1305", "embassy-crypto-chacha20-djb",
     "embassy-crypto-ml-kem-768",
+    "embassy-crypto-ml-dsa-65",
 ]
 
 ## One feature per `embassy-crypto` driver. Enabling it registers this crate's
@@ -145,6 +151,7 @@ embassy-crypto-ed25519 = ["dep:embassy-crypto"]
 embassy-crypto-poly1305 = ["dep:embassy-crypto"]
 embassy-crypto-chacha20-djb = ["dep:embassy-crypto"]
 embassy-crypto-ml-kem-768 = ["dep:embassy-crypto"]
+embassy-crypto-ml-dsa-65 = ["dep:embassy-crypto"]
 
 
 [profile.release]

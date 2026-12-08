@@ -107,5 +107,11 @@ suites! {
     mlkem_768_decaps,
     #[cfg(not(any(target_arch = "xtensa", small_flash)))]
     mlkem_768_decaps_expanded,
+    // The ML-DSA-65 Wycheproof vectors add ~2.5 MB of .rodata on top of the
+    // ML-KEM ones, so they carry the same exclusions as those suites.
+    #[cfg(not(any(target_arch = "xtensa", small_flash)))]
+    mldsa_65_sign_seed,
+    #[cfg(not(any(target_arch = "xtensa", small_flash)))]
+    mldsa_65_verify,
     poly1305, chacha20_djb, openssh_chacha20_poly1305,
 }
