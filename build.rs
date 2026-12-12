@@ -27,6 +27,7 @@ fn main() {
     println!("cargo:rerun-if-changed=asm/cortex_m_chacha20.S");
     println!("cargo:rerun-if-changed=asm/cortex_m_keccak.S");
     println!("cargo:rerun-if-changed=asm/cortex_m_mlkem.S");
+    println!("cargo:rerun-if-changed=asm/riscv32_mlkem.S");
     println!("cargo:rerun-if-changed=asm/cortex_m_mldsa.S");
     println!("cargo:rerun-if-changed=asm/cortex_m_sha512.S");
     println!("cargo:rerun-if-changed=asm/cortex_m_ghash.S");
@@ -35,6 +36,8 @@ fn main() {
     println!("cargo:rustc-check-cfg=cfg(nistp_asm_cm0)");
     println!("cargo:rustc-check-cfg=cfg(nistp_asm_xtensa)");
     println!("cargo:rustc-check-cfg=cfg(cortex_m_thumb2)");
+    println!("cargo:rustc-check-cfg=cfg(mlkem_asm)");
+    println!("cargo:rustc-check-cfg=cfg(mlkem_asm_riscv32)");
     println!("cargo:rustc-check-cfg=cfg(small_flash)");
     println!("cargo:rustc-check-cfg=cfg(embassy_any)");
 
@@ -76,6 +79,7 @@ fn main() {
     // --- Cortex-M4 / M7 (always has UMAAL) or Cortex-M33 with DSP (+dsp) ---
     if target.starts_with("thumbv7em") || (target.starts_with("thumbv8m.main") && has_dsp) {
         println!("cargo:rustc-cfg=nistp_asm_cm4");
+        println!("cargo:rustc-cfg=mlkem_asm");
     } else if target.starts_with("thumbv8m.main") {
         println!(
             "cargo:warning=mcu-crypto-asm: {target} compiled without DSP extension (+dsp) — \
@@ -83,6 +87,17 @@ fn main() {
              uses portable backend. To enable UMAAL hardware acceleration, compile with \
              RUSTFLAGS=\"-C target-feature=+dsp\"."
         );
+    }
+
+    // --- RV32IM / RV32IMC / RV32IMAC: scalar Montgomery ML-KEM ---
+    // Generic QEMU exposes no Espressif PIE SIMD extension. The handwritten
+    // assembly therefore sticks to the common RV32IM denominator, which also
+    // runs on ESP32-C2/C3/C6/H2. Targets without M retain the portable backend.
+    if std::env::var("CARGO_CFG_TARGET_ARCH").as_deref() == Ok("riscv32")
+        && target_features.split(',').any(|f| f == "m")
+    {
+        println!("cargo:rustc-cfg=mlkem_asm_riscv32");
+        println!("cargo:rustc-cfg=mlkem_asm");
     }
 
     // --- Cortex-M0 / M0+: ARMv6-M (Thumb-1 only, no UMAAL) ---

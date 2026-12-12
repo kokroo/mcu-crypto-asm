@@ -145,7 +145,9 @@ All operations execute in strictly constant time with zero operand-dependent bra
 | `thumbv8m.main-none-eabi(hf)` | Cortex-M33 (STM32H5, nRF5340, etc.) | Hand-written Assembly | Hardware `UMAAL` + DWT LAR unlock |
 | `xtensa-esp32s3-none-elf` | Xtensa LX7 (ESP32-S3) | Hand-written Assembly | Needs Espressif toolchain |
 | `xtensa-esp32s2-none-elf` | Xtensa LX7 (ESP32-S2) | Hand-written Assembly | Needs Espressif toolchain |
-| `*` (Any other target) | Host / RISC-V / Cortex-M0+ | Portable Rust | Constant-time fallback |
+| `riscv32imac-unknown-none-elf` | Generic RV32IMAC, ESP32-C6/H2 class cores | Hand-written ML-KEM Assembly | RV32IM subset; portable Rust for other primitives |
+| `riscv32imc-unknown-none-elf` | Generic RV32IMC, ESP32-C2/C3 class cores | Hand-written ML-KEM Assembly | RV32IM subset; portable Rust for other primitives |
+| `*` (Any other target) | Host / Cortex-M0+ / other ISAs | Portable Rust | Constant-time fallback |
 
 ---
 
@@ -162,6 +164,10 @@ cargo qtest --target thumbv7em-none-eabihf --test crypto_kats
 cargo qtest --target thumbv7m-none-eabi --test crypto_kats
 cargo qtest --target thumbv6m-none-eabi --test crypto_kats
 cargo qtest --target riscv32imac-unknown-none-elf --test crypto_kats
+
+# ML-KEM-768 keygen/encaps/decaps Wycheproof vectors on handwritten RV32 assembly
+cargo qtest --target riscv32imac-unknown-none-elf --features embassy-all \
+  --test embassy_suites --release -- mlkem_768
 
 # Full multi-target test under QEMU
 ./run-all.sh
@@ -269,6 +275,7 @@ See [TODO.md](TODO.md) for our comprehensive cross-architecture algorithm optimi
 | **RSA-1024 / 2048 / 4096** | **Target 1** (ARMv7E-M / ARMv8-M: Cortex-M4/M7/M33) | Bignum Montgomery multiplication & squaring engine (`asm/cortex_m_bignum.S`) | **Emil Lenngren** ([`Emill/rsa-armv7`](https://github.com/Emill/rsa-armv7)) | BSD-2-Clause |
 | **RSA-1024 / 2048 / 4096** | **Target 2** (ARMv6-M: Cortex-M0/M0+) | Constant-time CIOS Montgomery reduction engine | **Shiv Kokroo** (Original Implementation) | BSD-3-Clause |
 | **ML-KEM (Kyber)** | **Target 1** (ARMv7E-M / ARMv8-M: Cortex-M4/M7/M33) | Plantard arithmetic and DSP SIMD NTT/InvNTT/Basemul assembly (`asm/cortex_m_mlkem.S`) | **Junhao Huang** ([eprint 2022/956](https://eprint.iacr.org/2022/956.pdf)) & **PQM4 Contributors** ([`mupq/pqm4`](https://github.com/mupq/pqm4)) | CC0 / Apache-2.0 |
+| **ML-KEM (Kyber)** | RV32IM/IMC/IMAC | Handwritten Montgomery NTT/InvNTT/Basemul assembly (`asm/riscv32_mlkem.S`) | Project contributors (original implementation) | BSD-3-Clause |
 | **ML-KEM (Kyber)** | All MCU Targets | Safe `Polynomial` API, 12-bit serialization, ring arithmetic | **Shiv Kokroo** (Original Implementation) | BSD-3-Clause |
 | **ML-DSA (Dilithium)** | **Target 1** (ARMv7E-M / ARMv8-M: Cortex-M4/M7/M33) | DSP SIMD NTT/InvNTT and pointwise Montgomery multiplication (`asm/cortex_m_mldsa.S`) | **Amin Abdulrahman, Vincent Hwang, Nele Mentens, Julian Wälde** ([`mupq/pqm4`](https://github.com/mupq/pqm4)) | CC0 / Apache-2.0 |
 | **ML-DSA (Dilithium)** | All MCU Targets | Safe `Polynomial` API, Montgomery reduction, pointwise accumulation | **Shiv Kokroo** (Original Implementation) | BSD-3-Clause |
