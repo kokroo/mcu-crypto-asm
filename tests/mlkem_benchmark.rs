@@ -312,13 +312,20 @@ mod embedded {
 
         /// Linearity tolerance for the instrument check, in per-mille of the
         /// expected 4.000 ratio. Under QEMU's icount the retired-instruction
-        /// count is deterministic and the ratio comes out exact; a host
-        /// wall-clock run is noisy (frequency scaling, scheduler), so it gets
-        /// a looser band.
+        /// count is deterministic and the ratio comes out exact, so the guest
+        /// keeps a tight band. A host wall-clock run is noisy (frequency
+        /// scaling, scheduler, shared CI runners), so it gets a wider one:
+        /// the property under test is a window that measures ~4.000 for 4x
+        /// the work versus a badly pinned one that measures ~1.000 for both,
+        /// and even 600 per mille separates those two cleanly.
         #[cfg(all(target_os = "none", target_arch = "riscv32"))]
         const RATIO_TOL_PER_MILLE: u64 = 50;
         #[cfg(not(target_os = "none"))]
-        const RATIO_TOL_PER_MILLE: u64 = 200;
+        const RATIO_TOL_PER_MILLE: u64 = 400;
+
+        /// Attempts made by [`validate_instrument`]; the smallest reading of
+        /// each window size wins. See there for why.
+        const VALIDATE_ATTEMPTS: usize = 5;
 
         /// The counter is only trustworthy if the window scales linearly with
         /// the work done, and only if the overhead of a window itself is
@@ -326,10 +333,24 @@ mod embedded {
         fn validate_instrument() {
             // Warm the code path and the host CPU frequency first: measuring
             // a cold 1M window against a warm 4M one skews the ratio on a
-            // wall-clock counter (QEMU icount is unaffected either way).
+            // wall-clock counter (QEMU icount is unaffected either way). Both
+            // sizes are warmed, because a runner's frequency ramp outlasts a
+            // single 1M warm-up window.
+            let _ = measure(&mut |salt| spin(4_000_000, salt));
             let _ = measure(&mut |salt| spin(1_000_000, salt));
-            let (d1, _) = measure(&mut |salt| spin(1_000_000, salt));
-            let (d4, _) = measure(&mut |salt| spin(4_000_000, salt));
+            // Keep the smallest reading of each size over several attempts:
+            // a preemption or a frequency step only ever inflates a window,
+            // so the minimum is the sample least contaminated by the machine
+            // around it. Under `-icount` every attempt returns the same
+            // number, so the guest path is unaffected.
+            let mut d1 = u32::MAX;
+            let mut d4 = u32::MAX;
+            for _ in 0..VALIDATE_ATTEMPTS {
+                let (a, _) = measure(&mut |salt| spin(1_000_000, salt));
+                let (b, _) = measure(&mut |salt| spin(4_000_000, salt));
+                d1 = d1.min(a);
+                d4 = d4.min(b);
+            }
             let (overhead, _) = measure(&mut |salt| salt as u64);
             let ratio = d4 as u64 * 1000 / d1 as u64;
             println!(
