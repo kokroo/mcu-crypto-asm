@@ -130,10 +130,23 @@ jobs:
           default: true
           buildtargets: esp32,esp32s3
           ldproxy: false
+          # TEMPORARY: pin the Xtensa toolchain until
+          # https://github.com/xoviat/cargo-qemu-test/issues/26 ships.
+          # `version: latest` jumped 1.97.0.0 -> 1.100.0.0 when esp-rs made
+          # 1.100.0.0 a full release (1.98/1.99 were prereleases), and on
+          # rustc >= 1.99 `xtensa-lx-rt` 0.23's `Reset` is truncated before
+          # it calls `main` (esp-rs/esp-hal#6497), so every guest test hangs
+          # with no output. qemu-test 0.2.0 requires `xtensa-lx-rt = "0.23"`,
+          # so 0.24.0 (the fix) cannot be selected yet. Drop this pin once
+          # qemu-test 0.2.1 is out and go back to `latest`.
+          version: "1.97.0.0"
       - name: Install QEMU runtime dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y libgcrypt20 libglib2.0-0 libpixman-1-0 libslirp0
+          # libsdl2-2.0-0: the cached qemu-system-xtensa is linked against
+          # SDL2; without it the binary exits 127 before printing anything and
+          # every test just hits the 60s timeout.
+          sudo apt-get install -y libgcrypt20 libglib2.0-0 libpixman-1-0 libslirp0 libsdl2-2.0-0
       - name: Cache cargo-qtest QEMU download
         uses: actions/cache@v4
         with:

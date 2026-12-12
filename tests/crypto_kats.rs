@@ -308,9 +308,23 @@ mod embedded {
         let recovered = Polynomial::from_bytes(&bytes);
         assert_eq!(a.coeffs, recovered.coeffs, "ML-KEM serialization roundtrip");
 
-        // Ring multiplication
+        // Compare the accelerated NTT/basemul/invNTT chain with an
+        // independent schoolbook product in Z_q[X]/(X^256+1).
         let prod = a.mul_ring(&b);
-        assert_ne!(prod.coeffs[0], 0);
+        let mut schoolbook = [0i32; 2 * KYBER_N];
+        for i in 0..KYBER_N {
+            for j in 0..KYBER_N {
+                schoolbook[i + j] += (a.coeffs[i] as i32) * (b.coeffs[j] as i32);
+            }
+        }
+        for i in 0..KYBER_N {
+            let q = KYBER_Q as i32;
+            let expected = ((schoolbook[i] - schoolbook[i + KYBER_N]) % q + q) % q;
+            assert_eq!(
+                prod.coeffs[i], expected as i16,
+                "ML-KEM ring product mismatch at coefficient {i}"
+            );
+        }
     }
 
     #[test]

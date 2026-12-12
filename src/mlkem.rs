@@ -1,7 +1,9 @@
 //! ML-KEM (Kyber, FIPS 203) Polynomial and Number-Theoretic Transform (NTT) Arithmetic.
 //!
-//! Hand-written ARM Cortex-M DSP SIMD assembly acceleration for Target 1 (ARMv7E-M / ARMv8-M),
-//! based on PQM4 (Junhao Huang / Kannwischer / Rijneveld / Schwabe / Stoffelen).
+//! Hand-written assembly acceleration for ARM Cortex-M DSP SIMD (ARMv7E-M /
+//! ARMv8-M) and scalar RV32IM. The Cortex-M backend is based on PQM4 (Junhao
+//! Huang / Kannwischer / Rijneveld / Schwabe / Stoffelen); the RV32 backend
+//! implements the FIPS 203 Montgomery transform directly.
 //!
 //! Ring: $R_q = \\mathbb{Z}_q[X] / (X^{256} + 1)$, where $q = 3329$ and $n = 256$.
 
@@ -15,11 +17,14 @@ pub const KYBER_SYMBYTES: usize = 32;
 /// Barrett reduction constant: (2^26 + 3329/2) / 3329 = 20159.
 pub const BARRETT_CONST: i32 = 20159;
 
-#[cfg(all(nistp_asm_cm4, not(feature = "force-portable")))]
+#[cfg(all(any(nistp_asm_cm4, mlkem_asm_riscv32), not(feature = "force-portable")))]
 use core::arch::global_asm;
 
 #[cfg(all(nistp_asm_cm4, not(feature = "force-portable")))]
 global_asm!(include_str!("../asm/cortex_m_mlkem.S"), options(raw));
+
+#[cfg(all(mlkem_asm_riscv32, not(feature = "force-portable")))]
+global_asm!(include_str!("../asm/riscv32_mlkem.S"), options(raw));
 
 #[cfg(all(nistp_asm_cm4, not(feature = "force-portable")))]
 extern "C" {
@@ -41,6 +46,17 @@ extern "C" {
         a_prime: *const i16,
         r_tmp: *const i32,
     );
+}
+
+#[cfg(all(mlkem_asm_riscv32, not(feature = "force-portable")))]
+extern "C" {
+    fn riscv32_mlkem_ntt(poly: *mut i16, zetas: *const i16);
+    fn riscv32_mlkem_invntt(poly: *mut i16, zetas: *const i16);
+    fn riscv32_mlkem_reduce(poly: *mut i16);
+    fn riscv32_mlkem_add(r: *mut i16, a: *const i16, b: *const i16);
+    fn riscv32_mlkem_sub(r: *mut i16, a: *const i16, b: *const i16);
+    fn riscv32_mlkem_basemul(r: *mut i16, a: *const i16, b: *const i16, zetas: *const i16);
+    fn riscv32_mlkem_basemul_acc(r: *mut i16, a: *const i16, b: *const i16, zetas: *const i16);
 }
 
 /// Twiddle factors for forward NTT in Plantard domain (128 elements).
@@ -536,7 +552,12 @@ impl Polynomial {
             ntt_fast(self.coeffs.as_mut_ptr(), ZETAS_ASM.as_ptr());
         }
 
-        #[cfg(any(not(nistp_asm_cm4), feature = "force-portable"))]
+        #[cfg(all(mlkem_asm_riscv32, not(feature = "force-portable")))]
+        unsafe {
+            riscv32_mlkem_ntt(self.coeffs.as_mut_ptr(), KYBER_ZETAS.as_ptr());
+        }
+
+        #[cfg(any(not(mlkem_asm), feature = "force-portable"))]
         {
             self.portable_ntt();
         }
@@ -551,7 +572,12 @@ impl Polynomial {
             invntt_fast(self.coeffs.as_mut_ptr(), ZETAS_INV_CT_ASM.as_ptr());
         }
 
-        #[cfg(any(not(nistp_asm_cm4), feature = "force-portable"))]
+        #[cfg(all(mlkem_asm_riscv32, not(feature = "force-portable")))]
+        unsafe {
+            riscv32_mlkem_invntt(self.coeffs.as_mut_ptr(), KYBER_ZETAS.as_ptr());
+        }
+
+        #[cfg(any(not(mlkem_asm), feature = "force-portable"))]
         {
             self.portable_invntt();
         }
@@ -564,7 +590,12 @@ impl Polynomial {
             asm_barrett_reduce(self.coeffs.as_mut_ptr());
         }
 
-        #[cfg(any(not(nistp_asm_cm4), feature = "force-portable"))]
+        #[cfg(all(mlkem_asm_riscv32, not(feature = "force-portable")))]
+        unsafe {
+            riscv32_mlkem_reduce(self.coeffs.as_mut_ptr());
+        }
+
+        #[cfg(any(not(mlkem_asm), feature = "force-portable"))]
         {
             for c in self.coeffs.iter_mut() {
                 *c = barrett_reduce(*c);
@@ -579,9 +610,9 @@ impl Polynomial {
             asm_fromplant(self.coeffs.as_mut_ptr());
         }
 
-        #[cfg(any(not(nistp_asm_cm4), feature = "force-portable"))]
+        #[cfg(any(not(mlkem_asm), feature = "force-portable"))]
         {
-            // In portable fallback, the coefficients remain in standard form.
+            // Portable and RV32 Montgomery coefficients remain in standard form.
         }
     }
 
@@ -597,7 +628,16 @@ impl Polynomial {
             );
         }
 
-        #[cfg(any(not(nistp_asm_cm4), feature = "force-portable"))]
+        #[cfg(all(mlkem_asm_riscv32, not(feature = "force-portable")))]
+        unsafe {
+            riscv32_mlkem_add(
+                r.coeffs.as_mut_ptr(),
+                self.coeffs.as_ptr(),
+                other.coeffs.as_ptr(),
+            );
+        }
+
+        #[cfg(any(not(mlkem_asm), feature = "force-portable"))]
         {
             for i in 0..KYBER_N {
                 r.coeffs[i] = barrett_reduce(self.coeffs[i] + other.coeffs[i]);
@@ -618,7 +658,16 @@ impl Polynomial {
             );
         }
 
-        #[cfg(any(not(nistp_asm_cm4), feature = "force-portable"))]
+        #[cfg(all(mlkem_asm_riscv32, not(feature = "force-portable")))]
+        unsafe {
+            riscv32_mlkem_sub(
+                r.coeffs.as_mut_ptr(),
+                self.coeffs.as_ptr(),
+                other.coeffs.as_ptr(),
+            );
+        }
+
+        #[cfg(any(not(mlkem_asm), feature = "force-portable"))]
         {
             for i in 0..KYBER_N {
                 r.coeffs[i] = barrett_reduce(self.coeffs[i] - other.coeffs[i]);
@@ -642,7 +691,17 @@ impl Polynomial {
             );
         }
 
-        #[cfg(any(not(nistp_asm_cm4), feature = "force-portable"))]
+        #[cfg(all(mlkem_asm_riscv32, not(feature = "force-portable")))]
+        unsafe {
+            riscv32_mlkem_basemul(
+                r.coeffs.as_mut_ptr(),
+                self.coeffs.as_ptr(),
+                other.coeffs.as_ptr(),
+                KYBER_ZETAS.as_ptr().add(64),
+            );
+        }
+
+        #[cfg(any(not(mlkem_asm), feature = "force-portable"))]
         {
             r.portable_basemul(self, other);
         }
@@ -661,7 +720,17 @@ impl Polynomial {
             );
         }
 
-        #[cfg(any(not(nistp_asm_cm4), feature = "force-portable"))]
+        #[cfg(all(mlkem_asm_riscv32, not(feature = "force-portable")))]
+        unsafe {
+            riscv32_mlkem_basemul_acc(
+                acc.coeffs.as_mut_ptr(),
+                self.coeffs.as_ptr(),
+                other.coeffs.as_ptr(),
+                KYBER_ZETAS.as_ptr().add(64),
+            );
+        }
+
+        #[cfg(any(not(mlkem_asm), feature = "force-portable"))]
         {
             let prod = self.basemul(other);
             for i in 0..KYBER_N {
@@ -672,9 +741,9 @@ impl Polynomial {
 
     /// Full ring multiplication $c(X) = a(X) \cdot b(X) \pmod{X^{256} + 1} \pmod{3329}$.
     ///
-    /// Accelerated by forward NTT, NTT basemul, inverse NTT, and Barrett reduction on Cortex-M.
+    /// Accelerated by forward NTT, NTT basemul, inverse NTT, and Barrett reduction.
     pub fn mul_ring(&self, other: &Self) -> Self {
-        #[cfg(all(nistp_asm_cm4, not(feature = "force-portable")))]
+        #[cfg(all(mlkem_asm, not(feature = "force-portable")))]
         {
             let mut a_ntt = *self;
             let mut b_ntt = *other;
@@ -686,7 +755,7 @@ impl Polynomial {
             prod
         }
 
-        #[cfg(any(not(nistp_asm_cm4), feature = "force-portable"))]
+        #[cfg(any(not(mlkem_asm), feature = "force-portable"))]
         {
             let mut prod = [0i32; 2 * KYBER_N];
             for i in 0..KYBER_N {
@@ -737,12 +806,12 @@ impl Polynomial {
     //
     // FIPS 203 reference structure (PQClean `ml-kem-768/clean`): Montgomery
     // arithmetic with the standard zeta table, bit-reversed output. The
-    // assembly backend implements the same transform in Plantard arithmetic;
-    // both must agree bit-for-bit after reduction, which
+    // Cortex-M assembly uses Plantard arithmetic and RV32 uses Montgomery
+    // arithmetic; all backends must agree bit-for-bit after reduction, which
     // `test_ntt_chain_matches_schoolbook` and the ML-KEM Wycheproof suites
     // check.
 
-    #[cfg(any(not(nistp_asm_cm4), feature = "force-portable"))]
+    #[cfg(any(not(mlkem_asm), feature = "force-portable"))]
     fn portable_ntt(&mut self) {
         let mut len = 128usize;
         let mut k = 1usize;
@@ -766,7 +835,7 @@ impl Polynomial {
         }
     }
 
-    #[cfg(any(not(nistp_asm_cm4), feature = "force-portable"))]
+    #[cfg(any(not(mlkem_asm), feature = "force-portable"))]
     fn portable_invntt(&mut self) {
         let mut len = 2usize;
         let mut k = 127usize;
@@ -792,7 +861,7 @@ impl Polynomial {
         }
     }
 
-    #[cfg(any(not(nistp_asm_cm4), feature = "force-portable"))]
+    #[cfg(any(not(mlkem_asm), feature = "force-portable"))]
     fn portable_basemul(&mut self, a: &Self, b: &Self) {
         for i in 0..KYBER_N / 4 {
             let zeta = KYBER_ZETAS[64 + i];
@@ -855,11 +924,11 @@ pub fn barrett_reduce(a: i16) -> i16 {
 // ---------------------------------------------------------------------------
 
 /// `q^{-1} mod 2^16` as a signed 16-bit integer (Montgomery reduction).
-#[cfg(any(not(nistp_asm_cm4), feature = "force-portable"))]
+#[cfg(any(not(mlkem_asm), feature = "force-portable"))]
 const QINV: i16 = -3327;
 
 /// Global factor of the inverse NTT: `mont^2 / 128` mod q.
-#[cfg(any(not(nistp_asm_cm4), feature = "force-portable"))]
+#[cfg(any(not(mlkem_asm), feature = "force-portable"))]
 const INVNTT_F: i16 = 1441;
 
 /// Montgomery-form roots of unity for the FIPS 203 NTT (`zeta = 17`,
@@ -877,7 +946,7 @@ pub static KYBER_ZETAS: [i16; 128] = [
 
 /// Montgomery reduction: `a * R^{-1} mod q` for `|a| <= q * 2^15`, into
 /// `{-q + 1, ..., q - 1}`. Branchless.
-#[cfg(any(not(nistp_asm_cm4), feature = "force-portable"))]
+#[cfg(any(not(mlkem_asm), feature = "force-portable"))]
 #[inline]
 fn montgomery_reduce(a: i32) -> i16 {
     let t = (((a as i16) as i32) * (QINV as i32)) as i16;
@@ -885,7 +954,7 @@ fn montgomery_reduce(a: i32) -> i16 {
 }
 
 /// `a * b * R^{-1} mod q`.
-#[cfg(any(not(nistp_asm_cm4), feature = "force-portable"))]
+#[cfg(any(not(mlkem_asm), feature = "force-portable"))]
 #[inline]
 fn fqmul(a: i16, b: i16) -> i16 {
     montgomery_reduce((a as i32) * (b as i32))
@@ -893,7 +962,7 @@ fn fqmul(a: i16, b: i16) -> i16 {
 
 /// Barrett reduction into the centered representatives
 /// `-{(q - 1)/2}, ..., {(q - 1)/2}` (the reference form). Branchless.
-#[cfg(any(not(nistp_asm_cm4), feature = "force-portable"))]
+#[cfg(any(not(mlkem_asm), feature = "force-portable"))]
 #[inline]
 fn barrett_centered(a: i16) -> i16 {
     const V: i32 = ((1 << 26) + (KYBER_Q as i32) / 2) / (KYBER_Q as i32);
@@ -903,7 +972,7 @@ fn barrett_centered(a: i16) -> i16 {
 
 /// `r = a * b` in `Z_q[X]/(X^2 - zeta)` for one two-coefficient block
 /// (reference `basemul`).
-#[cfg(any(not(nistp_asm_cm4), feature = "force-portable"))]
+#[cfg(any(not(mlkem_asm), feature = "force-portable"))]
 #[inline]
 fn basemul_pair(r: &mut [i16], a: &[i16], b: &[i16], zeta: i16) {
     let mut r0 = fqmul(a[1], b[1]);

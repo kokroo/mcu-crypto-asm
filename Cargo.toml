@@ -36,10 +36,15 @@ num-bigint = "0.4"
 num-traits = "0.2"
 hex = "0.4"
 proptest = "1"
+# ML-KEM-768 reference implementation for tests/mlkem_benchmark.rs. Built
+# without default features (no `alloc`) so the same no_std code path is used
+# on the host and under `cargo qtest`.
+ml-kem = { version = "0.3.7", default-features = false }
 
 # Bare-metal side, compiled for `cargo qtest` cross targets
 [target.'cfg(all(target_os = "none", not(target_arch = "xtensa")))'.dev-dependencies]
 semihosting = { version = "0.1.25", features = ["stdio"] }
+ml-kem = { version = "0.3.7", default-features = false }
 
 # Bare-metal arm side, compiled for `cargo qtest` cross targets
 [target.'cfg(all(target_os = "none",target_arch = "arm"))'.dev-dependencies]
@@ -59,6 +64,10 @@ harness = false
 
 [[test]]
 name = "crypto_kats"
+harness = false
+
+[[test]]
+name = "mlkem_benchmark"
 harness = false
 
 [features]
