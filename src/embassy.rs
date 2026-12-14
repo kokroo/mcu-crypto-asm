@@ -1119,6 +1119,76 @@ impl drv::MlKem768 for McuCryptoAsmDriver {
 reg::ml_kem_768_impl!(McuCryptoAsmDriver);
 
 // ---------------------------------------------------------------------------
+// ML-DSA-65 (FIPS 204)
+// ---------------------------------------------------------------------------
+
+/// Signing randomness for ML-DSA: all zero for the deterministic variant of
+/// FIPS 204 (the one known-answer tests reproduce), fresh bytes from the
+/// registered `Rng` for the hedged one.
+#[cfg(feature = "embassy-crypto-ml-dsa-65")]
+fn ml_dsa_rnd(deterministic: bool) -> [u8; 32] {
+    let mut rnd = [0u8; 32];
+    if !deterministic {
+        embassy_crypto::rng_fill_bytes(&mut rnd);
+    }
+    rnd
+}
+
+#[cfg(feature = "embassy-crypto-ml-dsa-65")]
+impl drv::MlDsa65 for McuCryptoAsmDriver {
+    fn public_key(sk: &drv::MlDsa65SigningKey) -> Result<drv::MlDsa65VerifyingKey, drv::Error> {
+        Ok(drv::MlDsa65VerifyingKey(crate::mldsa65::public_key(&sk.0)))
+    }
+
+    fn sign(
+        sk: &drv::MlDsa65SigningKey,
+        ctx: &[u8],
+        msg: &[u8],
+        deterministic: bool,
+    ) -> Result<drv::MlDsa65Signature, drv::Error> {
+        let sig = crate::mldsa65::sign(&sk.0, ctx, msg, &ml_dsa_rnd(deterministic))
+            .map_err(|_| drv::Error::InvalidInput)?;
+        Ok(drv::MlDsa65Signature(sig))
+    }
+
+    fn sign_mu(
+        sk: &drv::MlDsa65SigningKey,
+        mu: &[u8; 64],
+        deterministic: bool,
+    ) -> Result<drv::MlDsa65Signature, drv::Error> {
+        let sig = crate::mldsa65::sign_mu_external(&sk.0, mu, &ml_dsa_rnd(deterministic))
+            .map_err(|_| drv::Error::InvalidInput)?;
+        Ok(drv::MlDsa65Signature(sig))
+    }
+
+    fn verify(
+        pk: &drv::MlDsa65VerifyingKey,
+        ctx: &[u8],
+        msg: &[u8],
+        sig: &drv::MlDsa65Signature,
+    ) -> Result<(), drv::Error> {
+        crate::mldsa65::verify(&pk.0, ctx, msg, &sig.0).map_err(|e| match e {
+            crate::mldsa65::Error::InvalidInput => drv::Error::InvalidInput,
+            crate::mldsa65::Error::InvalidSignature => drv::Error::InvalidSignature,
+        })
+    }
+
+    fn verify_mu(
+        pk: &drv::MlDsa65VerifyingKey,
+        mu: &[u8; 64],
+        sig: &drv::MlDsa65Signature,
+    ) -> Result<(), drv::Error> {
+        crate::mldsa65::verify_mu_external(&pk.0, mu, &sig.0).map_err(|e| match e {
+            crate::mldsa65::Error::InvalidInput => drv::Error::InvalidInput,
+            crate::mldsa65::Error::InvalidSignature => drv::Error::InvalidSignature,
+        })
+    }
+}
+
+#[cfg(feature = "embassy-crypto-ml-dsa-65")]
+reg::ml_dsa_65_impl!(McuCryptoAsmDriver);
+
+// ---------------------------------------------------------------------------
 // AES ECB / CBC
 // ---------------------------------------------------------------------------
 

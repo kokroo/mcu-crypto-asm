@@ -58,6 +58,7 @@ pub use mlkem as kyber;
 pub mod mldsa;
 pub use mldsa as dilithium;
 pub mod ghash;
+pub mod mldsa65;
 pub mod sha512;
 
 pub mod ecdh;
